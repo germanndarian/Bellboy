@@ -42,15 +42,17 @@ out of the menu and leaves your Mac alone.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/setup-dark.png">
-    <img src=".github/readme/setup-light.png" alt="Bellboy's setup: a small bellboy in a red cap welcomes you and explains each step in a speech bubble, with one button per screen" width="820">
+    <img src=".github/readme/setup-light.png" alt="Bellboy's setup: a small red bellboy welcomes you in a speech bubble, and one screen of tiles with switches asks for what the parts need" width="820">
   </picture>
 </p>
 
-The first time you open Bellboy, a little bellboy walks you through it: pick the
-parts you want, then one screen for each thing a part needs, with one button each.
-He says in plain words what each step is for, waits while you're in System Settings,
-and tips his cap when a step is done. "Not Now" skips anything, the window is never
-bigger than the screen needs, and the camera step shows you a live picture once it's allowed. **Settings › General › Set Up Bellboy Again** walks
+The first time you open Bellboy, a little bellboy walks you through it in five short
+screens: hello, pick the parts you want, switch on what they need, how Blink hides
+icons, and done. What the parts need sits on one screen as tiles. Each tile is one
+button, its switch flips by itself once macOS says yes, and only the next thing to do
+is red. He says in plain words what each tile is for, waits while you're in System
+Settings and tips his cap when something is switched on. Skipping is always possible,
+and once the camera is allowed he holds up a small live mirror. **Settings › General › Set Up Bellboy Again** walks
 through all of it again.
 
 ### 🌙 Sleepless · Keep Awake
@@ -218,3 +220,7 @@ Bellboy borrows ideas from apps I love:
 [MonitorControl](https://github.com/MonitorControl/MonitorControl),
 [BetterDisplay](https://github.com/waydabber/BetterDisplay) and
 [Lunar](https://lunar.fyi). If you want one of these things done properly, use them.
+
+The setup's look and several of its controls (buttons, tiles with live switches, the speech
+bubble, the step dots) follow the welcome tour of [Tabbit](https://github.com/platret/tabbit)
+by Alex Platret, which is MIT licensed. The notice is in [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md).

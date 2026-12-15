@@ -19,17 +19,22 @@ The project note isn't in personal-os yet. When it is, read
   another part. Keep it that way.
 - Each part owns its settings class. The saved keys predate the split, so
   never rename them.
-- The first-run setup (`App/Setup*.swift`) shows one thing per screen. A part
-  says what it needs through `setupSteps()`; the app draws every step the same
-  way. Keep it that simple: one main button, "Not Now" always skips, plain
-  words, and only steps that are still open are shown. The bellboy
-  (`App/Bellhop.swift`, drawn from plain shapes) stays on every screen and
-  says the step's words, so write them in his voice: "I", short and friendly.
-  A part picks his gesture with `SetupStep.gesture`. The window is only as
-  tall as the screen needs and grows upwards, so the buttons never move. No
-  confetti or other loose decoration: the user found it corny. Every
-  animation must stay still with Reduce Motion on and must never block a
-  button.
+- The first-run setup (`App/Setup*.swift`) is five short screens on a fixed
+  stage: hello, pick the parts, tiles for what they need, steps that only
+  explain, done. A part says what it needs through `setupSteps()`: a step with
+  a button becomes a tile whose switch flips by itself once it is allowed, a
+  step without one gets its own screen. Keep it simple: one obvious next
+  action (the only red thing), skipping always possible, plain words, and
+  only what is still open is asked for.
+- The setup's look: one colour (the bellboy's red) on calm neutral grounds,
+  with its own controls in `App/SetupComponents.swift`, adapted from Tabbit's
+  welcome tour (MIT, see `ACKNOWLEDGEMENTS.md`). The bellboy
+  (`App/Bellhop.swift`) is a flat mark, not an illustration: he stays on every
+  screen, walks between spots and says the words, so write them in his voice:
+  "I", short and friendly, three lines of his bubble at most. No confetti,
+  gradients in several colours, or cute clip-art: the user called those
+  corny and "AI slop". Every animation must stay still with Reduce Motion on
+  and must never block a button.
 
 ## Build and test
 
@@ -81,5 +86,6 @@ swift test --package-path Packages/BellboyKit
   only while Sleepless covers the lid, and goes away when Bellboy ends.
 - The mirror shows the picture only: no buttons on it. Its options live in its
   right-click menu and in Settings.
-- Prefer system controls (NSMenu, Form, NSSwitch) over custom-drawn ones.
+- Prefer system controls (NSMenu, Form, NSSwitch) over custom-drawn ones. The
+  setup window is the one exception: the user asked for its own controls.
 - No Claude co-author or "Generated with" lines in commits or PRs.

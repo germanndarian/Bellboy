@@ -1,37 +1,44 @@
 import SwiftUI
 
-/// What the bellboy does while he talks you through a step. The app draws him; a part only picks the gesture.
-public nonisolated enum SetupGesture: Sendable {
-    /// One hand out, explaining.
-    case explain
-    /// A hand over his eyes like a visor, looking out: for things about seeing.
-    case look
-    /// Straightening his cap: for things about how you look.
-    case preen
+/// A key or a button worth pointing out on a step that explains something, with a few words on what it does.
+public struct SetupHint: Identifiable {
+    public let key: String
+    public let text: String
+    public var id: String { key + text }
+
+    public init(_ key: String, _ text: String) {
+        self.key = key
+        self.text = text
+    }
 }
 
-/// One screen of Bellboy's setup that a part brings along: one thing to allow or to know, with one button.
-/// The app shows every step the same way, so each part only says what it needs, in plain words.
+/// One thing of Bellboy's setup that a part brings along: something to allow, or something to know.
+/// A step with a button shows as a tile with a switch; a step without one gets a screen of its own.
+/// The app draws every step the same way, so each part only says what it needs, in plain words.
 /// The bellboy says the words, so write them as he would: "I", short, and friendly.
 public struct SetupStep: Identifiable {
     /// Stable and unique, like "blink.accessibility".
     public let id: String
     /// A short question or sentence, like "Let Vanity use the camera".
     public let title: String
-    /// What it is for, in one or two plain sentences, as the bellboy says it.
+    /// What it is for, in one or two plain sentences, as the bellboy says it. Three lines of his bubble at most.
     public let explanation: String
+    /// The same in one short line, for the step's tile.
+    public let summary: String
     public let symbol: String
     /// The symbol once the step is done, when that tells a small story: a lock that opens, an eye that sees.
     public let doneSymbol: String?
-    public let gesture: SetupGesture
+    /// Keys or buttons to point out on a step that explains something.
+    public let hints: [SetupHint]
     public let color: Color
     /// What the big button says, like "Allow Camera". Nil for a step that only explains something.
     public let button: String?
-    /// A consequence worth knowing before saying yes, shown under the explanation.
+    /// A consequence worth knowing before saying yes. The bellboy adds it when he has room.
     public let note: String?
     /// A small drawing that shows the idea.
     public let picture: AnyView?
-    /// Something to show once the step is done, like a look at what was just allowed.
+    /// Something to show once the step is done, like a look at what was just allowed. It fills the small
+    /// round frame the app gives it.
     public let doneView: AnyView?
     /// Called when this step's screen goes away, also when the window closes. Stop here whatever `doneView` started.
     public let onLeave: () -> Void
@@ -45,8 +52,8 @@ public struct SetupStep: Identifiable {
     public let isDone: () -> Bool
     public let perform: () async -> Void
 
-    public init(id: String, title: String, explanation: String, symbol: String, doneSymbol: String? = nil, gesture: SetupGesture = .explain,
-                color: Color, button: String? = nil,
+    public init(id: String, title: String, explanation: String, summary: String? = nil, symbol: String, doneSymbol: String? = nil,
+                hints: [SetupHint] = [], color: Color, button: String? = nil,
                 note: String? = nil, picture: AnyView? = nil, doneView: AnyView? = nil, onLeave: @escaping () -> Void = {},
                 instructions: @escaping () -> [String] = { [] },
                 fallback: SetupFallback? = nil, slowHint: String? = nil,
@@ -54,9 +61,10 @@ public struct SetupStep: Identifiable {
         self.id = id
         self.title = title
         self.explanation = explanation
+        self.summary = summary ?? explanation
         self.symbol = symbol
         self.doneSymbol = doneSymbol
-        self.gesture = gesture
+        self.hints = hints
         self.color = color
         self.button = button
         self.note = note

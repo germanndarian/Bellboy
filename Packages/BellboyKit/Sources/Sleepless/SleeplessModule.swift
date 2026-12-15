@@ -64,6 +64,7 @@ public final class SleeplessModule: NSObject, BellboyModule {
             SetupStep(
                 id: "sleepless.lid", title: "Stay awake with the lid closed",
                 explanation: "Plugged in, I can already do that. On battery, macOS wants your say first, so I ask for your Mac's password once.",
+                summary: "On battery too. I ask for your Mac's password once.",
                 symbol: "laptopcomputer", color: info.color, button: "Allow with Password",
                 note: "If I ever quit, your Mac goes back to sleeping as usual.",
                 isDone: { [awake] in awake.lidSetup.state == .ready },
@@ -74,7 +75,8 @@ public final class SleeplessModule: NSObject, BellboyModule {
             ),
             SetupStep(
                 id: "sleepless.unlocked", title: "Don't lock when the lid closes",
-                explanation: "Normally your Mac locks the moment you close it. With this on, it stays unlocked while I keep it awake, so you can open it and carry on.",
+                explanation: "Normally your Mac locks when you close it. With this on, it stays unlocked while I keep it awake. Skip it if others can reach your Mac.",
+                summary: "Open the lid and carry on. Anyone who opens it gets in.",
                 symbol: "lock.fill", doneSymbol: "lock.open.fill", color: info.color, button: "Turn On with Touch ID",
                 note: "Anyone who opens the lid then gets straight in. Skip this if others can reach your Mac.",
                 isDone: { [settings] in settings.stayUnlocked },

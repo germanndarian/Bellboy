@@ -63,7 +63,8 @@ public final class VanityModule: NSObject, BellboyModule {
         return [SetupStep(
             id: "vanity.camera", title: "Let Vanity use the camera",
             explanation: "The mirror shows you your camera's picture. I only switch the camera on while the mirror is open, and I never record or send anything.",
-            symbol: "camera.fill", gesture: .preen, color: info.color, button: "Allow Camera",
+            summary: "Only while the mirror is open. I never record anything.",
+            symbol: "camera.fill", color: info.color, button: "Allow Camera",
             // Once allowed, show the picture right here, so you can see it works.
             doneView: AnyView(SetupCameraPreview(model: preview)),
             onLeave: { preview.stop() },

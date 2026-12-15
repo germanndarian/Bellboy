@@ -4,13 +4,21 @@ import Observation
 
 /// One screen of the setup.
 enum SetupPage: Identifiable {
+    /// The bellboy says hello.
     case welcome
+    /// Pick the parts you want.
+    case parts
+    /// Everything a part has to be allowed, as tiles on one screen.
+    case grants
+    /// A step that only explains something.
     case step(SetupStep)
     case finish
 
     var id: String {
         switch self {
         case .welcome: "welcome"
+        case .parts: "parts"
+        case .grants: "grants"
         case .step(let step): step.id
         case .finish: "finish"
         }
@@ -19,40 +27,43 @@ enum SetupPage: Identifiable {
 
 /// Where the setup is and what has been pressed. The window only draws this.
 ///
-/// The rules that keep it simple: one thing per screen, one main button, "Not Now" always skips,
-/// only steps that are still open are shown, and a step ticks itself off as soon as it is done.
+/// The rules that keep it simple: few screens, one obvious next action on each, skipping is always
+/// possible, only things that are still open are asked for, and a tile switches itself on as soon as
+/// macOS says yes.
 @Observable
 final class SetupModel {
     @ObservationIgnored private unowned let app: AppDelegate
     @ObservationIgnored let general: GeneralSettings
     @ObservationIgnored let login: LoginItem
 
-    private(set) var pages: [SetupPage] = [.welcome, .finish]
+    private(set) var pages: [SetupPage] = [.welcome, .parts, .finish]
+    /// The steps with a button, shown as tiles on the grants screen.
+    private(set) var grants: [SetupStep] = []
     private(set) var index = 0
+    /// The furthest screen reached so far: the dots let you jump among those.
+    private(set) var furthest = 0
     /// False once the window is closed, so nothing keeps animating or filming behind the scenes.
     private(set) var isShowing = false
     /// Which way the last move went, so screens slide in from the right side.
     private(set) var movedForward = true
     /// Steps whose button was pressed and that aren't done yet, with the time of the press.
     private(set) var waiting: [String: Date] = [:]
-    /// True while a password, Touch ID or permission prompt of the current step is open.
+    /// True while a password, Touch ID or permission prompt is open.
     private(set) var busy = false
     /// Goes up once a second, so the screen notices when something was allowed in another window.
     private(set) var tick = 0
+    /// Goes up each time a tile switches itself on, so the bellboy can tip his cap.
+    private(set) var cheers = 0
+    /// The tile that switched itself on last.
+    private(set) var justGranted: String?
     var openAtLogin = true
-    /// How tall the bellboy, his words and what is under them are right now. The window follows it.
-    var contentHeight: CGFloat = 300 {
-        didSet { if abs(oldValue - contentHeight) >= 1 { heightChanged() } }
-    }
     /// When set, only this part's steps show: no welcome and no last page.
     private(set) var focus: String?
-    /// True when you asked to go through the setup again: then finished steps show too, ticked off.
+    /// True when you asked to go through the setup again: then finished steps show too, switched on.
     private(set) var includesDone = false
 
     @ObservationIgnored var close: () -> Void = {}
-    /// Called when the screen needs more or less room.
-    @ObservationIgnored var heightChanged: () -> Void = {}
-    /// Called when the current step starts or stops waiting for something you do in another window.
+    /// Called when a step starts or stops waiting for something you do in another window.
     @ObservationIgnored var helperChanged: () -> Void = {}
     /// Called when a step you left the window for is done, to bring the window back.
     @ObservationIgnored var cameBack: () -> Void = {}
@@ -76,6 +87,8 @@ final class SetupModel {
     var current: SetupPage { pages[min(index, pages.count - 1)] }
     var isLast: Bool { index >= pages.count - 1 }
     var canGoBack: Bool { index > 0 && !busy }
+    /// The shortcuts of the parts that are on, for the last screen.
+    var actions: [ModuleAction] { app.actions }
 
     // MARK: Starting and ending
 
@@ -86,6 +99,8 @@ final class SetupModel {
         self.focus = focus
         includesDone = again
         index = 0
+        furthest = 0
+        justGranted = nil
         movedForward = true
         waiting = [:]
         busy = false
@@ -104,9 +119,13 @@ final class SetupModel {
         helperChanged()
     }
 
-    /// Tells the step on screen that it is going away, so it can stop what it started, like a camera preview.
+    /// Tells the steps on screen that they are going away, so they can stop what they started, like a camera preview.
     private func leaveCurrent() {
-        if case .step(let step) = current { step.onLeave() }
+        switch current {
+        case .step(let step): step.onLeave()
+        case .grants: grants.forEach { $0.onLeave() }
+        case .welcome, .parts, .finish: break
+        }
     }
 
     /// Works out the screens from the parts that are on and what they still need.
@@ -115,7 +134,9 @@ final class SetupModel {
         let parts = everything ? app.modules : focus.map { id in app.modules.filter { $0.info.id == id } } ?? app.activeModules
         let all = parts.flatMap { $0.setupSteps() }
         let steps = everything || includesDone ? all : SetupFlow.steps(all, isDone: isDone, focused: focus != nil)
-        pages = focus == nil ? [.welcome] + steps.map(SetupPage.step) + [.finish] : steps.map(SetupPage.step)
+        grants = steps.filter { $0.button != nil }
+        let middle = (grants.isEmpty ? [] : [SetupPage.grants]) + steps.filter { $0.button == nil }.map(SetupPage.step)
+        pages = focus == nil ? [.welcome, .parts] + middle + [.finish] : middle
         if pages.isEmpty { pages = [.finish] }
         index = min(index, pages.count - 1)
     }
@@ -132,6 +153,8 @@ final class SetupModel {
 
     func set(_ module: any BellboyModule, on: Bool) {
         app.set(module, on: on)
+        // What comes after this screen just changed, so nothing beyond it counts as reached.
+        furthest = index
         rebuild()
     }
 
@@ -144,9 +167,6 @@ final class SetupModel {
         return step.isDone()
     }
 
-    /// A step that only explains something has no button of its own.
-    func needsAction(_ step: SetupStep) -> Bool { step.button != nil && !isDone(step) }
-
     func isWaiting(_ step: SetupStep) -> Bool { waiting[step.id] != nil && !isDone(step) }
 
     /// True once a step has been waiting long enough that a hint may help.
@@ -155,33 +175,56 @@ final class SetupModel {
         return now.timeIntervalSince(since) > 15
     }
 
-    var primaryTitle: String {
-        if case .step(let step) = current, needsAction(step) { return step.button ?? "Continue" }
-        if case .welcome = current { return "Let's Go" }
-        return isLast ? "Done" : "Continue"
+    /// The first tile that is still off: the one obvious thing to do next.
+    var nextGrant: SetupStep? { grants.first { !isDone($0) } }
+
+    /// The tile you pressed last and that macOS hasn't answered yet.
+    var waitingGrant: SetupStep? {
+        grants.filter(isWaiting).max { (waiting[$0.id] ?? .distantPast) < (waiting[$1.id] ?? .distantPast) }
     }
 
-    /// "Not Now" shows whenever the main button would ask for something.
+    /// On the grants screen the tiles carry the action, so the bar only offers the way out until all are on.
+    var showsPrimary: Bool {
+        if case .grants = current { return nextGrant == nil }
+        return true
+    }
+
+    var primaryTitle: String {
+        switch current {
+        case .welcome: "Let's Go"
+        case .parts: "Continue"
+        case .grants: nextGrant?.button ?? "Continue"
+        case .step: isLast ? "Done" : "Continue"
+        case .finish: "Start Using Bellboy"
+        }
+    }
+
+    /// Skipping shows while something on the screen is still off.
     var canSkip: Bool {
-        if case .step(let step) = current { return needsAction(step) && !busy }
+        if case .grants = current { return nextGrant != nil && !busy }
         return false
     }
 
     /// The step whose instructions should float next to the window macOS opened, if any.
     var helperStep: SetupStep? {
-        guard case .step(let step) = current, isWaiting(step), !step.instructions().isEmpty else { return nil }
+        guard case .grants = current, let step = waitingGrant, !step.instructions().isEmpty else { return nil }
         return step
     }
 
     // MARK: Buttons
 
+    /// The main action of the screen. On the grants screen that is the next tile, then moving on.
     func primary() {
         switch current {
         case .welcome:
+            advance()
+        case .parts:
             rebuild()
             advance()
-        case .step(let step):
-            if needsAction(step) { press(step) } else { advance() }
+        case .grants:
+            if let step = nextGrant { press(step) } else { advance() }
+        case .step:
+            advance()
         case .finish:
             finish()
         }
@@ -197,16 +240,28 @@ final class SetupModel {
         helperChanged()
     }
 
+    /// Jumps to a screen you have already seen, from the dots.
+    func go(to page: Int) {
+        guard page != index, pages.indices.contains(page), page <= furthest, !busy else { return }
+        leaveCurrent()
+        movedForward = page > index
+        index = page
+        helperChanged()
+    }
+
     private func advance() {
         guard !isLast else { return finish() }
         leaveCurrent()
         movedForward = true
         index += 1
+        furthest = max(furthest, index)
         helperChanged()
     }
 
-    private func press(_ step: SetupStep) {
-        guard !busy else { return }
+    /// A click on a tile. A tile that is already waiting opens the right page of System Settings again.
+    func press(_ step: SetupStep) {
+        guard !busy, !isDone(step) else { return }
+        let again = isWaiting(step)
         waiting[step.id] = .now
         guard !dryRun else {
             helperChanged()
@@ -214,6 +269,10 @@ final class SetupModel {
             if pretends { pretendSoon(step) }
             #endif
             return
+        }
+        if again, let fallback = step.fallback {
+            helperChanged()
+            return fallback.open()
         }
         busy = true
         helperChanged()
@@ -244,19 +303,23 @@ final class SetupModel {
     /// Called once a second: notices a step that was finished in another window.
     func poll() {
         tick += 1
-        guard case .step(let step) = current, waiting[step.id] != nil, isDone(step) else { return }
-        waiting[step.id] = nil
+        let finished = grants.filter { waiting[$0.id] != nil && isDone($0) }
+        guard !finished.isEmpty else { return }
+        finished.forEach { waiting[$0.id] = nil }
+        justGranted = finished.last?.id
+        cheers += 1
         helperChanged()
         cameBack()
     }
 
     #if DEBUG
-    /// For pictures: jumps to a screen and marks its step as pressed.
-    func show(page: Int, waiting pressed: Bool = false, since: Date = .now) {
+    /// For pictures: jumps to a screen and marks one of its tiles as pressed.
+    func show(page: Int, waiting pressed: String? = nil, since: Date = .now) {
         index = min(max(page, 0), pages.count - 1)
+        furthest = pages.count - 1
         isShowing = true
         waiting = [:]
-        if pressed, case .step(let step) = current { waiting[step.id] = since }
+        if let pressed { waiting[pressed] = since }
     }
     #endif
 }
