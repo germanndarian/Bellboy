@@ -144,15 +144,20 @@ There's no signed download yet. Build it with Xcode 26 or later and
 
 ```bash
 git clone https://github.com/germanndarian/Bellboy.git && cd Bellboy
-xcodegen generate
-xcodebuild -project Bellboy.xcodeproj -scheme Bellboy -configuration Release -derivedDataPath build build
-cp -R build/Build/Products/Release/Bellboy.app /Applications/
-open /Applications/Bellboy.app
+Tools/signing-identity.sh   # once, optional
+Tools/install.sh
 ```
 
-Run it from Applications: macOS 27 hides menu bar icons of apps run from a build
-folder. `Bellboy --check` prints what each part can see on your Mac and changes
-nothing.
+`install.sh` builds Bellboy, puts it in Applications and starts it. Run it again
+after pulling changes.
+
+`signing-identity.sh` is worth the one run: it makes a self-signed certificate in
+its own small keychain, used only to sign Bellboy on your Mac. Without it macOS sees
+every new build as a different app and drops its Accessibility and camera
+permissions each time. The script's header says exactly what it creates and how to
+remove it.
+
+`Bellboy --check` prints what each part can see on your Mac and changes nothing.
 
 ## How it's built
 
@@ -182,8 +187,8 @@ swift test --package-path Packages/BellboyKit
 
 - Monitor brightness, the lock screen, Blink's hiding and the invisible screen use
   private Apple frameworks, so Bellboy isn't sandboxed and isn't for the App Store.
-- It's signed for this Mac only, so macOS asks again for camera and Accessibility
-  access after each rebuild.
+- Bellboy isn't notarized. It's signed on your own Mac, so Gatekeeper never sees a
+  download, but you can't hand the built app to someone else.
 - Monitors on an M1's built-in HDMI port, and behind some hubs, don't answer over the
   cable. Afterglow darkens the picture instead.
 

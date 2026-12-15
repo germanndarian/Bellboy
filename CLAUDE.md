@@ -28,6 +28,13 @@ xcodebuild -project Bellboy.xcodeproj -scheme Bellboy -configuration Debug -deri
 swift test --package-path Packages/BellboyKit
 ```
 
+- `Tools/install.sh` builds, installs to `/Applications`, signs and starts
+  Bellboy. Use it instead of copying the app by hand: it signs with the local
+  identity from `Tools/signing-identity.sh`, which is what lets macOS keep the
+  Accessibility and camera permissions between builds. It refuses to restart
+  Bellboy while the lid is closed.
+- The signing keychain lives in `~/Library/Keychains`, outside the repo. Never
+  put a key, certificate or keychain in the repo: it's public.
 - `project.yml` is the source of truth; regenerate `Bellboy.xcodeproj` after
   adding files to `App/`.
 - Swift 6 with main-actor isolation by default. Mark pure logic `nonisolated`
