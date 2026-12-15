@@ -171,7 +171,7 @@ final class MenuBarHider {
         if !usesAppList { dividers.layout(showing: isShowing, showingAll: isShowingAll) }
         button?.button?.image = Self.chevron(open: isShowing)
         button?.button?.setAccessibilityLabel(isShowing ? "Hide menu bar icons" : "Show hidden menu bar icons")
-        button?.button?.toolTip = isShowing ? "Click to hide icons" : "Click to show hidden icons"
+        button?.button?.toolTip = isShowing ? "Click to hide the icons left of ‹. Hold ⌘ and drag icons to change which." : "Click to show the hidden icons"
     }
 
     private func scheduleHide() {
@@ -284,7 +284,8 @@ final class MenuBarHider {
     }
 
     private static func chevron(open: Bool) -> NSImage? {
-        let image = NSImage(systemSymbolName: open ? "chevron.right" : "chevron.left", accessibilityDescription: nil)?
+        // ‹ while icons show: what's left of it tucks away. › once they're hidden: click to pull them back.
+        let image = NSImage(systemSymbolName: open ? "chevron.left" : "chevron.right", accessibilityDescription: nil)?
             .withSymbolConfiguration(.init(pointSize: 12, weight: .semibold))
         image?.isTemplate = true
         return image

@@ -1,121 +1,123 @@
 <p align="center">
-  <img src=".github/readme/icon.png" width="128" alt="Bellboy app icon">
-</p>
-
-<h1 align="center">Bellboy</h1>
-
-<p align="center">
-  Four small Mac tools in one menu bar icon: Sleepless, Afterglow, Vanity and Blink.
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.jpg">
+    <img src=".github/readme/banner-light.jpg" alt="Bellboy: four small Mac tools in one menu bar icon, next to its menu with Keep Awake, a brightness slider, Mirror and Hidden Icons" width="900">
+  </picture>
 </p>
 
 <p align="center">
   <img alt="macOS 26+" src="https://img.shields.io/badge/macOS-26%2B-black?logo=apple&logoColor=white">
   <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white">
-  <img alt="AppKit and SwiftUI" src="https://img.shields.io/badge/AppKit-SwiftUI-0A84FF?logo=swift&logoColor=white">
-  <img alt="Personal use" src="https://img.shields.io/badge/for-personal%20use-8E8E93">
+  <img alt="SwiftUI and AppKit" src="https://img.shields.io/badge/SwiftUI-AppKit-0A84FF?logo=swift&logoColor=white">
+  <img alt="Stays on your Mac" src="https://img.shields.io/badge/data-stays%20on%20your%20Mac-34C759">
 </p>
 
-A menu bar app I made for myself, to replace Amphetamine, Hand Mirror and the
-parts of BetterDisplay and Hidden Bar I actually use, and to make each of them
-the way I want it. One click on the icon opens a real macOS menu, the same kind
-as Wi-Fi and Bluetooth. Everything else is in a Settings window built like
-System Settings.
+<p align="center">
+  <a href="#four-parts-one-icon">Parts</a> ·
+  <a href="#shortcuts-and-links">Shortcuts</a> ·
+  <a href="#privacy">Privacy</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#how-its-built">How it's built</a>
+</p>
 
-| Part | Does | Instead of |
-| --- | --- | --- |
-| 🌙 **Sleepless** | Keep Awake, also with the lid closed | Amphetamine |
-| 🌅 **Afterglow** | Brightness and more for every screen | BetterDisplay, MonitorControl |
-| 🪞 **Vanity** | A quick camera mirror under the menu bar | Hand Mirror |
-| 👁 **Blink** | Hides the menu bar icons you rarely need | Hidden Bar, Bartender |
+I had Amphetamine, Hand Mirror, BetterDisplay and Hidden Bar in my menu bar, and I
+wanted each of them a little different. So I built my own, as one app. Bellboy is a
+single icon that opens a real macOS menu, the same kind as Wi-Fi and Bluetooth, and a
+Settings window built like System Settings.
 
-Each part can be switched on or off in Settings › General. A part that is off
-stays out of the menu and leaves your Mac alone.
+## Four parts, one icon
 
-<img src=".github/readme/settings-general.png" alt="Bellboy's Settings: General, with a switch for each part" width="640">
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/parts-dark.jpg">
+    <img src=".github/readme/parts-light.jpg" alt="The four parts: Sleepless keeps the Mac awake, Afterglow handles displays, Vanity is a camera mirror and Blink hides menu bar icons" width="900">
+  </picture>
+</p>
 
-## Sleepless · Keep Awake
+Each part can be switched on or off in **Settings › General**. A part that's off stays
+out of the menu and leaves your Mac alone.
 
-<img src=".github/readme/settings-sleepless.png" alt="Sleepless's page in Bellboy's Settings" width="640">
+### 🌙 Sleepless · Keep Awake
 
-- **For a while:** 15 minutes to 8 hours, no limit, until a time, while an app
-  is open, or while Claude is working. Add time to a running session from the
-  menu.
-- **With the lid closed:** plugged in it just works. On battery it needs a
-  one-time setup with your password, which lets Bellboy run exactly
-  `pmset -a disablesleep 1` and `0` and nothing else. If Bellboy quits or
-  crashes, a small helper switches sleep back on and a closed Mac goes to
-  sleep.
-- **Stay unlocked with the lid closed:** macOS normally locks when the lid
-  closes, because the only screen goes dark. Switch this on with Touch ID and
-  Bellboy adds an invisible screen that mirrors the MacBook's at the same size
-  while the lid is covered, so closing the lid works like closing a MacBook
-  that's connected to a monitor: it keeps running and doesn't lock. Settings ›
-  Sleepless shows what happened the last time the lid closed.
-- **Turns on by itself:** while Claude works, while Xcode builds, while a
-  browser downloads, while chosen apps are open, while an external display is
-  connected, while plugged in, or on a schedule.
-- **Stops by itself:** at a battery level you pick, in Low Power Mode, when a
-  closed Mac gets too hot, and (if you like) while the screen is locked.
-- **When time runs out:** do nothing, turn the screens off, lock the screen or
-  put the Mac to sleep, with an optional notification.
-- The icon shows the state: an outline when off, a filled laptop when awake,
-  a laptop with its lid nearly shut when closing the lid is covered too, and
-  the time left next to it.
+- **For as long as you like:** 15 minutes to 8 hours, until a time, while an app is
+  open, while Claude is working, or with no limit. Add time from the menu.
+- **With the lid closed:** plugged in it just works. On battery, a one-time setup
+  lets Bellboy run exactly `pmset -a disablesleep 1` and `0`, nothing else.
+- **And unlocked, if you want:** switch it on with Touch ID and closing the lid
+  works like closing a MacBook that's plugged into a monitor. Settings shows what
+  happened the last time you closed it.
+- **On by itself:** while Xcode builds, a browser downloads, chosen apps are open, a
+  display is connected, you're plugged in, or on a schedule.
+- **Off by itself:** at a battery level you pick, in Low Power Mode, when a closed
+  Mac gets too hot, or while the screen is locked.
+- **Safe:** if Bellboy quits or crashes, a small helper switches sleep back on and a
+  closed Mac goes to sleep.
 
-## Afterglow · Displays
+<details>
+<summary>Sleepless in Settings</summary>
+<p align="center"><img src=".github/readme/settings-sleepless.png" alt="Sleepless's page in Bellboy's Settings" width="720"></p>
+</details>
 
-<img src=".github/readme/settings-afterglow.png" alt="Afterglow's page in Bellboy's Settings" width="640">
+### 🌅 Afterglow · Displays
 
-- A brightness slider for every screen: the MacBook and Apple displays like the
-  keyboard keys, other monitors over the cable (DDC/CI), and a darker picture
-  for monitors that don't answer.
-- Day, Evening and Night scenes you set yourself, with sunrise and sunset
-  switching worked out from your time zone (no location access).
-- Follow the MacBook's brightness, move all sliders together, contrast and
-  volume sliders, and the brightness keys for external monitors.
-- Resolution and refresh rate, with the same choices System Settings shows.
-- Turn all screens off with <kbd>⌃</kbd><kbd>⌥</kbd><kbd>S</kbd> while the Mac
-  keeps running.
+- **A slider for every screen:** the MacBook and Apple displays like the keyboard
+  keys, other monitors over the cable (DDC/CI), and a darker picture for monitors
+  that don't answer.
+- **Day, Evening and Night:** scenes you set yourself, switched at sunrise and
+  sunset worked out from your time zone, with no location access.
+- **More:** follow the MacBook's brightness, contrast and volume sliders, the
+  brightness keys for external monitors, and resolution and refresh rate.
 
-## Vanity · Mirror
+<details>
+<summary>Afterglow in Settings</summary>
+<p align="center"><img src=".github/readme/settings-afterglow.png" alt="Afterglow's page in Bellboy's Settings" width="720"></p>
+</details>
 
-<img src=".github/readme/settings-vanity.png" alt="Vanity's page in Bellboy's Settings" width="640">
+### 🪞 Vanity · Mirror
 
-Right-click the icon, or press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>M</kbd>: a small
-camera picture drops down under the menu bar, like Hand Mirror. Nothing on it,
-nothing recorded.
+Right-click the icon or press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>M</kbd> and a small camera
+picture drops down under the menu bar, like Hand Mirror. No buttons on it, nothing
+recorded.
 
-- Drag its edges or pinch to resize. Rounded or circle, three sizes, zoom up to
-  2×, flip on or off.
+- Drag its edges or pinch to resize. Rounded or round, zoom up to 2×, flip on or off.
 - A light ring that brightens your face in a dark room.
-- Closes when you click elsewhere, after a few seconds, or stays open as a
-  window you can move anywhere.
-- <kbd>Space</kbd> takes a photo of exactly what the mirror shows: to the
-  clipboard, and to Pictures › Bellboy if you like.
-- Right-click the mirror for all of this and for Apple's Video Effects
-  (Portrait, Studio Light, Center Stage).
+- <kbd>Space</kbd> takes a photo of exactly what you see.
+- Right-click the mirror for everything, including Apple's Video Effects.
 
-## Blink · Menu Bar
+<details>
+<summary>Vanity in Settings</summary>
+<p align="center"><img src=".github/readme/settings-vanity.png" alt="Vanity's page in Bellboy's Settings" width="720"></p>
+</details>
 
-Hides the menu bar icons you don't need all the time. Switch it on in
-Settings › General.
+### 👁 Blink · Menu Bar
 
-- **On macOS 27** it uses the system's own way of hiding menu bar icons, the
-  one exam apps use. You pick the apps whose icons to hide from a list. It works
-  app by app, and Apple's own icons (clock, battery, Wi-Fi, Control Center)
-  always stay. While icons are hidden, macOS also tucks away Focus, Now Playing
-  and other live items. The first click on the clock or battery shows
-  everything first, because macOS ignores clicks on its own icons until then.
-- **On older macOS** it adds a divider │ instead: hold <kbd>⌘</kbd> and drag
-  icons to the left of it. An optional dashed divider makes an always hidden
-  section.
-- Click ‹, press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>B</kbd>, or rest the pointer on
-  the menu bar to show them. They hide again after a few seconds, but never
-  while the pointer is still up there.
-- If Bellboy quits or crashes, every icon comes back by itself. Blink only works
-  with Bellboy in the Applications folder.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/blink-dark.jpg">
+    <img src=".github/readme/blink-light.jpg" alt="Step 1: hold Command and drag icons to the left of the arrow. Step 2: click the arrow and they're gone; click it again to bring them back" width="900">
+  </picture>
+</p>
 
-## Links for Shortcuts
+- **Drag to hide:** hold <kbd>⌘</kbd>, drag the icons you rarely need left of ‹ and
+  click it. Click › to bring them back.
+- **The Blink bar:** <kbd>⌃</kbd><kbd>⌥</kbd><kbd>B</kbd> drops down your hidden apps.
+  Type a few letters and press Return to open that app's icon.
+- **Out of the way:** resting the pointer on the menu bar shows everything for a
+  moment. If Bellboy quits, every icon comes back.
+- **On macOS 27** it uses the system's own way of hiding menu bar icons, so it works
+  app by app and Apple's own icons always stay. It needs Accessibility, to see where
+  your icons are.
+
+## Shortcuts and links
+
+| Shortcut | Does |
+| --- | --- |
+| <kbd>⌃</kbd><kbd>⌥</kbd><kbd>A</kbd> | Keep Awake on or off |
+| <kbd>⌃</kbd><kbd>⌥</kbd><kbd>S</kbd> | Turn the screens off while the Mac keeps running |
+| <kbd>⌃</kbd><kbd>⌥</kbd><kbd>M</kbd> | Open or close the mirror |
+| <kbd>⌃</kbd><kbd>⌥</kbd><kbd>B</kbd> | Open the Blink bar |
+
+Every shortcut can be changed in Settings. For Shortcuts, Raycast or a script:
 
 | Link | Does |
 | --- | --- |
@@ -125,54 +127,73 @@ Settings › General.
 | `bellboy://mirror` | Open or close the mirror |
 | `bellboy://screens-off` | Turn the screens off |
 
-## How it's built
+## Privacy
 
-One repo, one app, and one Swift package with a module per part:
+Bellboy makes no network requests. Everything it looks at stays on your Mac:
 
-```text
-App/                    the Bellboy app: icon, menu, Settings, links, shortcuts
-Packages/BellboyKit/
-  Sources/BellboyCore/     what the parts share: the BellboyModule contract, shortcuts, menu rows
-  Sources/Sleepless/    Keep Awake
-  Sources/Afterglow/    Displays
-  Sources/Vanity/       Mirror
-  Sources/Blink/        Menu Bar
-  Tests/                one test target per module
-```
+- **Camera:** only while the mirror is open. Photos are taken only when you press
+  Space, and go to the clipboard and, if you like, to Pictures.
+- **Claude and downloads:** it only notices when files change (Claude's session logs,
+  unfinished browser downloads), never what's in them.
+- **Sunrise and sunset:** worked out from your time zone, not your location.
 
-Each part depends only on BellboyCore, never on another part. It brings its own
-settings, menu section, Settings page, shortcuts and tests, and the app bundles
-whichever ones are switched on. A new part is a new module that conforms to
-`BellboyModule`, plus one line in `AppDelegate`.
+## Install
 
-## Build
-
-Needs Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+There's no signed download yet. Build it with Xcode 26 or later and
+[XcodeGen](https://github.com/yonaskolb/XcodeGen):
 
 ```bash
+git clone https://github.com/germanndarian/Bellboy.git && cd Bellboy
 xcodegen generate
 xcodebuild -project Bellboy.xcodeproj -scheme Bellboy -configuration Release -derivedDataPath build build
-open build/Build/Products/Release/Bellboy.app
+cp -R build/Build/Products/Release/Bellboy.app /Applications/
+open /Applications/Bellboy.app
 ```
 
-Tests run on the package:
+Run it from Applications: macOS 27 hides menu bar icons of apps run from a build
+folder. `Bellboy --check` prints what each part can see on your Mac and changes
+nothing.
+
+## How it's built
+
+```mermaid
+flowchart LR
+    App["Bellboy app<br/>icon · menu · Settings · shortcuts"]
+    App --> Sleepless["🌙 Sleepless"]
+    App --> Afterglow["🌅 Afterglow"]
+    App --> Vanity["🪞 Vanity"]
+    App --> Blink["👁 Blink"]
+    Sleepless --> Core["BellboyCore"]
+    Afterglow --> Core
+    Vanity --> Core
+    Blink --> Core
+```
+
+One app and one Swift package, `Packages/BellboyKit`, with a module per part. Each
+part brings its own settings, menu section, Settings page, shortcuts and tests, and
+depends only on `BellboyCore`, never on another part. A new part is a new module that
+conforms to `BellboyModule`, plus one line in the app.
 
 ```bash
 swift test --package-path Packages/BellboyKit
 ```
 
-Install to Applications before trying Blink: macOS 27 hides the icons of apps
-run from a build folder, Bellboy's own included.
-
-`Bellboy --check` prints what each part can see on this Mac (power, lid, displays,
-resolutions, cameras, how Blink hides) and changes nothing.
-
 ## Good to know
 
-- Bellboy is ad-hoc signed, so macOS asks again for camera and Accessibility
+- Monitor brightness, the lock screen, Blink's hiding and the invisible screen use
+  private Apple frameworks, so Bellboy isn't sandboxed and isn't for the App Store.
+- It's signed for this Mac only, so macOS asks again for camera and Accessibility
   access after each rebuild.
-- Monitor brightness, the lock screen, Blink's hiding on macOS 27 and some
-  display details use private Apple frameworks, so Bellboy is not sandboxed and
-  not for the App Store.
-- Monitors on an M1's built-in HDMI port, and behind some hubs, don't answer
-  over the cable. Bellboy then darkens the picture instead.
+- Monitors on an M1's built-in HDMI port, and behind some hubs, don't answer over the
+  cable. Afterglow darkens the picture instead.
+
+## Thanks
+
+Bellboy borrows ideas from apps I love:
+[Amphetamine](https://apps.apple.com/app/amphetamine/id937984704),
+[Hand Mirror](https://handmirror.app),
+[Hidden Bar](https://github.com/dwarvesf/hidden),
+[Ice](https://github.com/jordanbaird/Ice),
+[MonitorControl](https://github.com/MonitorControl/MonitorControl),
+[BetterDisplay](https://github.com/waydabber/BetterDisplay) and
+[Lunar](https://lunar.fyi). If you want one of these things done properly, use them.
