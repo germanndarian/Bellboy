@@ -38,6 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var activeModules: [any BellboyModule] { modules.filter { general.isOn($0.info) } }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        Migration.replaceWink()
         NSApp.mainMenu = makeMenu()
         activeModules.forEach { $0.start() }
         status = StatusController(app: self)
