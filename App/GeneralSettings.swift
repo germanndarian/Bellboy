@@ -12,6 +12,8 @@ final class GeneralSettings {
     var click: String { didSet { store.set(click, "click") } }
     var rightClick: String { didSet { store.set(rightClick, "rightClick") } }
     var optionClick: String { didSet { store.set(optionClick, "optionClick") } }
+    /// True once the setup was finished or closed, so it only opens by itself the very first time.
+    var setupDone: Bool { didSet { store.set(setupDone, "setupDone") } }
     /// Which parts are switched on, by id. A part not in here uses its own default.
     private var parts: [String: Bool] { didSet { store.set(parts, "parts") } }
 
@@ -21,6 +23,7 @@ final class GeneralSettings {
         click = store.string("click", "panel")
         rightClick = store.string("rightClick", "mirror")
         optionClick = store.string("optionClick", "awake")
+        setupDone = store.bool("setupDone", false)
         parts = store.defaults.dictionary(forKey: "parts") as? [String: Bool] ?? [:]
     }
 

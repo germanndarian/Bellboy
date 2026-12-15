@@ -13,9 +13,28 @@ enum Main {
         }
         #endif
 
-        Migration.run()
         let app = NSApplication.shared
-        let delegate = AppDelegate()
+        var delegate: AppDelegate
+        #if DEBUG
+        let preview = arguments.contains("--preview")
+        if preview || arguments.contains("--sandbox") {
+            // A test run: throwaway settings and no part ever starts, so nothing on this Mac changes.
+            let defaults = UserDefaults(suiteName: FileManager.default.temporaryDirectory.appending(path: "bellboy-sandbox-\(UUID().uuidString)").path)!
+            // A preview shows the parts a new user starts with. Other test runs start with every part off.
+            if !preview {
+                defaults.set(["sleepless": false, "afterglow": false, "vanity": false, "blink": false], forKey: "parts")
+            }
+            delegate = AppDelegate(defaults: defaults)
+            delegate.isSandbox = true
+            delegate.isPreview = preview
+        } else {
+            Migration.run()
+            delegate = AppDelegate()
+        }
+        #else
+        Migration.run()
+        delegate = AppDelegate()
+        #endif
         app.delegate = delegate
         app.setActivationPolicy(.accessory)
         app.run()

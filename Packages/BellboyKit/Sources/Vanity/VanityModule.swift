@@ -1,4 +1,5 @@
 import AppKit
+import AVFoundation
 import SwiftUI
 import BellboyCore
 
@@ -7,16 +8,21 @@ public final class VanityModule: NSObject, BellboyModule {
     public let info = ModuleInfo(
         id: "vanity", name: "Vanity", role: "Mirror",
         summary: "A small camera mirror under the menu bar, like Hand Mirror, for a quick look before a call.",
+        tagline: "A quick mirror before a call",
         symbol: "person.crop.square.fill", color: .blue
     )
     let settings: VanitySettings
     let cameras = CameraList()
     let mirror: MirrorController
     private let anchor: () -> NSRect
+    private let returnFocus: () -> Void
+    /// The setup's live look at the camera. Made when first needed, because it holds a camera session.
+    private lazy var preview = CameraPreviewModel(settings: settings, cameras: cameras)
 
     public init(context: ModuleContext) {
         settings = VanitySettings(defaults: context.defaults)
         anchor = context.anchor
+        returnFocus = context.returnFocus
         mirror = MirrorController(preferences: settings, cameras: cameras) { context.openSettings("vanity") }
     }
 
@@ -36,7 +42,10 @@ public final class VanityModule: NSObject, BellboyModule {
     }
 
     public func start() {}
-    public func stop() { mirror.close() }
+    public func stop() {
+        mirror.close()
+        preview.stop()
+    }
 
     public func menuItems() -> [NSMenuItem] {
         [NSMenuItem("Mirror", symbol: "person.crop.square", shortcut: settings.mirrorShortcut, target: self, action: #selector(openFromMenu))]
@@ -47,6 +56,34 @@ public final class VanityModule: NSObject, BellboyModule {
     public func settingsPage() -> AnyView {
         cameras.refresh()
         return AnyView(VanityPage(settings: settings, cameras: cameras))
+    }
+
+    public func setupSteps() -> [SetupStep] {
+        let returnFocus = returnFocus, preview = preview
+        return [SetupStep(
+            id: "vanity.camera", title: "Let Vanity use the camera",
+            explanation: "The mirror shows you your camera's picture. I only switch the camera on while the mirror is open, and I never record or send anything.",
+            summary: "Only while the mirror is open. I never record anything.",
+            symbol: "camera.fill", color: info.color, button: "Allow Camera",
+            // Once allowed, show the picture right here, so you can see it works.
+            doneView: AnyView(SetupCameraPreview(model: preview)),
+            onLeave: { preview.stop() },
+            // macOS only asks once. After a no, the switch is in System Settings.
+            instructions: {
+                AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined ? []
+                    : ["Switch on Bellboy in the list that opens."]
+            },
+            fallback: .privacy("Privacy_Camera", title: "Open Camera Settings"),
+            isDone: { AVCaptureDevice.authorizationStatus(for: .video) == .authorized },
+            perform: {
+                if AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined {
+                    _ = await AVCaptureDevice.requestAccess(for: .video)
+                    returnFocus()
+                } else {
+                    SetupFallback.privacy("Privacy_Camera", title: "").open()
+                }
+            }
+        )]
     }
 
     public func diagnostics() -> [String] {

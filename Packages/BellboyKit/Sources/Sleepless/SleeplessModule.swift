@@ -7,6 +7,7 @@ public final class SleeplessModule: NSObject, BellboyModule {
     public let info = ModuleInfo(
         id: "sleepless", name: "Sleepless", role: "Keep Awake",
         summary: "Keeps your Mac awake, also with the lid closed, for as long as you want or while something is going on.",
+        tagline: "Keeps your Mac awake, even with the lid closed",
         symbol: "moon.stars.fill", color: .indigo
     )
     let settings: SleeplessSettings
@@ -21,7 +22,7 @@ public final class SleeplessModule: NSObject, BellboyModule {
         settings = SleeplessSettings(defaults: context.defaults)
         awake = AwakeController(preferences: settings)
         super.init()
-        awake.comeBack = { context.openSettings("sleepless") }
+        awake.comeBack = context.returnFocus
         header.onChange = { [weak self] on in self?.awake.setOn(on); self?.refreshMenu() }
         lid.onChange = { [weak self] on in self?.settings.lidToo = on; self?.awake.update(); self?.refreshMenu() }
     }
@@ -54,6 +55,35 @@ public final class SleeplessModule: NSObject, BellboyModule {
     public func stop() { awake.shutDown() }
 
     public func settingsPage() -> AnyView { AnyView(SleeplessPage(settings: settings, awake: awake)) }
+
+    /// Both steps are about the lid, so a Mac without one (no battery) has nothing to set up.
+    public func setupSteps() -> [SetupStep] {
+        guard SystemPower.current().battery != nil else { return [] }
+        awake.lidSetup.check()
+        return [
+            SetupStep(
+                id: "sleepless.lid", title: "Stay awake with the lid closed",
+                explanation: "Plugged in, I can already do that. On battery, macOS wants your say first, so I ask for your Mac's password once.",
+                summary: "On battery too. I ask for your Mac's password once.",
+                symbol: "laptopcomputer", color: info.color, button: "Allow with Password",
+                note: "If I ever quit, your Mac goes back to sleeping as usual.",
+                isDone: { [awake] in awake.lidSetup.state == .ready },
+                perform: { [awake] in
+                    awake.lidSetup.install()
+                    awake.update()
+                }
+            ),
+            SetupStep(
+                id: "sleepless.unlocked", title: "Don't lock when the lid closes",
+                explanation: "Normally your Mac locks when you close it. With this on, it stays unlocked while I keep it awake. Skip it if others can reach your Mac.",
+                summary: "Open the lid and carry on. Anyone who opens it gets in.",
+                symbol: "lock.fill", doneSymbol: "lock.open.fill", color: info.color, button: "Turn On with Touch ID",
+                note: "Anyone who opens the lid then gets straight in. Skip this if others can reach your Mac.",
+                isDone: { [settings] in settings.stayUnlocked },
+                perform: { [awake] in await awake.setStayUnlocked(true) }
+            ),
+        ]
+    }
 
     public func diagnostics() -> [String] {
         let power = SystemPower.current()

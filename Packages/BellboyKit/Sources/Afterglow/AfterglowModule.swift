@@ -7,6 +7,7 @@ public final class AfterglowModule: NSObject, BellboyModule {
     public let info = ModuleInfo(
         id: "afterglow", name: "Afterglow", role: "Displays",
         summary: "Brightness for every screen, including monitors, with scenes, resolution and the brightness keys.",
+        tagline: "Brightness for every screen",
         symbol: "sun.horizon.fill", color: .orange
     )
     let settings: AfterglowSettings

@@ -19,6 +19,12 @@ struct ReadmeArt {
             save(PartsGrid(), dark: dark, to: out.appending(path: "parts-\(mode).jpg"))
             save(BlinkSteps(), dark: dark, to: out.appending(path: "blink-\(mode).jpg"))
         }
+        // Two setup screens side by side, in each look.
+        for mode in ["light", "dark"] {
+            let shots = ["setup-1-welcome", "setup-3-grants"].compactMap { NSImage(contentsOf: snapshots.appending(path: "\($0)-\(mode).png")) }
+            guard shots.count == 2 else { continue }
+            save(Pair(shots: shots, dark: mode == "dark"), dark: mode == "dark", to: out.appending(path: "setup-\(mode).png"))
+        }
         for page in ["general", "sleepless", "afterglow", "vanity"] {
             guard let shot = NSImage(contentsOf: snapshots.appending(path: "settings-\(page)-light.png")) else { continue }
             save(Framed(shot: shot), dark: false, to: out.appending(path: "settings-\(page).png"))
@@ -333,6 +339,24 @@ struct Framed: View {
         .clipShape(.rect(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(.black.opacity(0.12), lineWidth: 0.5))
         .shadow(color: .black.opacity(0.18), radius: 22, y: 10)
+        .padding(36)
+    }
+}
+
+/// Two windows next to each other, each with a shadow, on a clear background.
+struct Pair: View {
+    let shots: [NSImage]
+    let dark: Bool
+    var body: some View {
+        HStack(spacing: 28) {
+            ForEach(Array(shots.enumerated()), id: \.offset) { _, shot in
+                let width: CGFloat = 380, height = width * shot.size.height / max(shot.size.width, 1)
+                Image(nsImage: shot).resizable().frame(width: width, height: height)
+                    .clipShape(.rect(cornerRadius: 14, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke((dark ? Color.white : Color.black).opacity(0.14), lineWidth: 0.5))
+                    .shadow(color: .black.opacity(dark ? 0.5 : 0.18), radius: 20, y: 9)
+            }
+        }
         .padding(36)
     }
 }
