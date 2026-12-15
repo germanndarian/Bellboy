@@ -19,6 +19,10 @@ The project note isn't in personal-os yet. When it is, read
   another part. Keep it that way.
 - Each part owns its settings class. The saved keys predate the split, so
   never rename them.
+- The first-run setup (`App/Setup*.swift`) shows one thing per screen. A part
+  says what it needs through `setupSteps()`; the app draws every step the same
+  way. Keep it that simple: one main button, "Not Now" always skips, plain
+  words, and only steps that are still open are shown.
 
 ## Build and test
 
@@ -41,7 +45,9 @@ swift test --package-path Packages/BellboyKit
   so it can be tested.
 - `Bellboy --check` prints what the Mac reports (power, displays, cameras) and
   changes nothing. Debug builds also have `--snapshots <folder>` (renders
-  Settings) and `--tour <folder> <steps>` (drives the running app).
+  Settings and every setup screen) and `--tour <folder> <steps>` (drives the
+  running app). Add `--sandbox` to a tour of the setup: throwaway settings,
+  every part off, and buttons that ask nothing of macOS.
 - The tests never touch real settings: they use throwaway settings files.
 - README artwork comes from `Tools/ReadmeArt.swift` (see its header). Redraw it
   after changing the menu, a part's name or Settings, and keep it free of

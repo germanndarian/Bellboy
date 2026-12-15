@@ -20,8 +20,33 @@ enum Snapshots {
                 save(view.frame(width: 820, height: 620), to: folder.appending(path: "settings-\(page)-\(look == .aqua ? "light" : "dark").png"))
             }
         }
+        setupPictures(delegate, to: folder)
         for (name, state) in [("off", StatusIcon.State.off), ("awake", .awake), ("lid", .lidClosed)] {
             save(Image(nsImage: StatusIcon.image(state)).interpolation(.high).resizable().frame(width: 176, height: 128).padding(20).background(.white), to: folder.appending(path: "icon-\(name).png"))
+        }
+    }
+
+    /// Every screen of the setup, plus one step while it waits, one that is done, and the floating card.
+    private static func setupPictures(_ delegate: AppDelegate, to folder: URL) {
+        let model = SetupModel(app: delegate, general: delegate.general, login: LoginItem())
+        model.showsEverything = true
+        model.begin()
+        for look in [NSAppearance.Name.aqua, .darkAqua] {
+            NSApp.appearance = NSAppearance(named: look)
+            let mode = look == .aqua ? "light" : "dark"
+            model.pretendDone = []
+            for (position, page) in model.pages.enumerated() {
+                model.show(page: position)
+                save(SetupView(model: model), to: folder.appending(path: "setup-\(position + 1)-\(page.id)-\(mode).png"))
+            }
+            if let position = model.pages.firstIndex(where: { $0.id == "blink.accessibility" }), case .step(let step) = model.pages[position] {
+                model.show(page: position, waiting: true, since: .now.addingTimeInterval(-60))
+                save(SetupView(model: model), to: folder.appending(path: "setup-state-waiting-\(mode).png"))
+                save(SetupHelperView(model: model, step: step).padding(20), to: folder.appending(path: "setup-state-card-\(mode).png"))
+                model.pretendDone = [step.id]
+                model.show(page: position)
+                save(SetupView(model: model), to: folder.appending(path: "setup-state-done-\(mode).png"))
+            }
         }
     }
 
@@ -89,13 +114,34 @@ enum Tour {
     }
 
     private static var window: NSWindow? {
-        NSApp.windows.first { $0.isVisible && $0.className.contains("PopupWindow") } ?? NSApp.windows.first { $0.isVisible && $0.title == "Bellboy Settings" }
+        NSApp.windows.first { $0.isVisible && $0.title == SetupController.windowTitle }
+            ?? NSApp.windows.first { $0.isVisible && $0.className.contains("PopupWindow") }
+            ?? NSApp.windows.first { $0.isVisible && $0.title == "Bellboy Settings" }
     }
 
     private static func run(_ words: [String], _ app: AppDelegate, _ folder: URL) {
         switch words[0] {
         case "open":
-            if words[1] == "settings" { app.showSettings(words.count > 2 ? words[2] : nil) } else { app.status?.perform(words[1]) }
+            if words[1] == "settings" {
+                app.showSettings(words.count > 2 ? words[2] : nil)
+            } else if words[1] == "setup" {
+                // "open setup all" shows every part's steps, done or not. "open setup blink" only one part's.
+                app.setup.model.showsEverything = words.count > 2 && words[2] == "all"
+                app.showSetup(part: words.count > 2 && words[2] != "all" ? words[2] : nil)
+            } else {
+                app.status?.perform(words[1])
+            }
+        case "setup":
+            // The same calls the buttons make. "next" on an open step would really ask macOS, so use "skip" there.
+            let model = app.setup.model
+            switch words[1] {
+            case "next": model.primary()
+            case "skip": model.skip()
+            case "back": model.back()
+            case "status": break
+            default: print("unknown setup step \(words[1])")
+            }
+            print("setup: page \(model.index + 1) of \(model.pages.count) (\(model.current.id)), button \"\(model.primaryTitle)\", skip \(model.canSkip), window \(app.setup.isVisible), card \(app.setup.helperIsVisible), done flag \(app.general.setupDone)")
         case "click":
             guard let window, let x = Double(words[1]), let y = Double(words[2]) else { print("click: no window"); return }
             let point = NSPoint(x: x, y: window.frame.height - y)

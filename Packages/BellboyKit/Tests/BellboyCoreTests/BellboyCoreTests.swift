@@ -33,3 +33,16 @@ struct BellboyCoreTests {
         #expect(store.decoded("s", Shortcut.controlOption(1, "S")).label == "A")
     }
 }
+
+struct SetupFlowTests {
+    @Test func showsOnlyWhatIsLeft() {
+        let steps = ["camera", "accessibility", "drag"]
+        let done: Set<String> = ["camera"]
+        #expect(SetupFlow.steps(steps, isDone: done.contains, focused: false) == ["accessibility", "drag"])
+        // Everything done: the full setup skips straight to the last screen.
+        #expect(SetupFlow.steps(steps, isDone: { _ in true }, focused: false).isEmpty)
+        // Asked for one part with nothing left: show its steps anyway, so the window is never empty.
+        #expect(SetupFlow.steps(steps, isDone: { _ in true }, focused: true) == steps)
+        #expect(SetupFlow.steps(steps, isDone: done.contains, focused: true) == ["accessibility", "drag"])
+    }
+}

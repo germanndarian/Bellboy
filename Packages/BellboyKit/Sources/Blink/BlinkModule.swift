@@ -18,7 +18,8 @@ public final class BlinkModule: NSObject, BellboyModule {
         hider = MenuBarHider(settings: settings)
         hider.anchor = context.anchor
         hider.bar.openSettings = { context.openSettings("blink") }
-        hider.needsSetup = { context.openSettings("blink") }
+        // Clicking ‹ before Blink may look at the menu bar opens the setup, which walks you through allowing it.
+        hider.needsSetup = { context.openSetup("blink") }
     }
 
     public var actions: [ModuleAction] {
@@ -58,6 +59,31 @@ public final class BlinkModule: NSObject, BellboyModule {
     @objc private func reveal(_ sender: NSMenuItem) { if let id = sender.representedObject as? String { hider.reveal(id) } }
 
     public func settingsPage() -> AnyView { AnyView(BlinkPage(settings: settings, hider: hider)) }
+
+    public func setupSteps() -> [SetupStep] {
+        guard hider.usesAppList else { return [] }
+        return [
+            SetupStep(
+                id: "blink.accessibility", title: "Let Blink see your menu bar",
+                explanation: "To hide the icons you drag aside, Blink has to see where your icons are. macOS calls this Accessibility, and only you can switch it on.",
+                symbol: "eye.fill", color: info.color, button: "Allow Accessibility",
+                instructions: {
+                    ["Click “Open System Settings” in the box that appears.", "Switch on Bellboy in the list."]
+                },
+                fallback: .privacy("Privacy_Accessibility", title: "Nothing appeared? Open Accessibility Settings"),
+                slowHint: "Is Bellboy already switched on in that list? Switch it off and on again.",
+                isDone: { MenuExtras.allowed },
+                perform: { MenuExtras.askForAccess() }
+            ),
+            SetupStep(
+                id: "blink.drag", title: "Hide icons by dragging them",
+                explanation: "Hold ⌘ and drag the icons you rarely need to the left of ‹ in your menu bar. Click ‹ and they're gone. Click › to bring them back.",
+                symbol: "hand.draw.fill", color: info.color,
+                picture: AnyView(HowToPicture()),
+                isDone: { [settings] in !settings.hiddenApps.isEmpty }
+            ),
+        ]
+    }
 
     public func diagnostics() -> [String] {
         ["Blink:    " + (AssessmentMode.isAvailable ? "hides whole apps' icons the macOS 27 way" : "hides icons with dividers"),
@@ -198,6 +224,17 @@ private struct HowToPicture: View {
                 Text("hidden").font(.caption2).foregroundStyle(.secondary).offset(y: 16)
             }
             Image(systemName: "chevron.left").fontWeight(.semibold)
+                .overlay(alignment: .top) {
+                    // The move itself: hold ⌘ and pull an icon across the arrow.
+                    HStack(spacing: 4) {
+                        Image(systemName: "arrow.left")
+                        Text("⌘ drag")
+                    }
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(Color.accentColor)
+                    .fixedSize()
+                    .offset(y: -22)
+                }
             HStack(spacing: 10) {
                 ForEach(["wifi", "battery.75percent", "clock"], id: \.self) { Image(systemName: $0) }
             }
@@ -207,10 +244,10 @@ private struct HowToPicture: View {
         }
         .font(.system(size: 15))
         .frame(maxWidth: .infinity)
-        .padding(.top, 6)
+        .padding(.top, 22)
         .padding(.bottom, 20)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Icons left of the arrow are hidden. Icons right of it always show.")
+        .accessibilityLabel("Hold Command and drag icons to the left of the arrow to hide them. Icons right of it always show.")
     }
 }
 

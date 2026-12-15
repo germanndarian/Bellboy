@@ -37,6 +37,20 @@ Settings window built like System Settings.
 Each part can be switched on or off in **Settings › General**. A part that's off stays
 out of the menu and leaves your Mac alone.
 
+### First run
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/setup-dark.png">
+    <img src=".github/readme/setup-light.png" alt="Bellboy's setup: a welcome screen with a switch for each part, and a step that asks for one permission with one button" width="820">
+  </picture>
+</p>
+
+The first time you open Bellboy, a short setup walks you through it: pick the parts
+you want, then one screen for each thing a part needs, with one button each. Steps
+tick themselves off, "Not Now" skips anything, and **Settings › General › Set Up
+Bellboy Again** brings it back.
+
 ### 🌙 Sleepless · Keep Awake
 
 - **For as long as you like:** 15 minutes to 8 hours, until a time, while an app is

@@ -1,4 +1,5 @@
 import AppKit
+import AVFoundation
 import SwiftUI
 import BellboyCore
 
@@ -13,10 +14,12 @@ public final class VanityModule: NSObject, BellboyModule {
     let cameras = CameraList()
     let mirror: MirrorController
     private let anchor: () -> NSRect
+    private let returnFocus: () -> Void
 
     public init(context: ModuleContext) {
         settings = VanitySettings(defaults: context.defaults)
         anchor = context.anchor
+        returnFocus = context.returnFocus
         mirror = MirrorController(preferences: settings, cameras: cameras) { context.openSettings("vanity") }
     }
 
@@ -47,6 +50,30 @@ public final class VanityModule: NSObject, BellboyModule {
     public func settingsPage() -> AnyView {
         cameras.refresh()
         return AnyView(VanityPage(settings: settings, cameras: cameras))
+    }
+
+    public func setupSteps() -> [SetupStep] {
+        let returnFocus = returnFocus
+        return [SetupStep(
+            id: "vanity.camera", title: "Let Vanity use the camera",
+            explanation: "The mirror shows you your camera's picture. It's only on while the mirror is open, and nothing is recorded or sent anywhere.",
+            symbol: "camera.fill", color: info.color, button: "Allow Camera",
+            // macOS only asks once. After a no, the switch is in System Settings.
+            instructions: {
+                AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined ? []
+                    : ["Switch on Bellboy in the list that opens."]
+            },
+            fallback: .privacy("Privacy_Camera", title: "Open Camera Settings"),
+            isDone: { AVCaptureDevice.authorizationStatus(for: .video) == .authorized },
+            perform: {
+                if AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined {
+                    _ = await AVCaptureDevice.requestAccess(for: .video)
+                    returnFocus()
+                } else {
+                    SetupFallback.privacy("Privacy_Camera", title: "").open()
+                }
+            }
+        )]
     }
 
     public func diagnostics() -> [String] {

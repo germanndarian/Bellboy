@@ -21,11 +21,14 @@ public protocol BellboyModule: AnyObject {
     func settingsPage() -> AnyView
     /// Lines for `Bellboy --check`. Must not change anything.
     func diagnostics() -> [String]
+    /// What this part needs you to allow before it works, one screen each, for Bellboy's setup.
+    func setupSteps() -> [SetupStep]
 }
 
 public extension BellboyModule {
     func refreshMenu() {}
     func diagnostics() -> [String] { [] }
+    func setupSteps() -> [SetupStep] { [] }
 }
 
 /// A part's name and how it shows up in Settings.
@@ -76,12 +79,21 @@ public struct ModuleContext {
     public var anchor: () -> NSRect
     /// Opens Settings at a part's page, by its id, or at General for nil.
     public var openSettings: (String?) -> Void
+    /// Opens the setup for one part, by its id, to finish what it still needs.
+    public var openSetup: (String) -> Void
+    /// Brings Bellboy's window back to the front after a password, Touch ID or permission prompt.
+    /// Those prompts belong to macOS, and when they close macOS hands the focus to another app.
+    public var returnFocus: () -> Void
     /// Where settings are kept. Tests pass a throwaway one.
     public var defaults: UserDefaults
 
-    public init(anchor: @escaping () -> NSRect = { .zero }, openSettings: @escaping (String?) -> Void = { _ in }, defaults: UserDefaults = .standard) {
+    public init(anchor: @escaping () -> NSRect = { .zero }, openSettings: @escaping (String?) -> Void = { _ in },
+                openSetup: @escaping (String) -> Void = { _ in }, returnFocus: @escaping () -> Void = {},
+                defaults: UserDefaults = .standard) {
         self.anchor = anchor
         self.openSettings = openSettings
+        self.openSetup = openSetup
+        self.returnFocus = returnFocus
         self.defaults = defaults
     }
 }

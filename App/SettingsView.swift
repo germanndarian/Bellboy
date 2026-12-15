@@ -106,6 +106,12 @@ struct SettingsView: View {
         }
 
         Section {
+            Button("Set Up Bellboy Again…") { app.showSetup() }
+        } footer: {
+            Text("Walks you through what each part still needs, one step at a time.").foregroundStyle(.secondary)
+        }
+
+        Section {
             Button("Quit Bellboy") { NSApp.terminate(nil) }
         } footer: {
             Text("Quitting lets your Mac sleep as usual again and shows every menu bar icon.").foregroundStyle(.secondary)

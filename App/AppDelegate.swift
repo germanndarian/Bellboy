@@ -13,8 +13,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var context = ModuleContext(
         anchor: { [weak self] in self?.status?.anchor ?? .zero },
         openSettings: { [weak self] id in self?.showSettings(id) },
+        openSetup: { [weak self] id in self?.showSetup(part: id) },
+        returnFocus: { [weak self] in self?.returnFocus() },
         defaults: defaults
     )
+    /// True in test runs that must not touch your real settings or system.
+    var isSandbox = false
 
     /// Normally your settings. Snapshots pass a throwaway file.
     init(defaults: UserDefaults = .standard) {
@@ -34,15 +38,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) var status: StatusController?
     private var settings: NSWindow?
     let navigation = SettingsNavigation()
+    private(set) lazy var setup = SetupController(app: self, general: general, login: login)
 
     var activeModules: [any BellboyModule] { modules.filter { general.isOn($0.info) } }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        Migration.replaceWink()
+        if !isSandbox { Migration.replaceWink() }
         NSApp.mainMenu = makeMenu()
         activeModules.forEach { $0.start() }
         status = StatusController(app: self)
         watchShortcuts()
+        // The very first time, walk through what Bellboy needs. A moment later, so the icon is in the menu bar first.
+        if !general.setupDone, !isSandbox {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in self?.showSetup() }
+        }
         #if DEBUG
         Tour.startIfAsked(self)
         #endif
@@ -99,8 +108,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Opening Bellboy again from Finder shows Settings, so you can always get back to them.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        showSettings(nil)
+        if setup.isVisible { setup.bringBack() } else { showSettings(nil) }
         return false
+    }
+
+    /// Opens the setup from the start, or only what one part still needs.
+    func showSetup(part: String? = nil) {
+        setup.model.dryRun = isSandbox
+        setup.show(part: part)
+    }
+
+    /// After a password, Touch ID or permission prompt, puts the window you were in back in front.
+    private func returnFocus() {
+        if setup.isVisible {
+            setup.bringBack()
+        } else if let settings, settings.isVisible {
+            NSApp.activate(ignoringOtherApps: true)
+            settings.makeKeyAndOrderFront(nil)
+            settings.orderFrontRegardless()
+        }
     }
 
     @objc func showSettingsFromMenu() { showSettings(nil) }
