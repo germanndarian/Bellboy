@@ -22,6 +22,8 @@ final class SetupController: NSObject, NSWindowDelegate {
     }
 
     var isVisible: Bool { window?.isVisible == true }
+    /// Called after the window closed, however that happened.
+    var closed: () -> Void = {}
 
     /// Opens the setup from the start, or only one part's open steps. `again` also shows what is already done.
     func show(part: String? = nil, again: Bool = false) {
@@ -49,7 +51,8 @@ final class SetupController: NSObject, NSWindowDelegate {
     }
 
     private func makeWindow() -> NSWindow {
-        let window = NSWindow(contentRect: NSRect(origin: .zero, size: SetupView.size),
+        let size = SetupView.size
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
                               styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: true)
         window.title = Self.windowTitle
         window.titleVisibility = .hidden
@@ -60,7 +63,7 @@ final class SetupController: NSObject, NSWindowDelegate {
         let host = NSHostingView(rootView: SetupView(model: model))
         host.sizingOptions = []
         window.contentView = host
-        window.setFrame(NSRect(origin: .zero, size: SetupView.size), display: false)
+        window.setFrame(NSRect(origin: .zero, size: size), display: false)
         window.delegate = self
         return window
     }
@@ -75,6 +78,7 @@ final class SetupController: NSObject, NSWindowDelegate {
         timer = nil
         model.end()
         general.setupDone = true
+        closed()
     }
 
     // MARK: The floating card

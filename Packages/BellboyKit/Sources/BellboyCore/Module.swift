@@ -40,16 +40,19 @@ public struct ModuleInfo: Identifiable, Sendable {
     public let role: String
     /// One sentence for the list of parts in Settings.
     public let summary: String
+    /// A few words for small places, like the cards on the setup's first screen.
+    public let tagline: String
     public let symbol: String
     public let color: Color
     /// Whether it is on before you ever change it.
     public let onByDefault: Bool
 
-    public init(id: String, name: String, role: String, summary: String, symbol: String, color: Color, onByDefault: Bool = true) {
+    public init(id: String, name: String, role: String, summary: String, tagline: String? = nil, symbol: String, color: Color, onByDefault: Bool = true) {
         self.id = id
         self.name = name
         self.role = role
         self.summary = summary
+        self.tagline = tagline ?? summary
         self.symbol = symbol
         self.color = color
         self.onByDefault = onByDefault

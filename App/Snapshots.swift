@@ -26,45 +26,45 @@ enum Snapshots {
         }
     }
 
-    /// Every screen of the setup, plus one step while it waits, one that is done, and the floating card.
+    /// Every screen of the setup, plus the tiles while one waits and once all are on, and the floating card.
     private static func setupPictures(_ delegate: AppDelegate, to folder: URL) {
         let model = SetupModel(app: delegate, general: delegate.general, login: LoginItem())
         model.showsEverything = true
         model.begin()
+        func screen() -> some View { SetupView(model: model).environment(\.setupStill, true) }
         for look in [NSAppearance.Name.aqua, .darkAqua] {
             NSApp.appearance = NSAppearance(named: look)
             let mode = look == .aqua ? "light" : "dark"
             model.pretendDone = []
             for (position, page) in model.pages.enumerated() {
                 model.show(page: position)
-                save(SetupView(model: model), to: folder.appending(path: "setup-\(position + 1)-\(page.id)-\(mode).png"))
+                save(screen(), to: folder.appending(path: "setup-\(position + 1)-\(page.id)-\(mode).png"))
             }
-            // The camera step once it is done, with its preview box (no picture here: test builds may not use the camera).
-            if let position = model.pages.firstIndex(where: { $0.id == "vanity.camera" }) {
-                model.pretendDone = ["vanity.camera"]
-                model.show(page: position)
-                save(SetupView(model: model), to: folder.appending(path: "setup-state-camera-\(mode).png"))
-                model.pretendDone = []
+            guard let position = model.pages.firstIndex(where: { $0.id == "grants" }) else { continue }
+            // One tile waits for System Settings, the ones before it are on already.
+            if let step = model.grants.last(where: { !$0.instructions().isEmpty }) {
+                model.pretendDone = Set(model.grants.prefix { $0.id != step.id }.map(\.id))
+                model.show(page: position, waiting: step.id, since: .now.addingTimeInterval(-3))
+                save(screen(), to: folder.appending(path: "setup-state-waiting-\(mode).png"))
+                save(SetupHelperView(model: model, step: step).padding(20).environment(\.setupStill, true),
+                     to: folder.appending(path: "setup-state-card-\(mode).png"))
             }
-            if let position = model.pages.firstIndex(where: { $0.id == "blink.accessibility" }), case .step(let step) = model.pages[position] {
-                model.show(page: position, waiting: true, since: .now.addingTimeInterval(-60))
-                save(SetupView(model: model), to: folder.appending(path: "setup-state-waiting-\(mode).png"))
-                save(SetupHelperView(model: model, step: step).padding(20), to: folder.appending(path: "setup-state-card-\(mode).png"))
-                model.pretendDone = [step.id]
-                model.show(page: position)
-                save(SetupView(model: model), to: folder.appending(path: "setup-state-done-\(mode).png"))
-            }
+            model.pretendDone = Set(model.grants.map(\.id))
+            model.show(page: position)
+            save(screen(), to: folder.appending(path: "setup-state-done-\(mode).png"))
+            model.pretendDone = []
         }
     }
 
-    private static func save(_ view: some View, to file: URL) {
+    private static func save(_ view: some View, to file: URL, settle: TimeInterval = 0.3) {
         let host = NSHostingView(rootView: view.environment(\.controlActiveState, .key))
         let window = NSWindow(contentRect: NSRect(x: -5000, y: -5000, width: 10, height: 10), styleMask: [.borderless], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = host
         window.setContentSize(host.fittingSize)
         window.orderFrontRegardless()
-        RunLoop.main.run(until: .now + 0.3)
+        // Screens that animate in need a moment before they look the way you'd see them.
+        RunLoop.main.run(until: .now + settle)
         guard let picture = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
         host.cacheDisplay(in: host.bounds, to: picture)
         try? picture.representation(using: .png, properties: [:])?.write(to: file)

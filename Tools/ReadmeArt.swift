@@ -21,7 +21,7 @@ struct ReadmeArt {
         }
         // Two setup screens side by side, in each look.
         for mode in ["light", "dark"] {
-            let shots = ["setup-1-welcome", "setup-5-blink.accessibility"].compactMap { NSImage(contentsOf: snapshots.appending(path: "\($0)-\(mode).png")) }
+            let shots = ["setup-1-welcome", "setup-3-grants"].compactMap { NSImage(contentsOf: snapshots.appending(path: "\($0)-\(mode).png")) }
             guard shots.count == 2 else { continue }
             save(Pair(shots: shots, dark: mode == "dark"), dark: mode == "dark", to: out.appending(path: "setup-\(mode).png"))
         }

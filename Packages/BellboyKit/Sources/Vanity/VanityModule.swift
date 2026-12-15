@@ -8,6 +8,7 @@ public final class VanityModule: NSObject, BellboyModule {
     public let info = ModuleInfo(
         id: "vanity", name: "Vanity", role: "Mirror",
         summary: "A small camera mirror under the menu bar, like Hand Mirror, for a quick look before a call.",
+        tagline: "A quick mirror before a call",
         symbol: "person.crop.square.fill", color: .blue
     )
     let settings: VanitySettings
@@ -61,7 +62,8 @@ public final class VanityModule: NSObject, BellboyModule {
         let returnFocus = returnFocus, preview = preview
         return [SetupStep(
             id: "vanity.camera", title: "Let Vanity use the camera",
-            explanation: "The mirror shows you your camera's picture. It's only on while the mirror is open, and nothing is recorded or sent anywhere.",
+            explanation: "The mirror shows you your camera's picture. I only switch the camera on while the mirror is open, and I never record or send anything.",
+            summary: "Only while the mirror is open. I never record anything.",
             symbol: "camera.fill", color: info.color, button: "Allow Camera",
             // Once allowed, show the picture right here, so you can see it works.
             doneView: AnyView(SetupCameraPreview(model: preview)),

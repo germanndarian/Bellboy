@@ -8,6 +8,7 @@ public final class BlinkModule: NSObject, BellboyModule {
     public let info = ModuleInfo(
         id: "blink", name: "Blink", role: "Menu Bar",
         summary: "Hides menu bar icons you don't need all the time, and shows them when you want them.",
+        tagline: "Hides menu bar icons you rarely need",
         symbol: "eye.slash.fill", color: .teal, onByDefault: false
     )
     let settings: BlinkSettings
@@ -65,8 +66,9 @@ public final class BlinkModule: NSObject, BellboyModule {
         return [
             SetupStep(
                 id: "blink.accessibility", title: "Let Blink see your menu bar",
-                explanation: "To hide the icons you drag aside, Blink has to see where your icons are. macOS calls this Accessibility, and only you can switch it on.",
-                symbol: "eye.fill", color: info.color, button: "Allow Accessibility",
+                explanation: "To hide the icons you drag aside, I have to see where your icons are. macOS calls this Accessibility, and only you can switch it on.",
+                summary: "So I can see where your menu bar icons are.",
+                symbol: "eye.slash.fill", doneSymbol: "eye.fill", color: info.color, button: "Allow Accessibility",
                 instructions: {
                     ["Click “Open System Settings” in the box that appears.", "Switch on Bellboy in the list."]
                 },
@@ -77,9 +79,13 @@ public final class BlinkModule: NSObject, BellboyModule {
             ),
             SetupStep(
                 id: "blink.drag", title: "Hide icons by dragging them",
-                explanation: "Hold ⌘ and drag the icons you rarely need to the left of ‹ in your menu bar. Click ‹ and they're gone. Click › to bring them back.",
-                symbol: "hand.draw.fill", color: info.color,
-                picture: AnyView(HowToPicture()),
+                explanation: "Drag the icons you rarely need to the left of ‹ in your menu bar, and I tuck them away for you.",
+                symbol: "hand.draw.fill",
+                hints: [SetupHint("⌘", "Hold it and drag an icon to the left of ‹"),
+                        SetupHint("‹", "Click it and those icons are hidden"),
+                        SetupHint("›", "Click it and they're back")],
+                color: info.color,
+                picture: AnyView(DragDemo()),
                 isDone: { [settings] in !settings.hiddenApps.isEmpty }
             ),
         ]
@@ -211,7 +217,7 @@ private struct BlinkPage: View {
 }
 
 /// A tiny picture of the idea: icons left of ‹ go away.
-private struct HowToPicture: View {
+struct HowToPicture: View {
     var body: some View {
         HStack(spacing: 14) {
             HStack(spacing: 10) {

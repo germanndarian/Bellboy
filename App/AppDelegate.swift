@@ -19,6 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     )
     /// True in test runs that must not touch your real settings or system.
     var isSandbox = false
+    /// True for `--preview`: only the setup, with buttons that pretend, and Bellboy ends when it closes.
+    var isPreview = false
 
     /// Normally your settings. Snapshots pass a throwaway file.
     init(defaults: UserDefaults = .standard) {
@@ -45,22 +47,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         if !isSandbox { Migration.replaceWink() }
         NSApp.mainMenu = makeMenu()
-        activeModules.forEach { $0.start() }
-        status = StatusController(app: self)
-        watchShortcuts()
+        // A test run starts no part, registers no shortcut and, as a preview, shows no icon: nothing reaches the real Mac.
+        if !isSandbox {
+            activeModules.forEach { $0.start() }
+            watchShortcuts()
+        }
+        if !isPreview { status = StatusController(app: self) }
         // The very first time, walk through what Bellboy needs. A moment later, so the icon is in the menu bar first.
         if !general.setupDone, !isSandbox {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in self?.showSetup() }
         }
         #if DEBUG
+        if isPreview { showPreview() }
         Tour.startIfAsked(self)
         #endif
     }
+
+    #if DEBUG
+    /// `--preview`: the setup as a new user gets it, to click through. Nothing is asked of macOS.
+    private func showPreview() {
+        setup.model.pretends = true
+        setup.closed = { DispatchQueue.main.async { NSApp.terminate(nil) } }
+        showSetup(again: true)
+    }
+    #endif
 
     /// Switches a part on or off for good, starting or stopping it now.
     func set(_ module: any BellboyModule, on: Bool) {
         guard general.isOn(module.info) != on else { return }
         general.set(module.info, on: on)
+        // A test run only remembers the choice. A part that started would reach the real Mac.
+        guard !isSandbox else { return }
         if on { module.start() } else { module.stop() }
     }
 

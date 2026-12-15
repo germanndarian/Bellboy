@@ -49,39 +49,36 @@ final class CameraPreviewModel {
     }
 }
 
-/// A small live picture in the mirror's own shape, so you see the camera works before you ever open the mirror.
+/// A live picture from the camera that fills the frame it is given, so you see the camera works before you
+/// ever open the mirror. The setup shows it as a small round mirror.
 struct SetupCameraPreview: View {
     let model: CameraPreviewModel
 
     var body: some View {
-        VStack(spacing: 8) {
-            ZStack {
-                Color(hex: 0x2A2C30)
-                CameraLayerView(session: model.feed.session, isRunning: model.state == .running, flip: model.flip)
-                    .opacity(model.state == .running ? 1 : 0)
-                    .animation(.easeOut(duration: 0.2), value: model.state)
-                switch model.state {
-                case .idle, .starting: ProgressView().controlSize(.small).colorScheme(.dark)
-                case .running: EmptyView()
-                case .noCamera: message(Mac.lidClosed ? "Open the lid or plug in a camera to see yourself here." : "No camera found.")
-                case .failed(let name): message("\(name) didn't start.")
-                }
+        ZStack {
+            Color(hex: 0x2A2C30)
+            CameraLayerView(session: model.feed.session, isRunning: model.state == .running, flip: model.flip)
+                .opacity(model.state == .running ? 1 : 0)
+                .animation(.easeOut(duration: 0.2), value: model.state)
+            switch model.state {
+            case .idle, .starting: ProgressView().controlSize(.small).colorScheme(.dark)
+            case .running: EmptyView()
+            case .noCamera, .failed: Image(systemName: "video.slash.fill").foregroundStyle(.white.opacity(0.8))
             }
-            .frame(width: 320, height: 180)
-            .clipShape(.rect(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(.primary.opacity(0.12), lineWidth: 1))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(model.state == .running ? "Live picture from your camera" : "Camera preview")
-            Text("This is what the mirror shows. The camera turns off when you continue.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
         .onAppear { model.start() }
         .onDisappear { model.stop() }
     }
 
-    private func message(_ text: String) -> some View {
-        Text(text).font(.callout).foregroundStyle(.white).multilineTextAlignment(.center).padding(20)
+    private var label: String {
+        switch model.state {
+        case .running: "Live picture from your camera"
+        case .noCamera: Mac.lidClosed ? "Open the lid or plug in a camera to see yourself here." : "No camera found."
+        case .failed(let name): "\(name) didn't start."
+        case .idle, .starting: "Camera preview"
+        }
     }
 }
 
