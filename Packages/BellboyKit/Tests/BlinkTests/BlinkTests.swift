@@ -26,6 +26,21 @@ import Testing
         #expect(MenuBarLayout.appsLeft(of: arrow, among: [], own: nil).isEmpty)
     }
 
+    @Test func findsItsArrowAmongBellboysIcons() {
+        func own(_ x: CGFloat, id: String? = nil, label: String? = nil) -> MenuBarLayout.OwnIcon {
+            MenuBarLayout.OwnIcon(frame: CGRect(x: x, y: 0, width: 24, height: 24), identifier: id, label: label)
+        }
+        let main = own(1100, label: "Bellboy, keep awake: Off")
+        // By identifier, by its label, or as the one that isn't Bellboy's main icon.
+        #expect(MenuBarLayout.findArrow(among: [main, own(1000, id: MenuBarLayout.arrowID)])?.minX == 1000)
+        #expect(MenuBarLayout.findArrow(among: [main, own(990, label: "Blink: hide the icons on the left")])?.minX == 990)
+        #expect(MenuBarLayout.findArrow(among: [main, own(980)])?.minX == 980)
+        // Never guess when it could be wrong.
+        #expect(MenuBarLayout.findArrow(among: [main]) == nil)
+        #expect(MenuBarLayout.findArrow(among: [own(1), own(2)]) == nil)
+        #expect(MenuBarLayout.findArrow(among: []) == nil)
+    }
+
     @Test func searchPutsNamesThatStartWithTheQueryFirst() {
         let names = ["Dropbox", "Bartender", "Rectangle", "Docker", "1Password"]
         #expect(BarSearch.filter(names, name: { $0 }, query: "") == names)

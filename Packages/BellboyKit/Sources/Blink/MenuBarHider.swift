@@ -1,5 +1,6 @@
 import AppKit
 import Observation
+import os
 import BellboyCore
 
 /// Shows and hides menu bar icons, Hidden Bar style: hold ⌘ and drag icons left of ‹, and they hide.
@@ -55,8 +56,12 @@ final class MenuBarHider {
                 MainActor.assumeIsolated { self?.refresh() }
             })
         }
-        hide()
     }
+
+    @ObservationIgnored private var hidOnStart = false
+    @ObservationIgnored private let log = Logger(subsystem: "com.germanndarian.bellboy", category: "Blink")
+    /// One line about what Blink could see the last time it looked, for Settings.
+    private(set) var status = ""
 
     func stop() {
         running = false
@@ -73,8 +78,9 @@ final class MenuBarHider {
     // MARK: Showing and hiding
 
     /// What clicking ‹ or pressing the shortcut does: on macOS 27 it opens the Blink bar while icons are hidden.
+    /// The shortcut: hides the icons, or opens the Blink bar once they are hidden.
     func primary(under anchor: NSRect? = nil) {
-        guard usesAppList, settings.clickOpens == .bar, !isShowing else { return toggle() }
+        guard usesAppList, !isShowing else { return toggle() }
         if bar.justClosedByClick { return }
         bar.toggle(under: anchor ?? self.anchor(), apps: hiddenBarApps)
     }
@@ -103,7 +109,7 @@ final class MenuBarHider {
     }
 
     func toggle(all: Bool = false) {
-        if isShowing, !all || isShowingAll { hide() } else { show(all: all) }
+        if isShowing, !all || isShowingAll { hide(userAsked: true) } else { show(all: all) }
     }
 
     func show(all: Bool = false, timer: Bool = true) {
@@ -117,18 +123,31 @@ final class MenuBarHider {
         if timer { scheduleHide() }
     }
 
-    func hide() {
+    /// What to do when hiding can't work yet: Blink's settings page, with the Accessibility button.
+    @ObservationIgnored var needsSetup: () -> Void = {}
+
+    /// `userAsked` is true when you clicked ‹ or pressed the shortcut, rather than a timer hiding things again.
+    func hide(userAsked: Bool = false) {
         guard running else { return }
-        isShowing = false
-        isShowingAll = false
         hideTimer?.invalidate()
-        layout()
-        guard usesAppList else { return }
+        guard usesAppList else {
+            isShowing = false
+            isShowingAll = false
+            layout()
+            return
+        }
         // Everything is still showing, so this is the moment to see what sits left of ‹.
         let alreadyHidden = assertion != nil
         Task {
             if !alreadyHidden { await learnLayout() }
-            guard !isShowing else { return }
+            guard !settings.hiddenApps.isEmpty else {
+                // Nothing would hide, so don't pretend: the arrow stays ‹.
+                if userAsked, !readsLayout { needsSetup() }
+                return
+            }
+            isShowing = false
+            isShowingAll = false
+            layout()
             hideApps()
         }
     }
@@ -138,12 +157,26 @@ final class MenuBarHider {
 
     /// Looks at the menu bar and remembers the apps with an icon left of ‹. Keeps the last answer if it can't look.
     private func learnLayout() async {
-        guard MenuExtras.allowed, button != nil else { readsLayout = false; return }
+        guard MenuExtras.allowed else {
+            readsLayout = false
+            status = "Blink isn't allowed to see where your icons are yet."
+            log.notice("layout: Accessibility not allowed")
+            return
+        }
+        guard button != nil else { readsLayout = false; return }
         let reading = await MenuBarLayout.read()
-        guard let arrow = reading.arrow else { readsLayout = false; return }
+        guard let arrow = reading.arrow else {
+            readsLayout = false
+            status = "Blink can see \(reading.icons.count) icons, but can't find its own arrow among them."
+            log.notice("layout: \(reading.icons.count) icons read, arrow not found")
+            return
+        }
         readsLayout = true
         let left = MenuBarLayout.appsLeft(of: arrow, among: reading.icons, own: Bundle.main.bundleIdentifier)
         let sorted = left.sorted()
+        status = left.isEmpty ? "Blink can see \(reading.icons.count) icons. None of them is left of ‹ yet."
+                              : "Blink can see \(reading.icons.count) icons. \(left.count) app\(left.count == 1 ? " is" : "s are") left of ‹."
+        log.notice("layout: \(reading.icons.count) icons, arrow at x \(Int(arrow.minX)), left of it: \(sorted.joined(separator: ", "), privacy: .public)")
         if sorted != settings.hiddenApps.sorted() { settings.hiddenApps = sorted }
     }
 
@@ -162,7 +195,13 @@ final class MenuBarHider {
         assertion = AssessmentMode.hide(allowing: allowed) { [weak self] error in
             guard let self else { return }
             problem = error.map { "macOS didn't allow hiding: \($0.localizedDescription)" }
+            log.notice("hide: \(hidden.count) app(s), result: \(error.map { $0.localizedDescription } ?? "ok", privacy: .public)")
             if error != nil { show(timer: false) }
+        }
+        if assertion == nil {
+            problem = "This macOS doesn't offer Blink's way of hiding icons."
+            log.notice("hide: assertion could not be made")
+            show(timer: false)
         }
         if let old { AssessmentMode.invalidate(old) }
     }
@@ -170,7 +209,7 @@ final class MenuBarHider {
     private func layout() {
         if !usesAppList { dividers.layout(showing: isShowing, showingAll: isShowingAll) }
         button?.button?.image = Self.chevron(open: isShowing)
-        button?.button?.setAccessibilityLabel(isShowing ? "Hide menu bar icons" : "Show hidden menu bar icons")
+        button?.button?.setAccessibilityLabel(isShowing ? "\(MenuBarLayout.arrowLabel): hide the icons on the left" : "\(MenuBarLayout.arrowLabel): show hidden icons")
         button?.button?.toolTip = isShowing ? "Click to hide the icons left of ‹. Hold ⌘ and drag icons to change which." : "Click to show the hidden icons"
     }
 
@@ -215,6 +254,14 @@ final class MenuBarHider {
         watchPointer(hover: look.hover)
         if !isShowing, usesAppList { hideApps() }
         layout()
+        // The first hide waits until the arrow is in the menu bar, so Blink can see what sits left of it.
+        if !hidOnStart {
+            hidOnStart = true
+            Task {
+                try? await Task.sleep(for: .seconds(1.5))
+                hide()
+            }
+        }
     }
 
     /// The ‹ is the dividing line, so it always shows while Blink is on.
@@ -223,7 +270,9 @@ final class MenuBarHider {
     @objc private func clicked() {
         let event = NSApp.currentEvent
         if event?.modifierFlags.contains(.option) == true || event?.type == .rightMouseUp { return toggle(all: true) }
-        // Hang the bar from where you clicked, because macOS 27 doesn't say where the ‹ is.
+        // ‹ hides and › brings back, unless you chose the Blink bar for ›.
+        guard usesAppList, settings.clickOpens == .bar, !isShowing else { return toggle() }
+        // Hang the bar from where you clicked, because macOS 27 doesn't say where the › is.
         let point = NSEvent.mouseLocation
         let screen = NSScreen.screens.first { $0.frame.contains(point) } ?? NSScreen.main
         let top = screen?.visibleFrame.maxY ?? point.y

@@ -7,6 +7,8 @@ import ApplicationServices
 nonisolated enum MenuBarLayout {
     /// The identifier Blink's ‹ carries, so it can be found among the menu bar icons.
     static let arrowID = "BellboyBlinkArrow"
+    /// The arrow's spoken label always starts with this, a second way to find it where macOS drops the identifier.
+    static let arrowLabel = "Blink"
 
     struct Icon: Equatable, Sendable {
         let bundleID: String
@@ -24,6 +26,21 @@ nonisolated enum MenuBarLayout {
         }.map(\.bundleID))
     }
 
+    /// One of Bellboy's own icons: the main one or Blink's arrow.
+    struct OwnIcon: Equatable, Sendable {
+        let frame: CGRect
+        let identifier: String?
+        let label: String?
+    }
+
+    /// Finds the arrow among Bellboy's icons: by identifier, then by its label, then as the icon that isn't Bellboy's main one.
+    static func findArrow(among icons: [OwnIcon]) -> CGRect? {
+        if let byID = icons.first(where: { $0.identifier == arrowID }) { return byID.frame }
+        if let byLabel = icons.first(where: { $0.label?.hasPrefix(arrowLabel) == true }) { return byLabel.frame }
+        let others = icons.filter { !($0.label?.hasPrefix("Bellboy") ?? false) }
+        return icons.count == 2 && others.count == 1 ? others[0].frame : nil
+    }
+
     struct Reading: Sendable {
         var arrow: CGRect?
         var icons: [Icon]
@@ -39,16 +56,47 @@ nonisolated enum MenuBarLayout {
             app.bundleIdentifier.map { (app.processIdentifier, $0) }
         }
         for (pid, id) in apps {
-            for element in extras(of: pid) {
+            let elements = extras(of: pid)
+            if pid == own {
+                reading.arrow = findArrow(among: elements.compactMap { element in
+                    frame(of: element).map { OwnIcon(frame: $0, identifier: identifier(of: element), label: text(element, kAXDescriptionAttribute) ?? text(element, kAXTitleAttribute)) }
+                })
+                continue
+            }
+            for element in elements {
                 guard let frame = frame(of: element) else { continue }
-                if pid == own {
-                    if identifier(of: element) == arrowID { reading.arrow = frame }
-                } else {
-                    reading.icons.append(Icon(bundleID: id, frame: frame))
-                }
+                reading.icons.append(Icon(bundleID: id, frame: frame))
             }
         }
         return reading
+    }
+
+    /// For `Bellboy --check`: what Accessibility reports about the menu bar icons. Changes nothing.
+    static func report() -> [String] {
+        // Run from a terminal, this is about the terminal's permission, not Bellboy's.
+        guard AXIsProcessTrusted() else { return ["Blink:    this check can't see the menu bar: whatever ran it isn't allowed Accessibility"] }
+        var lines: [String] = [], count = 0
+        let own = Bundle.main.bundleIdentifier
+        for app in NSWorkspace.shared.runningApplications {
+            guard let id = app.bundleIdentifier else { continue }
+            let icons = extras(of: app.processIdentifier)
+            count += icons.count
+            for element in icons {
+                let frame = frame(of: element).map { "x \(Int($0.minX)) y \(Int($0.minY)) w \(Int($0.width))" } ?? "no frame"
+                if id == own {
+                    lines.append("Blink:    Bellboy icon: \(frame), id \(identifier(of: element) ?? "none"), description \(text(element, kAXDescriptionAttribute) ?? "none"), title \(text(element, kAXTitleAttribute) ?? "none")")
+                } else {
+                    lines.append("Blink:    \(id): \(frame)")
+                }
+            }
+        }
+        return ["Blink:    Accessibility allowed, \(count) menu bar icons read"] + lines
+    }
+
+    private static func text(_ element: AXUIElement, _ attribute: String) -> String? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success else { return nil }
+        return value as? String
     }
 
     private static func extras(of pid: pid_t) -> [AXUIElement] {
