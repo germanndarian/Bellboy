@@ -23,7 +23,7 @@ final class MenuBarHider {
     @ObservationIgnored private var hoverStart: Date?
     /// Where ‹ sits, in screen coordinates with the origin top left, as Accessibility last reported it.
     @ObservationIgnored private var arrowFrame: CGRect?
-    /// When a click elsewhere in the menu bar, or resting the pointer there, last brought the icons back.
+    /// When a click in the menu bar (› included), or resting the pointer there, last brought the icons back.
     @ObservationIgnored private var revealedAt: Date?
     @ObservationIgnored private var observers: [Any] = []
     @ObservationIgnored private var running = false
@@ -273,13 +273,14 @@ final class MenuBarHider {
     private var wantsButton: Bool { true }
 
     @objc private func clicked() {
-        // On macOS 27 a click on › first reaches Blink as a click in the menu bar, which already brought the icons
-        // back. Without this, the arrow's own action would hide them again straight away.
+        // While icons are hidden, macOS 27 swallows clicks on the arrow itself, so the menu bar listener handles them.
+        // Once that lifts the hiding, the same click can still arrive here, and must not hide everything again.
         if let at = revealedAt, Date.now.timeIntervalSince(at) < Self.sameClick {
             revealedAt = nil
-            log.notice("click on the arrow: the icons are already back")
+            log.notice("arrow click: already handled as a click in the menu bar")
             return
         }
+        log.notice("arrow click: \(self.isShowing ? "hiding" : "showing", privacy: .public)")
         let event = NSApp.currentEvent
         if event?.modifierFlags.contains(.option) == true || event?.type == .rightMouseUp { return toggle(all: true) }
         // ‹ hides and › brings back, unless you chose the Blink bar for ›.
@@ -300,16 +301,31 @@ final class MenuBarHider {
         if hover, let moves = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved, handler: { [weak self] _ in
             MainActor.assumeIsolated { self?.pointerMoved() }
         }) { monitors.append(moves) }
-        if usesAppList, let clicks = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self, !self.isShowing, Self.pointerInMenuBar else { return }
-                // The arrow's own click brings the icons back by itself.
-                guard !self.pointerOnArrow else { return }
-                self.revealedAt = .now
-                self.log.notice("show: click in the menu bar")
-                self.show()
-            }
+        if usesAppList, let clicks = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { [weak self] event in
+            let all = event.type == .rightMouseDown || event.modifierFlags.contains(.option)
+            MainActor.assumeIsolated { self?.menuBarClicked(all: all) }
         }) { monitors.append(clicks) }
+    }
+
+    /// A click anywhere in the menu bar while icons are hidden. macOS ignores clicks on menu bar icons then, Blink's
+    /// arrow included, so this is where a click on › lands: it brings the icons back, or opens the Blink bar if you chose that.
+    private func menuBarClicked(all: Bool) {
+        guard !isShowing, Self.pointerInMenuBar else { return }
+        let onArrow = pointerOnArrow
+        revealedAt = .now
+        log.notice("menu bar click while hidden\(onArrow ? " on ›" : "", privacy: .public)")
+        if onArrow, !all, settings.clickOpens == .bar {
+            primary(under: arrowAnchor)
+        } else {
+            show(all: all)
+        }
+    }
+
+    /// Where to hang the Blink bar from, under ›.
+    private var arrowAnchor: NSRect? {
+        guard let arrowFrame, let primary = NSScreen.screens.first else { return nil }
+        let height = primary.frame.height
+        return NSRect(x: arrowFrame.minX, y: height - arrowFrame.maxY, width: arrowFrame.width, height: arrowFrame.height)
     }
 
     private func stopWatchingPointer() {
@@ -330,7 +346,7 @@ final class MenuBarHider {
     }
 
     /// How long after the menu bar brought the icons back the arrow's own click still counts as the same click.
-    nonisolated static let sameClick: TimeInterval = 0.6
+    nonisolated static let sameClick: TimeInterval = 1
 
     private var pointerOnArrow: Bool {
         guard let arrowFrame, let primary = NSScreen.screens.first else { return false }
