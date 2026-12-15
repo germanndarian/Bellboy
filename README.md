@@ -12,6 +12,10 @@
 
 <p align="center">
   <a href="https://github.com/germanndarian/Bellboy/releases/latest"><img src=".github/readme/button-download.png" alt="Download Bellboy for macOS" width="292"></a>
+  <a href="https://dariangermann.com/bellboy/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/button-website-dark.png">
+    <img src=".github/readme/button-website-light.png" alt="Visit Bellboy's website" width="257">
+  </picture></a>
 </p>
 
 <p align="center">

@@ -31,8 +31,12 @@ struct ReadmeArt {
             guard let shot = NSImage(contentsOf: snapshots.appending(path: "settings-\(page)-light.png")) else { continue }
             save(Framed(shot: shot), dark: false, to: out.appending(path: "settings-\(page).png"))
         }
-        // The button at the top: the same in both looks, on a clear background.
+        // The buttons at the top, on a clear background: Download is the same in both looks, the quieter
+        // Website button follows the page's look.
         save(DownloadButton().padding(14), dark: false, to: out.appending(path: "button-download.png"))
+        for dark in [false, true] {
+            save(WebsiteButton().padding(14), dark: dark, to: out.appending(path: "button-website-\(dark ? "dark" : "light").png"))
+        }
         for mode in ["light", "dark"] {
             let shot = { (name: String) in NSImage(contentsOf: snapshots.appending(path: "\(name)-\(mode).png")) }
             // Settings' General page, from its list of parts down to the login switch: big enough to read.
@@ -399,6 +403,26 @@ struct DownloadButton: View {
                 .fill(SetupPalette.uniformDeep)
                 .overlay { Capsule(style: .continuous).fill(LinearGradient(colors: [.white.opacity(0.14), .clear], startPoint: .top, endPoint: .center)) }
                 .shadow(color: SetupPalette.uniformDeep.opacity(0.35), radius: 9, x: 0, y: 4)
+        }
+    }
+}
+
+/// The second button at the top: a white sheet with a hairline, like the setup's quiet buttons, so the
+/// red one stays the only red thing.
+struct WebsiteButton: View {
+    var body: some View {
+        HStack(spacing: 9) {
+            Image(systemName: "globe").font(.system(size: 18, weight: .semibold))
+            Text("Visit the website").font(.system(size: 17, weight: .semibold))
+        }
+        .foregroundStyle(.primary)
+        .padding(.horizontal, 26)
+        .frame(height: 50)
+        .background {
+            Capsule(style: .continuous)
+                .fill(SetupPalette.sheet)
+                .overlay { Capsule(style: .continuous).strokeBorder(Color.primary.opacity(0.12), lineWidth: 1) }
+                .shadow(color: SetupPalette.shadow, radius: 9, x: 0, y: 4)
         }
     }
 }
