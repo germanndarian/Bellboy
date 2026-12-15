@@ -45,7 +45,10 @@ swift test --package-path Packages/BellboyKit
 ```
 
 - `Tools/release.sh` makes a download: a universal app in a disk image, signed with
-  the same local identity, in `dist/`. `--publish` tags `v<MARKETING_VERSION>` and
+  the same local identity, in `dist/`. Finder lays out the image's window (it asks
+  once to be controlled): the background from `Tools/DiskImageArt.swift` in
+  `Tools/DiskImage/`, the icons at the spots in its `DiskImageLayout`. Redraw the
+  background when the bellboy or the setup's look changes. `--publish` tags `v<MARKETING_VERSION>` and
   publishes a GitHub release; raise `MARKETING_VERSION` and
   `CURRENT_PROJECT_VERSION` in `project.yml` first. Releases aren't notarized (no
   paid Apple account), so they must always be signed with the same identity, or

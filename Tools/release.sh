@@ -67,11 +67,35 @@ REQUIREMENT=$(codesign -d -r- "$APP" 2>&1)
     || { echo "Unexpected signing requirement: $REQUIREMENT"; exit 1; }
 
 echo "Making the disk image…"
-mkdir -p "$WORK/image" dist
+# What the window shows: the app, a shortcut to Applications, the background picture and the volume's icon.
+# The dot files stay hidden in Finder.
+VOLUME="Bellboy $VERSION"
+[ -d "/Volumes/$VOLUME" ] && { echo "Eject \"$VOLUME\" first, so Finder lays out the new one."; exit 1; }
+mkdir -p "$WORK/image/.background" dist
 ditto "$APP" "$WORK/image/Bellboy.app"
 ln -s /Applications "$WORK/image/Applications"
+cp Tools/DiskImage/background.tiff "$WORK/image/.background/background.tiff"
+
+# A writable image first, so Finder can save the window's layout in it.
+SIZE_MB=$(( $(du -sm "$WORK/image" | cut -f1) + 20 ))
+hdiutil create -quiet -volname "$VOLUME" -srcfolder "$WORK/image" -fs HFS+ -format UDRW -size "${SIZE_MB}m" -ov "$WORK/writable.dmg"
+MOUNT=$(hdiutil attach -noautoopen "$WORK/writable.dmg" 2>/dev/null | awk -F'\t' '/\/Volumes\//{print $NF}')
+[ "$MOUNT" = "/Volumes/$VOLUME" ] || { echo "The image mounted at \"$MOUNT\" instead of /Volumes/$VOLUME."; exit 1; }
+# Picture 660 × 420, icons 112 pt at (170, 226) and (490, 226): DiskImageLayout in Tools/DiskImageArt.swift.
+# Finder's window is taller by its title bar, so the whole picture shows.
+# The first time, macOS asks whether this may control Finder. Allow it, or the window keeps the plain look.
+osascript Tools/DiskImage/layout.applescript "$VOLUME" 660 452 112 170 226 490 226 \
+    || { echo "Finder couldn't lay out the window. Allow control of Finder in System Settings › Privacy & Security › Automation."; exit 1; }
+[ -f "$MOUNT/.DS_Store" ] || { echo "Finder didn't save the layout."; exit 1; }
+# The disk's own icon, shown in Finder's sidebar and on the desktop. After the layout: Finder deletes it while saving.
+cp "$APP/Contents/Resources/AppIcon.icns" "$MOUNT/.VolumeIcon.icns"
+xcrun SetFile -a C "$MOUNT"
+rm -rf "$MOUNT/.fseventsd" "$MOUNT/.Trashes"
+sync
+hdiutil detach -quiet "$MOUNT"
+MOUNT=""
 rm -f "$DMG"
-hdiutil create -quiet -volname "Bellboy $VERSION" -srcfolder "$WORK/image" -fs HFS+ -format UDZO -ov "$DMG"
+hdiutil convert -quiet "$WORK/writable.dmg" -format UDZO -imagekey zlib-level=9 -o "$DMG"
 codesign --force --sign "$NAME" --keychain "$KEYCHAIN" "$DMG" 2>/dev/null
 
 # Check the image the way a download would be used: mount it and look at the app inside.
