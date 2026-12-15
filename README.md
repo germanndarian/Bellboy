@@ -1,7 +1,29 @@
 <p align="center">
+  <img src=".github/readme/icon.png" alt="Bellboy's icon" width="112">
+</p>
+
+<h1 align="center">Bellboy</h1>
+
+<p align="center">
+  <b>Four small Mac tools in one menu bar icon.</b><br>
+  Keep your Mac awake, even with the lid closed. Brightness for every screen.<br>
+  A mirror before a call. A tidy menu bar.
+</p>
+
+<p align="center">
+  <a href="https://github.com/germanndarian/Bellboy/releases/latest"><img src=".github/readme/button-download.png" alt="Download Bellboy for macOS" width="292"></a>
+</p>
+
+<p align="center">
+  <sub>Free · macOS 26 or later · Apple silicon and Intel · <a href="#install">How to open it the first time</a></sub>
+</p>
+
+<br>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.jpg">
-    <img src=".github/readme/banner-light.jpg" alt="Bellboy, a small red bellboy, says he looks after four small jobs from one menu bar icon, next to his menu with Keep Awake, a brightness slider, Mirror and Hidden Icons" width="900">
+    <img src=".github/readme/banner-light.jpg" alt="Bellboy, a small red bellboy, says hi and that he looks after four small jobs from one menu bar icon, next to his menu with Keep Awake, a brightness slider, Mirror and Hidden Icons" width="900">
   </picture>
 </p>
 
@@ -14,6 +36,7 @@
 
 <p align="center">
   <a href="#four-parts-one-icon">Parts</a> ·
+  <a href="#gallery">Gallery</a> ·
   <a href="#shortcuts-and-links">Shortcuts</a> ·
   <a href="#privacy">Privacy</a> ·
   <a href="#install">Install</a> ·
@@ -125,6 +148,15 @@ recorded.
 - **On macOS 27** it uses the system's own way of hiding menu bar icons, so it works
   app by app and Apple's own icons always stay. It needs Accessibility, to see where
   your icons are.
+
+## Gallery
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/gallery-dark.jpg">
+    <img src=".github/readme/gallery-light.jpg" alt="Four views of Bellboy: its Settings, built like System Settings; the download window with a red carpet from Bellboy to Applications; the card that waits with you in System Settings; and the menu bar icon when nothing, Keep Awake or the closed lid keeps the Mac awake" width="900">
+  </picture>
+</p>
 
 ## Shortcuts and links
 
