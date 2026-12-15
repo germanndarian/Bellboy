@@ -140,6 +140,8 @@ final class LidSetup {
     enum State { case checking, ready, missing }
     private(set) var state = State.checking
     private(set) var problem: String?
+    /// Brings Settings back after the password prompt, which hands the focus to another app when it closes.
+    @ObservationIgnored var comeBack: () -> Void = {}
 
     func check() {
         Task {
@@ -151,10 +153,12 @@ final class LidSetup {
     func install() {
         problem = SleepSwitch.install().flatMap { $0.isEmpty ? nil : $0 }
         check()
+        comeBack()
     }
 
     func remove() {
         problem = SleepSwitch.remove().flatMap { $0.isEmpty ? nil : $0 }
         check()
+        comeBack()
     }
 }

@@ -71,10 +71,19 @@ final class AwakeController {
         return nil
     }
 
+    /// Brings Settings back to the front after a Touch ID or password prompt.
+    /// Those prompts belong to macOS, and when they close macOS hands the focus to the app you were in before,
+    /// so without this Settings drops behind everything and looks closed.
+    @ObservationIgnored var comeBack: () -> Void = {} {
+        didSet { lidSetup.comeBack = comeBack }
+    }
+
     /// Switches "stay unlocked" on only after Touch ID. Off needs nothing.
     func setStayUnlocked(_ on: Bool) async {
         if on {
-            guard await Biometrics.confirm("keep your Mac unlocked while the lid is closed") else { return }
+            let confirmed = await Biometrics.confirm("keep your Mac unlocked while the lid is closed")
+            comeBack()
+            guard confirmed else { return }
         }
         preferences.stayUnlocked = on
         update()

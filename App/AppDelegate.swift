@@ -113,6 +113,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !window.isVisible { window.center() }
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
+        // Wink has no Dock icon, so macOS may not let it take the focus back by itself. Show the window on top anyway.
+        window.orderFrontRegardless()
     }
 
     private func makeSettingsWindow() -> NSWindow {

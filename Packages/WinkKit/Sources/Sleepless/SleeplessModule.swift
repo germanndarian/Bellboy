@@ -21,6 +21,7 @@ public final class SleeplessModule: NSObject, WinkModule {
         settings = SleeplessSettings(defaults: context.defaults)
         awake = AwakeController(preferences: settings)
         super.init()
+        awake.comeBack = { context.openSettings("sleepless") }
         header.onChange = { [weak self] on in self?.awake.setOn(on); self?.refreshMenu() }
         lid.onChange = { [weak self] on in self?.settings.lidToo = on; self?.awake.update(); self?.refreshMenu() }
     }
