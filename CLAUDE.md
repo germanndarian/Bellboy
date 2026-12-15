@@ -6,9 +6,6 @@ closed), Afterglow (displays), Vanity (a Hand Mirror style camera mirror) and Bl
 private Apple calls for monitor brightness, the lock screen, Blink and the invisible
 screen.
 
-The project note isn't in personal-os yet. When it is, read
-`~/Documents/Projects/personal-os/projects/Bellboy/Bellboy.md` before starting.
-
 ## Layout
 
 - `App/` is the host: the icon, the menu, Settings, links and shortcuts. It
