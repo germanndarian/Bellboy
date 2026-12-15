@@ -1,32 +1,49 @@
 # Wink
 
-A personal macOS menu bar app: Keep Awake (also with the lid closed), a Hand
-Mirror style camera mirror, display brightness, and hiding menu bar icons.
+A personal macOS menu bar app made of four parts: Owl (Keep Awake, also with
+the lid closed), Iris (displays), Glance (a Hand Mirror style camera mirror)
+and Blink (hiding menu bar icons).
 Made for one person, not for the App Store: it uses private Apple calls for
 monitor brightness and the lock screen.
 
 The project note isn't in personal-os yet. When it is, read
 `~/Documents/Projects/personal-os/projects/Wink/Wink.md` before starting.
 
+## Layout
+
+- `App/` is the host: the icon, the menu, Settings, links and shortcuts. It
+  knows the parts only through the `WinkModule` protocol (plus a few public
+  calls on Owl and Glance for links and the icon).
+- `Packages/WinkKit` has one module per part (`Owl`, `Iris`, `Glance`, `Blink`)
+  and `WinkCore`, which they share. A part depends only on WinkCore, never on
+  another part. Keep it that way.
+- Each part owns its settings class. The saved keys predate the split, so
+  never rename them.
+
 ## Build and test
 
 ```bash
 xcodegen generate
 xcodebuild -project Wink.xcodeproj -scheme Wink -configuration Debug -derivedDataPath build build
-xcodebuild -project Wink.xcodeproj -scheme Wink -derivedDataPath build test
+swift test --package-path Packages/WinkKit
 ```
 
 - `project.yml` is the source of truth; regenerate `Wink.xcodeproj` after
-  adding files.
+  adding files to `App/`.
 - Swift 6 with main-actor isolation by default. Mark pure logic `nonisolated`
   so it can be tested.
 - `Wink --check` prints what the Mac reports (power, displays, cameras) and
   changes nothing. Debug builds also have `--snapshots <folder>` (renders
   Settings) and `--tour <folder> <steps>` (drives the running app).
 - The tests never touch real settings: they use throwaway settings files.
+- Try Blink only from `/Applications`: macOS 27 hides the icons of apps run
+  from a build folder, Wink's own included.
 
 ## Hard rules
 
+- Blink must never leave icons hidden after Wink ends: its hiding is an
+  assertion macOS drops when the process dies. Don't replace it with anything
+  that persists.
 - Wink must never leave the Mac unable to sleep. Anything that disables sleep
   (`pmset disablesleep`) goes through `LidGuard`, whose helper process switches
   it back on if Wink quits or crashes.

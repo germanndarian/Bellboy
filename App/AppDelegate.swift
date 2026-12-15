@@ -1,0 +1,141 @@
+import AppKit
+import Blink
+import Glance
+import Iris
+import Observation
+import Owl
+import SwiftUI
+import WinkCore
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    let general: GeneralSettings
+    private let defaults: UserDefaults
+    private lazy var context = ModuleContext(
+        anchor: { [weak self] in self?.status?.anchor ?? .zero },
+        openSettings: { [weak self] id in self?.showSettings(id) },
+        defaults: defaults
+    )
+
+    /// Normally your settings. Snapshots pass a throwaway file.
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        general = GeneralSettings(defaults: defaults)
+        super.init()
+    }
+    lazy var owl = OwlModule(context: context)
+    lazy var iris = IrisModule(context: context)
+    lazy var glance = GlanceModule(context: context)
+    lazy var blink = BlinkModule(context: context)
+    /// Every part, in the order they appear in the menu and in Settings.
+    lazy var modules: [any WinkModule] = [owl, iris, glance, blink]
+
+    private let login = LoginItem()
+    private let hotKeys = HotKeys()
+    private(set) var status: StatusController?
+    private var settings: NSWindow?
+    let navigation = SettingsNavigation()
+
+    var activeModules: [any WinkModule] { modules.filter { general.isOn($0.info) } }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.mainMenu = makeMenu()
+        activeModules.forEach { $0.start() }
+        status = StatusController(app: self)
+        watchShortcuts()
+        #if DEBUG
+        Tour.startIfAsked(self)
+        #endif
+    }
+
+    /// Switches a part on or off for good, starting or stopping it now.
+    func set(_ module: any WinkModule, on: Bool) {
+        guard general.isOn(module.info) != on else { return }
+        general.set(module.info, on: on)
+        if on { module.start() } else { module.stop() }
+    }
+
+    /// Every action of every part that is on, for clicks on the icon.
+    var actions: [ModuleAction] { activeModules.flatMap(\.actions) }
+
+    /// Registers the parts' shortcuts, and again whenever one changes or a part is switched on or off.
+    private func watchShortcuts() {
+        Task { [weak self] in
+            let changes = Observations { [weak self] () -> [Shortcut?] in
+                guard let self else { return [] }
+                return modules.flatMap { module in module.actions.map { general.isOn(module.info) ? $0.shortcut() : nil } }
+            }
+            for await _ in changes {
+                guard let self else { return }
+                hotKeys.removeAll()
+                for (index, action) in actions.enumerated() {
+                    guard let shortcut = action.shortcut() else { continue }
+                    let perform = action.perform
+                    hotKeys.set(shortcut, id: UInt32(index + 1)) { perform() }
+                }
+            }
+        }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        // Each part puts the Mac back as it was: sleep allowed, icons shown, the camera off.
+        modules.forEach { $0.stop() }
+    }
+
+    /// wink:// links from Shortcuts, Raycast, scripts or a browser.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls {
+            guard let command = LinkCommand(url) else { continue }
+            switch command {
+            case .awake(let on): if general.isOn(owl.info) { owl.setOn(on) }
+            case .awakeFor(let minutes): if general.isOn(owl.info) { owl.keepAwake(minutes: minutes) }
+            case .awakeUntil(let hour, let minute): if general.isOn(owl.info) { owl.keepAwake(hour: hour, minute: minute) }
+            case .mirror: if general.isOn(glance.info) { glance.toggle() }
+            case .screensOff: if general.isOn(owl.info) { owl.turnScreensOff() }
+            case .settings: showSettings(nil)
+            }
+        }
+    }
+
+    /// Opening Wink again from Finder shows Settings, so you can always get back to them.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        showSettings(nil)
+        return false
+    }
+
+    @objc func showSettingsFromMenu() { showSettings(nil) }
+
+    /// Opens Settings, at a part's page when given its id.
+    func showSettings(_ page: String?) {
+        if let page { navigation.page = page }
+        login.refresh()
+        let window = settings ?? makeSettingsWindow()
+        settings = window
+        if !window.isVisible { window.center() }
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    private func makeSettingsWindow() -> NSWindow {
+        let controller = NSHostingController(rootView: SettingsView(app: self, general: general, login: login, navigation: navigation))
+        let window = NSWindow(contentViewController: controller)
+        window.title = "Wink Settings"
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+        window.toolbarStyle = .unified
+        window.setContentSize(NSSize(width: 820, height: 620))
+        window.isReleasedWhenClosed = false
+        window.setFrameAutosaveName("WinkSettings")
+        return window
+    }
+
+    /// Never shown, because Wink has no Dock icon. It is here so ⌘, ⌘W and ⌘Q work.
+    private func makeMenu() -> NSMenu {
+        let app = NSMenu()
+        app.addItem(withTitle: "Settings…", action: #selector(showSettingsFromMenu), keyEquivalent: ",").target = self
+        app.addItem(withTitle: "Close", action: #selector(NSWindow.performClose), keyEquivalent: "w")
+        app.addItem(withTitle: "Quit Wink", action: #selector(NSApplication.terminate), keyEquivalent: "q")
+        let main = NSMenu(), item = NSMenuItem()
+        item.submenu = app
+        main.addItem(item)
+        return main
+    }
+}

@@ -5,7 +5,7 @@
 <h1 align="center">Wink</h1>
 
 <p align="center">
-  Keep Awake, a mirror, your displays and a tidy menu bar, in one menu bar icon.
+  Four small Mac tools in one menu bar icon: Owl, Iris, Glance and Blink.
 </p>
 
 <p align="center">
@@ -21,23 +21,21 @@ the way I want it. One click on the icon opens a real macOS menu, the same kind
 as Wi-Fi and Bluetooth. Everything else is in a Settings window built like
 System Settings.
 
-## Menu Bar
+| Part | Does | Instead of |
+| --- | --- | --- |
+| 🦉 **Owl** | Keep Awake, also with the lid closed | Amphetamine |
+| ☀️ **Iris** | Brightness and more for every screen | BetterDisplay, MonitorControl |
+| 🪞 **Glance** | A quick camera mirror under the menu bar | Hand Mirror |
+| 👁 **Blink** | Hides the menu bar icons you rarely need | Hidden Bar, Bartender |
 
-Hides the menu bar icons you don't need all the time, like Hidden Bar and Ice.
-Turn it on in Settings › Menu Bar: Wink adds a thin divider │ and a ‹ button.
-Hold <kbd>⌘</kbd> and drag the icons you rarely use to the left of the divider.
+Each part can be switched on or off in Settings › General. A part that is off
+stays out of the menu and leaves your Mac alone.
 
-- Click ‹, press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>B</kbd>, or rest the pointer
-  on the menu bar to show them. They hide again after a few seconds, but never
-  while the pointer is still up there.
-- An optional always hidden section, behind a dashed divider, that only
-  Option-click or right-click on ‹ shows.
-- On a MacBook with a notch this also makes room, because macOS hides icons
-  that don't fit behind the notch.
+<img src=".github/readme/settings-general.png" alt="Wink's Settings: General, with a switch for each part" width="640">
 
-## Keep Awake
+## Owl · Keep Awake
 
-<img src=".github/readme/settings-awake.png" alt="The Keep Awake page in Wink's Settings" width="640">
+<img src=".github/readme/settings-owl.png" alt="Owl's page in Wink's Settings" width="640">
 
 - **For a while:** 15 minutes to 8 hours, no limit, until a time, while an app
   is open, or while Claude is working. Add time to a running session from the
@@ -58,9 +56,24 @@ Hold <kbd>⌘</kbd> and drag the icons you rarely use to the left of the divider
   a laptop with its lid nearly shut when closing the lid is covered too, and
   the time left next to it.
 
-## Mirror
+## Iris · Displays
 
-<img src=".github/readme/settings-mirror.png" alt="The Mirror page in Wink's Settings" width="640">
+<img src=".github/readme/settings-iris.png" alt="Iris's page in Wink's Settings" width="640">
+
+- A brightness slider for every screen: the MacBook and Apple displays like the
+  keyboard keys, other monitors over the cable (DDC/CI), and a darker picture
+  for monitors that don't answer.
+- Day, Evening and Night scenes you set yourself, with sunrise and sunset
+  switching worked out from your time zone (no location access).
+- Follow the MacBook's brightness, move all sliders together, contrast and
+  volume sliders, and the brightness keys for external monitors.
+- Resolution and refresh rate, with the same choices System Settings shows.
+- Turn all screens off with <kbd>⌃</kbd><kbd>⌥</kbd><kbd>S</kbd> while the Mac
+  keeps running.
+
+## Glance · Mirror
+
+<img src=".github/readme/settings-glance.png" alt="Glance's page in Wink's Settings" width="640">
 
 Right-click the icon, or press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>M</kbd>: a small
 camera picture drops down under the menu bar, like Hand Mirror. Nothing on it,
@@ -76,20 +89,25 @@ nothing recorded.
 - Right-click the mirror for all of this and for Apple's Video Effects
   (Portrait, Studio Light, Center Stage).
 
-## Displays
+## Blink · Menu Bar
 
-<img src=".github/readme/settings-displays.png" alt="The Displays page in Wink's Settings" width="640">
+Hides the menu bar icons you don't need all the time. Switch it on in
+Settings › General.
 
-- A brightness slider for every screen: the MacBook and Apple displays like the
-  keyboard keys, other monitors over the cable (DDC/CI), and a darker picture
-  for monitors that don't answer.
-- Day, Evening and Night scenes you set yourself, with sunrise and sunset
-  switching worked out from your time zone (no location access).
-- Follow the MacBook's brightness, move all sliders together, contrast and
-  volume sliders, and the brightness keys for external monitors.
-- Resolution and refresh rate, with the same choices System Settings shows.
-- Turn all screens off with <kbd>⌃</kbd><kbd>⌥</kbd><kbd>S</kbd> while the Mac
-  keeps running.
+- **On macOS 27** it uses the system's own way of hiding menu bar icons, the
+  one exam apps use. You pick the apps whose icons to hide from a list. It works
+  app by app, and Apple's own icons (clock, battery, Wi-Fi, Control Center)
+  always stay. While icons are hidden, macOS also tucks away Focus, Now Playing
+  and other live items. The first click on the clock or battery shows
+  everything first, because macOS ignores clicks on its own icons until then.
+- **On older macOS** it adds a divider │ instead: hold <kbd>⌘</kbd> and drag
+  icons to the left of it. An optional dashed divider makes an always hidden
+  section.
+- Click ‹, press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>B</kbd>, or rest the pointer on
+  the menu bar to show them. They hide again after a few seconds, but never
+  while the pointer is still up there.
+- If Wink quits or crashes, every icon comes back by itself. Blink only works
+  with Wink in the Applications folder.
 
 ## Links for Shortcuts
 
@@ -101,6 +119,26 @@ nothing recorded.
 | `wink://mirror` | Open or close the mirror |
 | `wink://screens-off` | Turn the screens off |
 
+## How it's built
+
+One repo, one app, and one Swift package with a module per part:
+
+```text
+App/                    the Wink app: icon, menu, Settings, links, shortcuts
+Packages/WinkKit/
+  Sources/WinkCore/     what the parts share: the WinkModule contract, shortcuts, menu rows
+  Sources/Owl/          Keep Awake
+  Sources/Iris/         Displays
+  Sources/Glance/       Mirror
+  Sources/Blink/        Menu Bar
+  Tests/                one test target per module
+```
+
+Each part depends only on WinkCore, never on another part. It brings its own
+settings, menu section, Settings page, shortcuts and tests, and the app bundles
+whichever ones are switched on. A new part is a new module that conforms to
+`WinkModule`, plus one line in `AppDelegate`.
+
 ## Build
 
 Needs Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
@@ -111,14 +149,24 @@ xcodebuild -project Wink.xcodeproj -scheme Wink -configuration Release -derivedD
 open build/Build/Products/Release/Wink.app
 ```
 
-`Wink --check` prints what Wink can see on this Mac (power, lid, displays,
-resolutions, cameras) and changes nothing.
+Tests run on the package:
+
+```bash
+swift test --package-path Packages/WinkKit
+```
+
+Install to Applications before trying Blink: macOS 27 hides the icons of apps
+run from a build folder, Wink's own included.
+
+`Wink --check` prints what each part can see on this Mac (power, lid, displays,
+resolutions, cameras, how Blink hides) and changes nothing.
 
 ## Good to know
 
 - Wink is ad-hoc signed, so macOS asks again for camera and Accessibility
   access after each rebuild.
-- Monitor brightness, the lock screen and some display details use private
-  Apple frameworks, so Wink is not sandboxed and not for the App Store.
+- Monitor brightness, the lock screen, Blink's hiding on macOS 27 and some
+  display details use private Apple frameworks, so Wink is not sandboxed and
+  not for the App Store.
 - Monitors on an M1's built-in HDMI port, and behind some hubs, don't answer
   over the cable. Wink then darkens the picture instead.
