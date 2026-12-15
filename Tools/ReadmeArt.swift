@@ -31,6 +31,22 @@ struct ReadmeArt {
             guard let shot = NSImage(contentsOf: snapshots.appending(path: "settings-\(page)-light.png")) else { continue }
             save(Framed(shot: shot), dark: false, to: out.appending(path: "settings-\(page).png"))
         }
+        // The button at the top: the same in both looks, on a clear background.
+        save(DownloadButton().padding(14), dark: false, to: out.appending(path: "button-download.png"))
+        for mode in ["light", "dark"] {
+            let shot = { (name: String) in NSImage(contentsOf: snapshots.appending(path: "\(name)-\(mode).png")) }
+            // Settings' General page, from its list of parts down to the login switch: big enough to read.
+            guard let settings = shot("settings-general").flatMap({ crop($0, to: CGRect(x: 146, y: 0, width: 674, height: 420), pointsWide: 820) }) else { continue }
+            save(Gallery(settings: settings, dark: mode == "dark"), dark: mode == "dark", to: out.appending(path: "gallery-\(mode).jpg"))
+        }
+    }
+
+    /// Part of a picture that is `pointsWide` points wide, with `rect` in those points.
+    static func crop(_ image: NSImage, to rect: CGRect, pointsWide: CGFloat) -> NSImage? {
+        guard let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+        let scale = CGFloat(cg.width) / pointsWide
+        let pixels = CGRect(x: rect.minX * scale, y: rect.minY * scale, width: rect.width * scale, height: rect.height * scale)
+        return cg.cropping(to: pixels).map { NSImage(cgImage: $0, size: rect.size) }
     }
 
     static func save(_ view: some View, dark: Bool, to file: URL) {
@@ -141,8 +157,8 @@ struct Banner: View {
         ZStack(alignment: .topLeading) {
             Ground(light: bellhop, radius: side * 1.6, floor: CGPoint(x: bellhop.x, y: bellhop.y + side * 0.465), floorWidth: side * 0.6)
             StandingBellhop(center: bellhop, size: side, gaze: CGSize(width: 0.7, height: -0.2))
-            SpeechBubble(line: BubbleLine(title: "Bellboy", text: "I look after four small jobs on your Mac, all from one menu bar icon."),
-                         tail: .leading, tailOffset: 88, titleSize: 40)
+            SpeechBubble(line: BubbleLine(title: "Hi, I'm Bellboy.", text: "I look after four small jobs on your Mac, all from one menu bar icon."),
+                         tail: .leading, tailOffset: 88, titleSize: 32)
                 .frame(width: 292, alignment: .topLeading)
                 .offset(x: 232, y: 112)
             HStack(spacing: 8) {
@@ -362,6 +378,162 @@ struct BlinkSteps: View {
             .background(showing ? SetupPalette.uniform.opacity(0.13) : .clear, in: Capsule())
             .overlay { if showing { Capsule().strokeBorder(SetupPalette.uniform.opacity(0.35), lineWidth: 1) } }
             Image(systemName: open ? "chevron.left" : "chevron.right").font(.system(size: 14, weight: .bold))
+        }
+    }
+}
+
+// MARK: Download button
+
+/// The red button at the top of the README, drawn like the setup's main button.
+struct DownloadButton: View {
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "apple.logo").font(.system(size: 19, weight: .semibold)).offset(y: -1)
+            Text("Download for macOS").font(.system(size: 17, weight: .semibold))
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 26)
+        .frame(height: 50)
+        .background {
+            Capsule(style: .continuous)
+                .fill(SetupPalette.uniformDeep)
+                .overlay { Capsule(style: .continuous).fill(LinearGradient(colors: [.white.opacity(0.14), .clear], startPoint: .top, endPoint: .center)) }
+                .shadow(color: SetupPalette.uniformDeep.opacity(0.35), radius: 9, x: 0, y: 4)
+        }
+    }
+}
+
+// MARK: Gallery
+
+/// Four more looks at Bellboy, each on a white sheet with a line under it.
+struct Gallery: View {
+    let settings: NSImage
+    let dark: Bool
+
+    var body: some View {
+        let columns = [GridItem(.flexible(), spacing: 18), GridItem(.flexible(), spacing: 18)]
+        LazyVGrid(columns: columns, spacing: 18) {
+            tile("Settings, built like System Settings") {
+                Image(nsImage: settings).resizable().scaledToFit()
+                    .clipShape(.rect(cornerRadius: 10, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.primary.opacity(0.1), lineWidth: 0.5))
+            }
+            tile("The download, ready to drag") { DiskImageWindow(dark: dark) }
+            tile("He waits with you in System Settings") { HelperCard() }
+            tile("The icon says what's going on") { IconStates() }
+        }
+        .padding(28)
+        .frame(width: 900)
+        .background(Ground(light: .zero))
+    }
+
+    private func tile(_ caption: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(spacing: 16) {
+            content()
+                .frame(maxWidth: .infinity)
+                .frame(height: 226)
+            Text(caption)
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                .foregroundStyle(.primary.opacity(0.85))
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity)
+        .frame(height: 300)
+        .setupSheet()
+    }
+}
+
+/// The disk image's window as Finder shows it: its background, the two icons on the carpet, the names.
+struct DiskImageWindow: View {
+    let dark: Bool
+
+    var body: some View {
+        let background = NSImage(contentsOfFile: "Tools/DiskImage/background.tiff") ?? NSImage()
+        let icon = NSImage(contentsOfFile: "App/Assets.xcassets/AppIcon.appiconset/icon-256@2x.png") ?? NSImage()
+        let folder = NSWorkspace.shared.icon(forFile: "/Applications")
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                ForEach([Color(red: 1, green: 0.37, blue: 0.34), Color(red: 1, green: 0.74, blue: 0.18), Color(red: 0.16, green: 0.79, blue: 0.25)], id: \.self) {
+                    Circle().fill($0).frame(width: 12, height: 12)
+                }
+                Spacer()
+            }
+            .overlay { Text("Bellboy").font(.system(size: 13, weight: .semibold)).foregroundStyle(.secondary) }
+            .padding(.horizontal, 12)
+            .frame(height: 32)
+            .background(dark ? Color(white: 0.17) : Color(white: 0.93))
+            ZStack(alignment: .topLeading) {
+                Image(nsImage: background).resizable().frame(width: 660, height: 420)
+                item(icon, "Bellboy", at: CGPoint(x: 170, y: 226))
+                item(folder, "Applications", at: CGPoint(x: 490, y: 226))
+            }
+            .frame(width: 660, height: 420, alignment: .topLeading)
+            .environment(\.colorScheme, .light)
+        }
+        .frame(width: 660)
+        .clipShape(.rect(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.primary.opacity(0.14), lineWidth: 1))
+        .scaleEffect(0.5)
+        .frame(width: 660 * 0.5, height: 452 * 0.5)
+    }
+
+    private func item(_ image: NSImage, _ name: String, at point: CGPoint) -> some View {
+        VStack(spacing: 6) {
+            Image(nsImage: image).resizable().frame(width: 112, height: 112)
+            Text(name).font(.system(size: 13)).foregroundStyle(.black)
+        }
+        .position(x: point.x, y: point.y + 12)
+    }
+}
+
+/// The small card that floats next to System Settings while the setup waits for a switch.
+struct HelperCard: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Bellhop(size: 30, still: true)
+                Text("Bellboy").font(.system(size: 14, weight: .semibold, design: .rounded))
+            }
+            ForEach(Array(["Click “Open System Settings” in the box that appears.", "Switch on Bellboy in the list."].enumerated()), id: \.offset) { position, line in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("\(position + 1).").fontWeight(.semibold).foregroundStyle(.secondary)
+                    Text(line).fixedSize(horizontal: false, vertical: true)
+                }
+                .font(.system(size: 13))
+            }
+            HStack(spacing: 7) {
+                Circle().fill(SetupPalette.uniform).frame(width: 7, height: 7)
+                Text("I'm waiting. I come back by myself.").font(.system(size: 13)).foregroundStyle(.secondary)
+            }
+        }
+        .padding(14)
+        .frame(width: 264, alignment: .leading)
+        .background(SetupPalette.sheet, in: .rect(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(.primary.opacity(0.12), lineWidth: 1))
+        .shadow(color: SetupPalette.shadow, radius: 14, x: 0, y: 6)
+    }
+}
+
+/// Bellboy's menu bar icon in its three states.
+struct IconStates: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            row(.off, "Nothing is keeping your Mac awake")
+            row(.awake, "Keep Awake is on")
+            row(.lidClosed, "Awake with the lid closed")
+        }
+    }
+
+    private func row(_ state: StatusIcon.State, _ text: String) -> some View {
+        HStack(spacing: 14) {
+            Image(nsImage: StatusIcon.image(state))
+                .renderingMode(.template)
+                .resizable()
+                .frame(width: 33, height: 24)
+                .foregroundStyle(.primary)
+                .frame(width: 64, height: 42)
+                .background(Color.primary.opacity(0.06), in: Capsule())
+            Text(text).font(.system(size: 14)).foregroundStyle(.primary.opacity(0.85))
         }
     }
 }
