@@ -32,8 +32,9 @@ struct VanityPage: View {
                 ForEach(MirrorShape.allCases) { Text($0.title).tag($0) }
             }
             Picker("Size", selection: sizeBinding) {
-                ForEach(MirrorController.presets, id: \.1) { Text($0.0).tag($0.1) }
-                if !MirrorController.presets.contains(where: { $0.1 == settings.mirrorWidth }) {
+                // The sizes are stored as Double, so the tags must be Double too or nothing matches.
+                ForEach(MirrorController.presets, id: \.1) { Text($0.0).tag(Double($0.1)) }
+                if !MirrorController.presets.contains(where: { Double($0.1) == settings.mirrorWidth }) {
                     Text("Your size").tag(settings.mirrorWidth)
                 }
             }

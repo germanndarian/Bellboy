@@ -109,7 +109,7 @@ struct SleeplessRulesTests {
     }
 
     @Test func lidRuleAllowsOnlyTheTwoCommands() {
-        #expect(SleepSwitch.rule(for: "darian") == "darian ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 1, /usr/bin/pmset -a disablesleep 0")
+        #expect(SleepSwitch.rule(for: "alex") == "alex ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 1, /usr/bin/pmset -a disablesleep 0")
         #expect(SleepSwitch.rule(for: "bad name") == nil)
         #expect(SleepSwitch.rule(for: "x;rm") == nil)
         #expect(SleepSwitch.rule(for: "ALL") == nil)

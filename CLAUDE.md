@@ -36,6 +36,9 @@ swift test --package-path Packages/BellboyKit
   changes nothing. Debug builds also have `--snapshots <folder>` (renders
   Settings) and `--tour <folder> <steps>` (drives the running app).
 - The tests never touch real settings: they use throwaway settings files.
+- README artwork comes from `Tools/ReadmeArt.swift` (see its header). Redraw it
+  after changing the menu, a part's name or Settings, and keep it free of
+  personal data: no real app lists, cameras or names.
 - Try Blink only from `/Applications`: macOS 27 hides the icons of apps run
   from a build folder, Bellboy's own included.
 

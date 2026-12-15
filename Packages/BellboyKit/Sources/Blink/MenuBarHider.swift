@@ -2,8 +2,9 @@ import AppKit
 import Observation
 import BellboyCore
 
-/// Shows and hides menu bar icons. On macOS 27 it hides whole apps' icons through `AssessmentMode`;
-/// on older macOS it uses `Dividers` like Hidden Bar did.
+/// Shows and hides menu bar icons, Hidden Bar style: hold ⌘ and drag icons left of ‹, and they hide.
+/// On macOS 27 Blink reads where the icons are (`MenuBarLayout`) and hides those apps through `AssessmentMode`;
+/// on older macOS it uses `Dividers`.
 @Observable
 final class MenuBarHider {
     let usesAppList = AssessmentMode.isAvailable
@@ -44,13 +45,8 @@ final class MenuBarHider {
         }
         // An app that opens while icons are hidden would be hidden too, so take a fresh look at the list.
         let center = NSWorkspace.shared.notificationCenter
-        remember(NSWorkspace.shared.runningApplications)
-        observers.append(center.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { [weak self] note in
-            let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
-            MainActor.assumeIsolated {
-                if let app { self?.launched(app) }
-                if self?.isShowing == false { self?.hideApps() }
-            }
+        observers.append(center.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { if self?.isShowing == false { self?.hideApps() } }
         })
         // A display change or a new Space can reset the menu bar, so apply the state again.
         for name in [NSApplication.didChangeScreenParametersNotification, NSWorkspace.activeSpaceDidChangeNotification] {
@@ -106,25 +102,6 @@ final class MenuBarHider {
         }
     }
 
-    // MARK: New apps
-
-    private func remember(_ apps: [NSRunningApplication]) {
-        let ids = apps.compactMap(\.bundleIdentifier).filter { !settings.knownApps.contains($0) }
-        if !ids.isEmpty { settings.knownApps.append(contentsOf: Set(ids)) }
-    }
-
-    /// An app Blink has never seen before: hide its icon if you asked for that.
-    private func launched(_ app: NSRunningApplication) {
-        guard let id = app.bundleIdentifier, !settings.knownApps.contains(id) else { return }
-        settings.knownApps.append(id)
-        guard usesAppList, settings.newIcons == .hide, id != Bundle.main.bundleIdentifier, !id.hasPrefix("com.apple."),
-              !settings.hiddenApps.contains(id) else { return }
-        // Menu bar apps usually have no Dock icon. With Accessibility, check for a real menu bar icon instead.
-        let likely = MenuExtras.allowed ? MenuExtras.hasIcon(pid: app.processIdentifier) || app.activationPolicy == .accessory
-                                        : app.activationPolicy == .accessory
-        if likely { settings.hiddenApps.append(id) }
-    }
-
     func toggle(all: Bool = false) {
         if isShowing, !all || isShowingAll { hide() } else { show(all: all) }
     }
@@ -145,8 +122,29 @@ final class MenuBarHider {
         isShowing = false
         isShowingAll = false
         hideTimer?.invalidate()
-        if usesAppList { hideApps() }
         layout()
+        guard usesAppList else { return }
+        // Everything is still showing, so this is the moment to see what sits left of ‹.
+        let alreadyHidden = assertion != nil
+        Task {
+            if !alreadyHidden { await learnLayout() }
+            guard !isShowing else { return }
+            hideApps()
+        }
+    }
+
+    /// True once Blink could see the menu bar, so dragging decides what hides.
+    private(set) var readsLayout = false
+
+    /// Looks at the menu bar and remembers the apps with an icon left of ‹. Keeps the last answer if it can't look.
+    private func learnLayout() async {
+        guard MenuExtras.allowed, button != nil else { readsLayout = false; return }
+        let reading = await MenuBarLayout.read()
+        guard let arrow = reading.arrow else { readsLayout = false; return }
+        readsLayout = true
+        let left = MenuBarLayout.appsLeft(of: arrow, among: reading.icons, own: Bundle.main.bundleIdentifier)
+        let sorted = left.sorted()
+        if sorted != settings.hiddenApps.sorted() { settings.hiddenApps = sorted }
     }
 
     private func refresh() {
@@ -173,7 +171,7 @@ final class MenuBarHider {
         if !usesAppList { dividers.layout(showing: isShowing, showingAll: isShowingAll) }
         button?.button?.image = Self.chevron(open: isShowing)
         button?.button?.setAccessibilityLabel(isShowing ? "Hide menu bar icons" : "Show hidden menu bar icons")
-        button?.button?.toolTip = isShowing ? "Click to hide icons" : "Click to show hidden icons"
+        button?.button?.toolTip = isShowing ? "Click to hide the icons left of ‹. Hold ⌘ and drag icons to change which." : "Click to show the hidden icons"
     }
 
     private func scheduleHide() {
@@ -199,14 +197,16 @@ final class MenuBarHider {
 
     private func apply(_ look: Look) {
         // New items appear to the left of older ones, so the ‹ comes first and the dividers to its left.
-        if look.button, button == nil {
+        if look.button || wantsButton, button == nil {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            item.autosaveName = "WinkHiderButton"
+            item.autosaveName = "BlinkArrow"
+            // Lets Blink find the arrow among the menu bar icons. Everything you drag left of it hides.
+            item.button?.setAccessibilityIdentifier(MenuBarLayout.arrowID)
             item.button?.target = self
             item.button?.action = #selector(clicked)
             item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
             button = item
-        } else if !look.button, let item = button {
+        } else if !(look.button || wantsButton), let item = button {
             NSStatusBar.system.removeStatusItem(item)
             button = nil
         }
@@ -216,6 +216,9 @@ final class MenuBarHider {
         if !isShowing, usesAppList { hideApps() }
         layout()
     }
+
+    /// The ‹ is the dividing line, so it always shows while Blink is on.
+    private var wantsButton: Bool { true }
 
     @objc private func clicked() {
         let event = NSApp.currentEvent
@@ -281,7 +284,8 @@ final class MenuBarHider {
     }
 
     private static func chevron(open: Bool) -> NSImage? {
-        let image = NSImage(systemSymbolName: open ? "chevron.right" : "chevron.left", accessibilityDescription: nil)?
+        // ‹ while icons show: what's left of it tucks away. › once they're hidden: click to pull them back.
+        let image = NSImage(systemSymbolName: open ? "chevron.left" : "chevron.right", accessibilityDescription: nil)?
             .withSymbolConfiguration(.init(pointSize: 12, weight: .semibold))
         image?.isTemplate = true
         return image

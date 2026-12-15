@@ -12,6 +12,20 @@ import Testing
         #expect(Dividers.hidingLength >= 5000)
     }
 
+    @Test func appsLeftOfTheArrowHide() {
+        let arrow = CGRect(x: 1000, y: 0, width: 24, height: 24)
+        func icon(_ id: String, _ x: CGFloat, y: CGFloat = 0) -> MenuBarLayout.Icon {
+            MenuBarLayout.Icon(bundleID: id, frame: CGRect(x: x, y: y, width: 22, height: 24))
+        }
+        let icons = [icon("dropbox", 900), icon("docker", 960), icon("spotify", 1040), icon("com.apple.controlcenter", 950),
+                     icon("bellboy", 970), icon("rectangle", 800, y: 1100)]
+        // Left of the arrow on the same bar, not Apple's, not Bellboy, not on another screen's bar.
+        #expect(MenuBarLayout.appsLeft(of: arrow, among: icons, own: "bellboy") == ["dropbox", "docker"])
+        // An app with one icon on each side still hides: macOS 27 hides whole apps.
+        #expect(MenuBarLayout.appsLeft(of: arrow, among: [icon("x", 900), icon("x", 1050)], own: nil) == ["x"])
+        #expect(MenuBarLayout.appsLeft(of: arrow, among: [], own: nil).isEmpty)
+    }
+
     @Test func searchPutsNamesThatStartWithTheQueryFirst() {
         let names = ["Dropbox", "Bartender", "Rectangle", "Docker", "1Password"]
         #expect(BarSearch.filter(names, name: { $0 }, query: "") == names)
