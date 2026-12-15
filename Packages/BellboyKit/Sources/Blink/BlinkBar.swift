@@ -172,7 +172,9 @@ nonisolated enum MenuExtras {
         guard allowed else { return nil }
         let app = AXUIElementCreateApplication(pid)
         var bar: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(app, "AXExtrasMenuBar" as CFString, &bar) == .success, let bar else { return nil }
+        // An undocumented attribute, so check what came back before treating it as an element.
+        guard AXUIElementCopyAttributeValue(app, "AXExtrasMenuBar" as CFString, &bar) == .success, let bar,
+              CFGetTypeID(bar) == AXUIElementGetTypeID() else { return nil }
         var children: CFTypeRef?
         guard AXUIElementCopyAttributeValue(bar as! AXUIElement, kAXChildrenAttribute as CFString, &children) == .success else { return nil }
         return (children as? [AXUIElement])?.first

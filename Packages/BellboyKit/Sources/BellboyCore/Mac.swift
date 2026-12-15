@@ -27,6 +27,23 @@ public nonisolated enum Mac {
     public static func isBellboyScreen(_ display: CGDirectDisplayID) -> Bool {
         CGDisplayVendorNumber(display) == bellboyScreenVendor && CGDisplayModelNumber(display) == bellboyScreenModel
     }
+
+    /// Where a downloaded app may be running from instead of a real home.
+    public enum TemporaryPlace: Equatable {
+        /// Straight from the disk image it came in.
+        case diskImage
+        /// A hidden copy macOS made because the app was opened before being moved out of its download
+        /// (App Translocation).
+        case translocated
+    }
+
+    /// Whether the app at `path` runs from a temporary place. There Blink can't hide icons and macOS
+    /// may forget the permissions you gave, so Bellboy asks to be moved to Applications first.
+    public static func temporaryPlace(of path: String, readOnlyVolume: Bool) -> TemporaryPlace? {
+        if path.contains("/AppTranslocation/") { return .translocated }
+        if readOnlyVolume, path.hasPrefix("/Volumes/") { return .diskImage }
+        return nil
+    }
 }
 
 public extension NSScreen {

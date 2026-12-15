@@ -15,8 +15,21 @@ final class VirtualScreen {
 
     var isOn: Bool { display != nil }
 
+    /// Every private class and method the screen is made with. A macOS that renamed or dropped one of them
+    /// makes the feature unavailable instead of crashing Bellboy: the calls below are not checked again.
+    nonisolated private static let needs: [(String, [String])] = [
+        ("CGVirtualDisplayDescriptor", ["setName:", "setMaxPixelsWide:", "setMaxPixelsHigh:", "setSizeInMillimeters:",
+                                        "setVendorID:", "setProductID:", "setSerialNum:", "setQueue:"]),
+        ("CGVirtualDisplaySettings", ["setHiDPI:", "setModes:"]),
+        ("CGVirtualDisplayMode", ["initWithWidth:height:refreshRate:"]),
+        ("CGVirtualDisplay", ["initWithDescriptor:", "applySettings:", "displayID"]),
+    ]
+
     nonisolated static var isAvailable: Bool {
-        ["CGVirtualDisplay", "CGVirtualDisplayDescriptor", "CGVirtualDisplaySettings", "CGVirtualDisplayMode"].allSatisfy { NSClassFromString($0) != nil }
+        needs.allSatisfy { name, selectors in
+            guard let cls = NSClassFromString(name) else { return false }
+            return selectors.allSatisfy { class_respondsToSelector(cls, NSSelectorFromString($0)) }
+        }
     }
 
     func set(_ on: Bool) {

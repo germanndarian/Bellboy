@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		046C28A821FFE79A4F110A27 /* SetupModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 870040201BFF745F8E093AA4 /* SetupModel.swift */; };
+		0648C55E613B33209DB59C72 /* InstallLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0DA8B3C267EFACBEE70426A /* InstallLocation.swift */; };
 		1A019621ECBCC3A5F4D6F175 /* BellboyMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = C92CA76E24B6EA7D0CCDC272 /* BellboyMenu.swift */; };
 		3ECEDD72E2B34F0594441F69 /* Main.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4DC2E06E192BE208E6058FE /* Main.swift */; };
 		46D84EE472A37BD6CD91B80B /* Migration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FED0C131E7104E2F227CAEE /* Migration.swift */; };
@@ -47,6 +48,7 @@
 		8015E55F4DE1E83B778F76BD /* Snapshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshots.swift; sourceTree = "<group>"; };
 		870040201BFF745F8E093AA4 /* SetupModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupModel.swift; sourceTree = "<group>"; };
 		8EE4D0ECD6A3347CAEC00101 /* GeneralSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralSettings.swift; sourceTree = "<group>"; };
+		A0DA8B3C267EFACBEE70426A /* InstallLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstallLocation.swift; sourceTree = "<group>"; };
 		B25B25F6C175710131C0AF72 /* Bellboy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Bellboy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C767A3C3E17341AD74754ED4 /* BellboyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = BellboyKit; path = Packages/BellboyKit; sourceTree = SOURCE_ROOT; };
 		C92CA76E24B6EA7D0CCDC272 /* BellboyMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BellboyMenu.swift; sourceTree = "<group>"; };
@@ -83,6 +85,7 @@
 				8EE4D0ECD6A3347CAEC00101 /* GeneralSettings.swift */,
 				2FC64B7B74C3967779C7EE8D /* HotKeys.swift */,
 				7974BA429FD8A0648D27CF68 /* Info.plist */,
+				A0DA8B3C267EFACBEE70426A /* InstallLocation.swift */,
 				D8B6596C4C3659592F7CC3E5 /* LoginItem.swift */,
 				D4DC2E06E192BE208E6058FE /* Main.swift */,
 				6FED0C131E7104E2F227CAEE /* Migration.swift */,
@@ -208,6 +211,7 @@
 				F5319DB03224825EE87A8439 /* Diagnostics.swift in Sources */,
 				B957610D163227E075CDB308 /* GeneralSettings.swift in Sources */,
 				B4E42E4333EB47D94969BD29 /* HotKeys.swift in Sources */,
+				0648C55E613B33209DB59C72 /* InstallLocation.swift in Sources */,
 				8F8EC4A86E42179549834533 /* LoginItem.swift in Sources */,
 				3ECEDD72E2B34F0594441F69 /* Main.swift in Sources */,
 				46D84EE472A37BD6CD91B80B /* Migration.swift in Sources */,
