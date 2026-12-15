@@ -1,0 +1,63 @@
+name: Wink
+options:
+  bundleIdPrefix: com.germanndarian
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEAD_CODE_STRIPPING: YES
+targets:
+  Wink:
+    type: application
+    platform: macOS
+    sources: [Sources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.germanndarian.wink
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Monitor brightness needs private Apple calls, so Wink can't be sandboxed or sold in the App Store.
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_HARDENED_RUNTIME: NO
+    info:
+      path: Sources/Info.plist
+      properties:
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.utilities
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSCameraUsageDescription: Wink shows your camera picture when you open the mirror. Nothing is recorded or sent anywhere.
+        NSCameraUseContinuityCameraDeviceType: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.germanndarian.wink
+            CFBundleURLSchemes: [wink]
+  # The tests compile the code themselves, so running them never starts a second Wink.
+  WinkTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests
+      - path: Sources
+        excludes: [App/Main.swift, Info.plist, Assets.xcassets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.germanndarian.wink.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Wink:
+    build:
+      targets:
+        Wink: all
+        WinkTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [WinkTests]
