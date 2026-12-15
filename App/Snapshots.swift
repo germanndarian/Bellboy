@@ -2,10 +2,13 @@
 import AppKit
 import SwiftUI
 import BellboyCore
+import Afterglow
 
 /// `Bellboy --snapshots <folder>` draws every Settings page to a PNG, with a throwaway settings file.
 enum Snapshots {
     static func write(to folder: URL) {
+        // Pictures go into the public README: nothing in them may hint at where this Mac is.
+        AfterglowPictures.sunTimes = ("7:12", "19:48")
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
