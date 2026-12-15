@@ -26,7 +26,7 @@ final class BlinkSettings {
     init(defaults: UserDefaults = .standard) {
         store = SettingsStore(defaults)
         newIcons = store.choice("newIcons", NewIconRule.show)
-        clickOpens = store.choice("clickOpens", ClickOpens.bar)
+        clickOpens = store.choice("clickOpens", ClickOpens.menuBar)
         knownApps = store.strings("knownApps")
         hiderButton = store.bool("hiderButton", true)
         hiderAlwaysHidden = store.bool("hiderAlwaysHidden", false)
@@ -46,5 +46,5 @@ nonisolated enum NewIconRule: String, CaseIterable, Identifiable {
 nonisolated enum ClickOpens: String, CaseIterable, Identifiable {
     case bar, menuBar
     var id: String { rawValue }
-    var title: String { self == .bar ? "The Blink bar" : "All icons in the menu bar" }
+    var title: String { self == .bar ? "Opens the Blink bar" : "Brings the icons back" }
 }

@@ -18,6 +18,7 @@ public final class BlinkModule: NSObject, BellboyModule {
         hider = MenuBarHider(settings: settings)
         hider.anchor = context.anchor
         hider.bar.openSettings = { context.openSettings("blink") }
+        hider.needsSetup = { context.openSettings("blink") }
     }
 
     public var actions: [ModuleAction] {
@@ -60,7 +61,7 @@ public final class BlinkModule: NSObject, BellboyModule {
 
     public func diagnostics() -> [String] {
         ["Blink:    " + (AssessmentMode.isAvailable ? "hides whole apps' icons the macOS 27 way" : "hides icons with dividers"),
-         "Blink:    \(settings.hiddenApps.count) app(s) chosen to hide"]
+         "Blink:    \(settings.hiddenApps.count) app(s) chosen to hide"] + MenuBarLayout.report()
     }
 }
 
@@ -86,6 +87,7 @@ private struct BlinkPage: View {
             HowToPicture()
             if allowed {
                 LabeledContent("Accessibility") { Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(.green) }
+                if !hider.status.isEmpty { Text(hider.status).foregroundStyle(.secondary) }
             } else {
                 LabeledContent("Blink needs Accessibility to see where your icons are.") {
                     Button("Allow…") { MenuExtras.askForAccess() }
@@ -138,13 +140,13 @@ private struct BlinkPage: View {
         }
 
         Section {
-            Picker("Clicking ‹ or the shortcut opens", selection: $settings.clickOpens) {
+            Picker("Clicking ›", selection: $settings.clickOpens) {
                 ForEach(ClickOpens.allCases) { Text($0.title).tag($0) }
             }
         } header: {
             Text("The Blink bar")
         } footer: {
-            Text("The Blink bar drops down under the menu bar with your hidden apps. Type to find one and press Return to open its icon. Option-click or right-click ‹ to show every icon in the menu bar instead.").foregroundStyle(.secondary)
+            Text("The Blink bar drops down under the menu bar with your hidden apps. Type to find one and press Return to open its icon. The shortcut always opens it while icons are hidden.").foregroundStyle(.secondary)
         }
     }
 
