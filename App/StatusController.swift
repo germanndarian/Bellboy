@@ -1,12 +1,12 @@
 import AppKit
 import Observation
-import WinkCore
+import BellboyCore
 
 /// The menu bar icon, what its clicks do, and the menu that opens from it.
 final class StatusController: NSObject {
     private unowned let app: AppDelegate
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    private var menu: WinkMenu!
+    private var menu: BellboyMenu!
     /// Counts how often the menu really opened, to notice when macOS didn't show it.
     private var menuOpenings = 0
     private var lastClick: NSPoint?
@@ -14,13 +14,13 @@ final class StatusController: NSObject {
     init(app: AppDelegate) {
         self.app = app
         super.init()
-        item.autosaveName = "Wink"
+        item.autosaveName = "Bellboy"
         item.button?.target = self
         item.button?.action = #selector(clicked)
         item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         item.button?.imagePosition = .imageLeading
 
-        menu = WinkMenu(modules: { [unowned app] in app.activeModules }, openSettings: { [unowned app] in app.showSettings(nil) })
+        menu = BellboyMenu(modules: { [unowned app] in app.activeModules }, openSettings: { [unowned app] in app.showSettings(nil) })
         menu.onOpen = { [weak self] in self?.menuOpenings += 1 }
         // The menu is only lent to the icon while it is open, so right-click and Option-click can do other things.
         menu.onClose = { [weak self] in self?.item.menu = nil }
@@ -31,7 +31,7 @@ final class StatusController: NSObject {
                 return Look(
                     isOn: awake && sleepless.isOn, holdsLid: awake && sleepless.holdsLid,
                     countdown: awake && app.general.showTimeLeft ? sleepless.countdown : nil,
-                    status: awake ? sleepless.status : "Wink"
+                    status: awake ? sleepless.status : "Bellboy"
                 )
             }
             for await look in changes { self?.show(look) }
@@ -49,7 +49,7 @@ final class StatusController: NSObject {
             string: look.countdown.map { " " + $0 } ?? "",
             attributes: [.font: NSFont.monospacedDigitSystemFont(ofSize: NSFont.menuBarFont(ofSize: 0).pointSize, weight: .regular)]
         )
-        button.setAccessibilityLabel(look.status == "Wink" ? "Wink" : "Wink, keep awake: \(look.status)")
+        button.setAccessibilityLabel(look.status == "Bellboy" ? "Bellboy" : "Bellboy, keep awake: \(look.status)")
         button.toolTip = look.status
     }
 

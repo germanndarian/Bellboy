@@ -1,8 +1,8 @@
 import Foundation
 import Observation
-import WinkCore
+import BellboyCore
 
-/// Settings that belong to Wink itself rather than to one of its parts.
+/// Settings that belong to Bellboy itself rather than to one of its parts.
 @Observable
 final class GeneralSettings {
     @ObservationIgnored private let store: SettingsStore

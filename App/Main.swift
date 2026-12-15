@@ -13,6 +13,7 @@ enum Main {
         }
         #endif
 
+        Migration.run()
         let app = NSApplication.shared
         let delegate = AppDelegate()
         app.delegate = delegate

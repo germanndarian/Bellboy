@@ -1,8 +1,8 @@
 <p align="center">
-  <img src=".github/readme/icon.png" width="128" alt="Wink app icon">
+  <img src=".github/readme/icon.png" width="128" alt="Bellboy app icon">
 </p>
 
-<h1 align="center">Wink</h1>
+<h1 align="center">Bellboy</h1>
 
 <p align="center">
   Four small Mac tools in one menu bar icon: Sleepless, Afterglow, Vanity and Blink.
@@ -31,23 +31,23 @@ System Settings.
 Each part can be switched on or off in Settings › General. A part that is off
 stays out of the menu and leaves your Mac alone.
 
-<img src=".github/readme/settings-general.png" alt="Wink's Settings: General, with a switch for each part" width="640">
+<img src=".github/readme/settings-general.png" alt="Bellboy's Settings: General, with a switch for each part" width="640">
 
 ## Sleepless · Keep Awake
 
-<img src=".github/readme/settings-sleepless.png" alt="Sleepless's page in Wink's Settings" width="640">
+<img src=".github/readme/settings-sleepless.png" alt="Sleepless's page in Bellboy's Settings" width="640">
 
 - **For a while:** 15 minutes to 8 hours, no limit, until a time, while an app
   is open, or while Claude is working. Add time to a running session from the
   menu.
 - **With the lid closed:** plugged in it just works. On battery it needs a
-  one-time setup with your password, which lets Wink run exactly
-  `pmset -a disablesleep 1` and `0` and nothing else. If Wink quits or
+  one-time setup with your password, which lets Bellboy run exactly
+  `pmset -a disablesleep 1` and `0` and nothing else. If Bellboy quits or
   crashes, a small helper switches sleep back on and a closed Mac goes to
   sleep.
 - **Stay unlocked with the lid closed:** macOS normally locks when the lid
   closes, because the only screen goes dark. Switch this on with Touch ID and
-  Wink adds an invisible screen that mirrors the MacBook's at the same size
+  Bellboy adds an invisible screen that mirrors the MacBook's at the same size
   while the lid is covered, so closing the lid works like closing a MacBook
   that's connected to a monitor: it keeps running and doesn't lock. Settings ›
   Sleepless shows what happened the last time the lid closed.
@@ -64,7 +64,7 @@ stays out of the menu and leaves your Mac alone.
 
 ## Afterglow · Displays
 
-<img src=".github/readme/settings-afterglow.png" alt="Afterglow's page in Wink's Settings" width="640">
+<img src=".github/readme/settings-afterglow.png" alt="Afterglow's page in Bellboy's Settings" width="640">
 
 - A brightness slider for every screen: the MacBook and Apple displays like the
   keyboard keys, other monitors over the cable (DDC/CI), and a darker picture
@@ -79,7 +79,7 @@ stays out of the menu and leaves your Mac alone.
 
 ## Vanity · Mirror
 
-<img src=".github/readme/settings-vanity.png" alt="Vanity's page in Wink's Settings" width="640">
+<img src=".github/readme/settings-vanity.png" alt="Vanity's page in Bellboy's Settings" width="640">
 
 Right-click the icon, or press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>M</kbd>: a small
 camera picture drops down under the menu bar, like Hand Mirror. Nothing on it,
@@ -91,7 +91,7 @@ nothing recorded.
 - Closes when you click elsewhere, after a few seconds, or stays open as a
   window you can move anywhere.
 - <kbd>Space</kbd> takes a photo of exactly what the mirror shows: to the
-  clipboard, and to Pictures › Wink if you like.
+  clipboard, and to Pictures › Bellboy if you like.
 - Right-click the mirror for all of this and for Apple's Video Effects
   (Portrait, Studio Light, Center Stage).
 
@@ -112,27 +112,27 @@ Settings › General.
 - Click ‹, press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>B</kbd>, or rest the pointer on
   the menu bar to show them. They hide again after a few seconds, but never
   while the pointer is still up there.
-- If Wink quits or crashes, every icon comes back by itself. Blink only works
-  with Wink in the Applications folder.
+- If Bellboy quits or crashes, every icon comes back by itself. Blink only works
+  with Bellboy in the Applications folder.
 
 ## Links for Shortcuts
 
 | Link | Does |
 | --- | --- |
-| `wink://keep-awake/on`, `/off`, `/toggle` | Keep Awake on, off or the other way round |
-| `wink://keep-awake?minutes=90` | Keep Awake for 90 minutes |
-| `wink://keep-awake?until=18:30` | Keep Awake until 18:30 |
-| `wink://mirror` | Open or close the mirror |
-| `wink://screens-off` | Turn the screens off |
+| `bellboy://keep-awake/on`, `/off`, `/toggle` | Keep Awake on, off or the other way round |
+| `bellboy://keep-awake?minutes=90` | Keep Awake for 90 minutes |
+| `bellboy://keep-awake?until=18:30` | Keep Awake until 18:30 |
+| `bellboy://mirror` | Open or close the mirror |
+| `bellboy://screens-off` | Turn the screens off |
 
 ## How it's built
 
 One repo, one app, and one Swift package with a module per part:
 
 ```text
-App/                    the Wink app: icon, menu, Settings, links, shortcuts
-Packages/WinkKit/
-  Sources/WinkCore/     what the parts share: the WinkModule contract, shortcuts, menu rows
+App/                    the Bellboy app: icon, menu, Settings, links, shortcuts
+Packages/BellboyKit/
+  Sources/BellboyCore/     what the parts share: the BellboyModule contract, shortcuts, menu rows
   Sources/Sleepless/    Keep Awake
   Sources/Afterglow/    Displays
   Sources/Vanity/       Mirror
@@ -140,10 +140,10 @@ Packages/WinkKit/
   Tests/                one test target per module
 ```
 
-Each part depends only on WinkCore, never on another part. It brings its own
+Each part depends only on BellboyCore, never on another part. It brings its own
 settings, menu section, Settings page, shortcuts and tests, and the app bundles
 whichever ones are switched on. A new part is a new module that conforms to
-`WinkModule`, plus one line in `AppDelegate`.
+`BellboyModule`, plus one line in `AppDelegate`.
 
 ## Build
 
@@ -151,28 +151,28 @@ Needs Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```bash
 xcodegen generate
-xcodebuild -project Wink.xcodeproj -scheme Wink -configuration Release -derivedDataPath build build
-open build/Build/Products/Release/Wink.app
+xcodebuild -project Bellboy.xcodeproj -scheme Bellboy -configuration Release -derivedDataPath build build
+open build/Build/Products/Release/Bellboy.app
 ```
 
 Tests run on the package:
 
 ```bash
-swift test --package-path Packages/WinkKit
+swift test --package-path Packages/BellboyKit
 ```
 
 Install to Applications before trying Blink: macOS 27 hides the icons of apps
-run from a build folder, Wink's own included.
+run from a build folder, Bellboy's own included.
 
-`Wink --check` prints what each part can see on this Mac (power, lid, displays,
+`Bellboy --check` prints what each part can see on this Mac (power, lid, displays,
 resolutions, cameras, how Blink hides) and changes nothing.
 
 ## Good to know
 
-- Wink is ad-hoc signed, so macOS asks again for camera and Accessibility
+- Bellboy is ad-hoc signed, so macOS asks again for camera and Accessibility
   access after each rebuild.
 - Monitor brightness, the lock screen, Blink's hiding on macOS 27 and some
-  display details use private Apple frameworks, so Wink is not sandboxed and
+  display details use private Apple frameworks, so Bellboy is not sandboxed and
   not for the App Store.
 - Monitors on an M1's built-in HDMI port, and behind some hubs, don't answer
-  over the cable. Wink then darkens the picture instead.
+  over the cable. Bellboy then darkens the picture instead.

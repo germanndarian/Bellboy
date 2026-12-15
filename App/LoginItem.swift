@@ -12,7 +12,7 @@ final class LoginItem {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch {
-            NSLog("Wink couldn't change the login item: \(error.localizedDescription)")
+            NSLog("Bellboy couldn't change the login item: \(error.localizedDescription)")
         }
         refresh()
         // macOS sometimes wants you to confirm it in System Settings.

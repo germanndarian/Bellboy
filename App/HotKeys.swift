@@ -1,6 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
-import WinkCore
+import BellboyCore
 
 /// Shortcuts that work in every app. macOS needs no extra permission for these.
 final class HotKeys {

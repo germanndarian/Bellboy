@@ -5,7 +5,7 @@ import Afterglow
 import Observation
 import Sleepless
 import SwiftUI
-import WinkCore
+import BellboyCore
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let general: GeneralSettings
@@ -27,7 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     lazy var vanity = VanityModule(context: context)
     lazy var blink = BlinkModule(context: context)
     /// Every part, in the order they appear in the menu and in Settings.
-    lazy var modules: [any WinkModule] = [sleepless, afterglow, vanity, blink]
+    lazy var modules: [any BellboyModule] = [sleepless, afterglow, vanity, blink]
 
     private let login = LoginItem()
     private let hotKeys = HotKeys()
@@ -35,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var settings: NSWindow?
     let navigation = SettingsNavigation()
 
-    var activeModules: [any WinkModule] { modules.filter { general.isOn($0.info) } }
+    var activeModules: [any BellboyModule] { modules.filter { general.isOn($0.info) } }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = makeMenu()
@@ -48,7 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Switches a part on or off for good, starting or stopping it now.
-    func set(_ module: any WinkModule, on: Bool) {
+    func set(_ module: any BellboyModule, on: Bool) {
         guard general.isOn(module.info) != on else { return }
         general.set(module.info, on: on)
         if on { module.start() } else { module.stop() }
@@ -81,7 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         modules.forEach { $0.stop() }
     }
 
-    /// wink:// links from Shortcuts, Raycast, scripts or a browser.
+    /// bellboy:// links from Shortcuts, Raycast, scripts or a browser.
     func application(_ application: NSApplication, open urls: [URL]) {
         for url in urls {
             guard let command = LinkCommand(url) else { continue }
@@ -96,7 +96,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Opening Wink again from Finder shows Settings, so you can always get back to them.
+    /// Opening Bellboy again from Finder shows Settings, so you can always get back to them.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         showSettings(nil)
         return false
@@ -113,14 +113,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !window.isVisible { window.center() }
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
-        // Wink has no Dock icon, so macOS may not let it take the focus back by itself. Show the window on top anyway.
+        // Bellboy has no Dock icon, so macOS may not let it take the focus back by itself. Show the window on top anyway.
         window.orderFrontRegardless()
     }
 
     private func makeSettingsWindow() -> NSWindow {
         let controller = NSHostingController(rootView: SettingsView(app: self, general: general, login: login, navigation: navigation))
         let window = NSWindow(contentViewController: controller)
-        window.title = "Wink Settings"
+        window.title = "Bellboy Settings"
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         window.toolbarStyle = .unified
         window.setContentSize(NSSize(width: 820, height: 620))
@@ -129,12 +129,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return window
     }
 
-    /// Never shown, because Wink has no Dock icon. It is here so ⌘, ⌘W and ⌘Q work.
+    /// Never shown, because Bellboy has no Dock icon. It is here so ⌘, ⌘W and ⌘Q work.
     private func makeMenu() -> NSMenu {
         let app = NSMenu()
         app.addItem(withTitle: "Settings…", action: #selector(showSettingsFromMenu), keyEquivalent: ",").target = self
         app.addItem(withTitle: "Close", action: #selector(NSWindow.performClose), keyEquivalent: "w")
-        app.addItem(withTitle: "Quit Wink", action: #selector(NSApplication.terminate), keyEquivalent: "q")
+        app.addItem(withTitle: "Quit Bellboy", action: #selector(NSApplication.terminate), keyEquivalent: "q")
         let main = NSMenu(), item = NSMenuItem()
         item.submenu = app
         main.addItem(item)

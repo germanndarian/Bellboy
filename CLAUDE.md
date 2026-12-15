@@ -1,4 +1,4 @@
-# Wink
+# Bellboy
 
 A personal macOS menu bar app made of four parts: Sleepless (Keep Awake, also with
 the lid closed), Afterglow (displays), Vanity (a Hand Mirror style camera mirror)
@@ -7,15 +7,15 @@ Made for one person, not for the App Store: it uses private Apple calls for
 monitor brightness and the lock screen.
 
 The project note isn't in personal-os yet. When it is, read
-`~/Documents/Projects/personal-os/projects/Wink/Wink.md` before starting.
+`~/Documents/Projects/personal-os/projects/Bellboy/Bellboy.md` before starting.
 
 ## Layout
 
 - `App/` is the host: the icon, the menu, Settings, links and shortcuts. It
-  knows the parts only through the `WinkModule` protocol (plus a few public
+  knows the parts only through the `BellboyModule` protocol (plus a few public
   calls on Sleepless and Vanity for links and the icon).
-- `Packages/WinkKit` has one module per part (`Sleepless`, `Afterglow`, `Vanity`, `Blink`)
-  and `WinkCore`, which they share. A part depends only on WinkCore, never on
+- `Packages/BellboyKit` has one module per part (`Sleepless`, `Afterglow`, `Vanity`, `Blink`)
+  and `BellboyCore`, which they share. A part depends only on BellboyCore, never on
   another part. Keep it that way.
 - Each part owns its settings class. The saved keys predate the split, so
   never rename them.
@@ -24,34 +24,34 @@ The project note isn't in personal-os yet. When it is, read
 
 ```bash
 xcodegen generate
-xcodebuild -project Wink.xcodeproj -scheme Wink -configuration Debug -derivedDataPath build build
-swift test --package-path Packages/WinkKit
+xcodebuild -project Bellboy.xcodeproj -scheme Bellboy -configuration Debug -derivedDataPath build build
+swift test --package-path Packages/BellboyKit
 ```
 
-- `project.yml` is the source of truth; regenerate `Wink.xcodeproj` after
+- `project.yml` is the source of truth; regenerate `Bellboy.xcodeproj` after
   adding files to `App/`.
 - Swift 6 with main-actor isolation by default. Mark pure logic `nonisolated`
   so it can be tested.
-- `Wink --check` prints what the Mac reports (power, displays, cameras) and
+- `Bellboy --check` prints what the Mac reports (power, displays, cameras) and
   changes nothing. Debug builds also have `--snapshots <folder>` (renders
   Settings) and `--tour <folder> <steps>` (drives the running app).
 - The tests never touch real settings: they use throwaway settings files.
 - Try Blink only from `/Applications`: macOS 27 hides the icons of apps run
-  from a build folder, Wink's own included.
+  from a build folder, Bellboy's own included.
 
 ## Hard rules
 
-- Blink must never leave icons hidden after Wink ends: its hiding is an
+- Blink must never leave icons hidden after Bellboy ends: its hiding is an
   assertion macOS drops when the process dies. Don't replace it with anything
   that persists.
-- Wink must never leave the Mac unable to sleep. Anything that disables sleep
+- Bellboy must never leave the Mac unable to sleep. Anything that disables sleep
   (`pmset disablesleep`) goes through `LidGuard`, whose helper process switches
-  it back on if Wink quits or crashes.
+  it back on if Bellboy quits or crashes.
 - The lid-closed setup only ever allows `pmset -a disablesleep 1` and `0`.
   Don't widen that sudo rule.
 - "Stay unlocked with the lid closed" only switches on after Touch ID (or the
   Mac's password where Touch ID isn't set up). Its invisible screen exists
-  only while Sleepless covers the lid, and goes away when Wink ends.
+  only while Sleepless covers the lid, and goes away when Bellboy ends.
 - The mirror shows the picture only: no buttons on it. Its options live in its
   right-click menu and in Settings.
 - Prefer system controls (NSMenu, Form, NSSwitch) over custom-drawn ones.

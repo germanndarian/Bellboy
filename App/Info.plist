@@ -20,9 +20,10 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.germanndarian.wink</string>
+			<string>com.germanndarian.bellboy</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>bellboy</string>
 				<string>wink</string>
 			</array>
 		</dict>
@@ -34,7 +35,7 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Wink shows your camera picture when you open the mirror. Nothing is recorded or sent anywhere.</string>
+	<string>Bellboy shows your camera picture when you open the mirror. Nothing is recorded or sent anywhere.</string>
 	<key>NSCameraUseContinuityCameraDeviceType</key>
 	<true/>
 </dict>

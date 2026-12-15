@@ -1,15 +1,15 @@
 #if DEBUG
 import AppKit
 import SwiftUI
-import WinkCore
+import BellboyCore
 
-/// `Wink --snapshots <folder>` draws every Settings page to a PNG, with a throwaway settings file.
+/// `Bellboy --snapshots <folder>` draws every Settings page to a PNG, with a throwaway settings file.
 enum Snapshots {
     static func write(to folder: URL) {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let defaults = UserDefaults(suiteName: FileManager.default.temporaryDirectory.appending(path: "wink-snapshots-\(UUID().uuidString)").path)!
+        let defaults = UserDefaults(suiteName: FileManager.default.temporaryDirectory.appending(path: "bellboy-snapshots-\(UUID().uuidString)").path)!
         let delegate = AppDelegate(defaults: defaults)
         for page in ["general"] + delegate.modules.map(\.info.id) {
             let navigation = SettingsNavigation()
@@ -40,7 +40,7 @@ enum Snapshots {
     }
 }
 
-/// `Wink --tour <folder> "open panel" "click 100 66" "shot on"` uses the running app and takes pictures of its windows.
+/// `Bellboy --tour <folder> "open panel" "click 100 66" "shot on"` uses the running app and takes pictures of its windows.
 enum Tour {
     static func startIfAsked(_ app: AppDelegate) {
         let arguments = CommandLine.arguments
@@ -89,7 +89,7 @@ enum Tour {
     }
 
     private static var window: NSWindow? {
-        NSApp.windows.first { $0.isVisible && $0.className.contains("PopupWindow") } ?? NSApp.windows.first { $0.isVisible && $0.title == "Wink Settings" }
+        NSApp.windows.first { $0.isVisible && $0.className.contains("PopupWindow") } ?? NSApp.windows.first { $0.isVisible && $0.title == "Bellboy Settings" }
     }
 
     private static func run(_ words: [String], _ app: AppDelegate, _ folder: URL) {
