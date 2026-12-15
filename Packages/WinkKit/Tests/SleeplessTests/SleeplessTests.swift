@@ -1,7 +1,7 @@
 import AppKit
 import Testing
 import WinkCore
-@testable import Owl
+@testable import Sleepless
 
 struct AwakeRulesTests {
     private let end = Date(timeIntervalSince1970: 1_000_000)
@@ -64,7 +64,7 @@ struct AwakeRulesTests {
     }
 }
 
-struct OwlRulesTests {
+struct SleeplessRulesTests {
     private var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/Zurich")!
@@ -97,7 +97,7 @@ struct OwlRulesTests {
     @Test func untilATimeMeansTheNextOne() {
         #expect(AwakeRules.next(hour: 18, minute: 0, after: date(14, 9), calendar: calendar) == date(14, 18))
         #expect(AwakeRules.next(hour: 8, minute: 0, after: date(14, 9), calendar: calendar) == date(15, 8))
-        #expect(OwlModule.roundedUp(date(14, 9, 1)) == date(14, 9, 15))
+        #expect(SleeplessModule.roundedUp(date(14, 9, 1)) == date(14, 9, 15))
     }
 
     @Test func statusNamesTheSession() {
@@ -122,6 +122,16 @@ struct OwlRulesTests {
     }
 }
 
+struct VirtualScreenTests {
+    @Test func copiesTheMacBookScreenSize() {
+        let retina = VirtualScreen.shape(points: CGSize(width: 1512, height: 982), pixels: CGSize(width: 3024, height: 1964))
+        #expect(retina.points == CGSize(width: 1512, height: 982) && retina.hiDPI)
+        let plain = VirtualScreen.shape(points: CGSize(width: 1920, height: 1080), pixels: CGSize(width: 1920, height: 1080))
+        #expect(!plain.hiDPI)
+        #expect(VirtualScreen.shape(points: .zero, pixels: .zero).points == CGSize(width: 640, height: 400))
+    }
+}
+
 struct LidReportTests {
     private let closed = Date(timeIntervalSince1970: 1_000_000)
     private let clock: (Date) -> String = { _ in "9:19" }
@@ -135,18 +145,18 @@ struct LidReportTests {
     }
 }
 
-@MainActor struct OwlSettingsTests {
+@MainActor struct SleeplessSettingsTests {
     /// A throwaway settings file, so tests never touch your real settings.
     private let defaults = UserDefaults(suiteName: FileManager.default.temporaryDirectory.appending(path: "wink-tests-\(UUID().uuidString)").path)!
 
     @Test func settingsSurviveARestart() {
-        let first = OwlSettings(defaults: defaults)
+        let first = SleeplessSettings(defaults: defaults)
         #expect(first.length == .hour && first.lidToo && first.batteryFloor == 20)
         first.length = .noLimit
         first.batteryFloor = 0
         first.awakeShortcut = Shortcut(keyCode: 40, modifiers: NSEvent.ModifierFlags.command.rawValue, label: "K")
         first.schedule = AwakeSchedule(days: [1], start: 60, end: 120)
-        let second = OwlSettings(defaults: defaults)
+        let second = SleeplessSettings(defaults: defaults)
         #expect(second.length == .noLimit && second.batteryFloor == 0)
         #expect(second.awakeShortcut.display == "⌘K")
         #expect(second.schedule.days == [1] && second.schedule.end == 120)

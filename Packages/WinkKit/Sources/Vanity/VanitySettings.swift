@@ -2,12 +2,12 @@ import AppKit
 import Observation
 import WinkCore
 
-/// Everything you can change about Glance, saved as you change it.
+/// Everything you can change about Vanity, saved as you change it.
 @Observable
-final class GlanceSettings {
+final class VanitySettings {
     @ObservationIgnored private let store: SettingsStore
 
-    /// The camera's id, or empty to let Glance choose.
+    /// The camera's id, or empty to let Vanity choose.
     var camera: String { didSet { store.set(camera, "camera") } }
     var mirrorClosesOnClick: Bool { didSet { store.set(mirrorClosesOnClick, "mirrorClosesOnClick") } }
     /// How wide the mirror is, in points. Its height follows from the shape.

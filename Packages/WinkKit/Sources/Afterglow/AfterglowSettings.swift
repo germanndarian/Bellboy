@@ -2,9 +2,9 @@ import AppKit
 import Observation
 import WinkCore
 
-/// Everything you can change about Iris, saved as you change it.
+/// Everything you can change about Afterglow, saved as you change it.
 @Observable
-final class IrisSettings {
+final class AfterglowSettings {
     @ObservationIgnored private let store: SettingsStore
 
     var linkSliders: Bool { didSet { store.set(linkSliders, "linkSliders") } }

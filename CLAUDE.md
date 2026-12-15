@@ -1,7 +1,7 @@
 # Wink
 
-A personal macOS menu bar app made of four parts: Owl (Keep Awake, also with
-the lid closed), Iris (displays), Glance (a Hand Mirror style camera mirror)
+A personal macOS menu bar app made of four parts: Sleepless (Keep Awake, also with
+the lid closed), Afterglow (displays), Vanity (a Hand Mirror style camera mirror)
 and Blink (hiding menu bar icons).
 Made for one person, not for the App Store: it uses private Apple calls for
 monitor brightness and the lock screen.
@@ -13,8 +13,8 @@ The project note isn't in personal-os yet. When it is, read
 
 - `App/` is the host: the icon, the menu, Settings, links and shortcuts. It
   knows the parts only through the `WinkModule` protocol (plus a few public
-  calls on Owl and Glance for links and the icon).
-- `Packages/WinkKit` has one module per part (`Owl`, `Iris`, `Glance`, `Blink`)
+  calls on Sleepless and Vanity for links and the icon).
+- `Packages/WinkKit` has one module per part (`Sleepless`, `Afterglow`, `Vanity`, `Blink`)
   and `WinkCore`, which they share. A part depends only on WinkCore, never on
   another part. Keep it that way.
 - Each part owns its settings class. The saved keys predate the split, so
@@ -49,6 +49,9 @@ swift test --package-path Packages/WinkKit
   it back on if Wink quits or crashes.
 - The lid-closed setup only ever allows `pmset -a disablesleep 1` and `0`.
   Don't widen that sudo rule.
+- "Stay unlocked with the lid closed" only switches on after Touch ID (or the
+  Mac's password where Touch ID isn't set up). Its invisible screen exists
+  only while Sleepless covers the lid, and goes away when Wink ends.
 - The mirror shows the picture only: no buttons on it. Its options live in its
   right-click menu and in Settings.
 - Prefer system controls (NSMenu, Form, NSSwitch) over custom-drawn ones.

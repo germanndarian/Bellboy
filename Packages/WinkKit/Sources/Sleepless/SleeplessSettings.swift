@@ -2,9 +2,9 @@ import AppKit
 import Observation
 import WinkCore
 
-/// Everything you can change about Owl, saved as you change it.
+/// Everything you can change about Sleepless, saved as you change it.
 @Observable
-final class OwlSettings {
+final class SleeplessSettings {
     @ObservationIgnored private let store: SettingsStore
 
     /// The length the switch uses.
@@ -29,6 +29,8 @@ final class OwlSettings {
     var startOnLaunch: Bool { didSet { store.set(startOnLaunch, "startOnLaunch") } }
     var sleepWhenLocked: Bool { didSet { store.set(sleepWhenLocked, "sleepWhenLocked") } }
     var stopInLowPower: Bool { didSet { store.set(stopInLowPower, "stopInLowPower") } }
+    /// Keeps a closed Mac running and unlocked. Only ever switched on after Touch ID.
+    var stayUnlocked: Bool { didSet { store.set(stayUnlocked, "stayUnlocked") } }
     var awakeShortcut: Shortcut { didSet { store.encode(awakeShortcut, "awakeShortcut") } }
     var screensOffShortcut: Shortcut { didSet { store.encode(screensOffShortcut, "screensOffShortcut") } }
 
@@ -53,6 +55,7 @@ final class OwlSettings {
         startOnLaunch = store.bool("startOnLaunch", false)
         sleepWhenLocked = store.bool("sleepWhenLocked", false)
         stopInLowPower = store.bool("stopInLowPower", true)
+        stayUnlocked = store.bool("stayUnlocked", false)
         awakeShortcut = store.decoded("awakeShortcut", Shortcut.controlOption(0, "A"))
         screensOffShortcut = store.decoded("screensOffShortcut", Shortcut.controlOption(1, "S"))
     }

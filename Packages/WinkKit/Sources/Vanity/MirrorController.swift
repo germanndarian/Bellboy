@@ -17,7 +17,7 @@ final class MirrorController: NSObject {
         return NSSize(width: width, height: (width * shape.ratio).rounded())
     }
 
-    private let preferences: GlanceSettings
+    private let preferences: VanitySettings
     private let cameras: CameraList
     private let openSettings: () -> Void
     private let feed = CameraFeed()
@@ -30,7 +30,7 @@ final class MirrorController: NSObject {
     private var runningCamera: String?
     private var closeTimer: Timer?
 
-    init(preferences: GlanceSettings, cameras: CameraList, openSettings: @escaping () -> Void = {}) {
+    init(preferences: VanitySettings, cameras: CameraList, openSettings: @escaping () -> Void = {}) {
         self.preferences = preferences
         self.cameras = cameras
         self.openSettings = openSettings

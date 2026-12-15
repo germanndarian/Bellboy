@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// One part of Wink: Owl, Glance, Iris or Blink. Each brings its own menu section, Settings page,
+/// One part of Wink: Sleepless, Vanity, Afterglow or Blink. Each brings its own menu section, Settings page,
 /// actions and shortcuts, and the Wink app bundles whichever ones are switched on.
 public protocol WinkModule: AnyObject {
     var info: ModuleInfo { get }
@@ -31,7 +31,7 @@ public extension WinkModule {
 /// A part's name and how it shows up in Settings.
 public struct ModuleInfo: Identifiable, Sendable {
     public let id: String
-    /// Its own name, like "Owl".
+    /// Its own name, like "Sleepless".
     public let name: String
     /// What it does, in two or three words, like "Keep Awake".
     public let role: String

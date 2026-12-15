@@ -2,9 +2,9 @@ import AppKit
 import SwiftUI
 import WinkCore
 
-/// Iris's page in Settings.
-struct IrisPage: View {
-    @Bindable var settings: IrisSettings
+/// Afterglow's page in Settings.
+struct AfterglowPage: View {
+    @Bindable var settings: AfterglowSettings
     let displays: DisplayController
 
     var body: some View {

@@ -12,11 +12,20 @@ public nonisolated enum Mac {
         return (value?.takeRetainedValue() as? Bool) ?? false
     }
 
+    /// A real screen besides the MacBook's own. Wink's invisible screen doesn't count.
     public static var hasExternalDisplay: Bool {
         var ids = [CGDirectDisplayID](repeating: 0, count: 16)
         var count: UInt32 = 0
         guard CGGetOnlineDisplayList(16, &ids, &count) == .success else { return false }
-        return ids.prefix(Int(count)).contains { CGDisplayIsBuiltin($0) == 0 }
+        return ids.prefix(Int(count)).contains { CGDisplayIsBuiltin($0) == 0 && !isWinkScreen($0) }
+    }
+
+    /// The invisible screen Sleepless adds to keep a closed Mac unlocked. Recognised by its made-up maker and model numbers.
+    public static let winkScreenVendor: UInt32 = 0x5749
+    public static let winkScreenModel: UInt32 = 0x4E4B
+
+    public static func isWinkScreen(_ display: CGDirectDisplayID) -> Bool {
+        CGDisplayVendorNumber(display) == winkScreenVendor && CGDisplayModelNumber(display) == winkScreenModel
     }
 }
 

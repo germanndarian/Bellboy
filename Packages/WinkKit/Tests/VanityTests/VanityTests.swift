@@ -1,6 +1,6 @@
 import AppKit
 import Testing
-@testable import Glance
+@testable import Vanity
 
 struct CameraTests {
     private let mac = Camera(id: "mac", name: "MacBook", kind: .builtIn)
@@ -19,7 +19,7 @@ struct CameraTests {
     }
 }
 
-struct GlanceShapeTests {
+struct VanityShapeTests {
     @Test func circleMirrorIsSquare() {
         #expect(MirrorController.size(width: 220, shape: .circle) == NSSize(width: 220, height: 220))
         #expect(MirrorController.size(width: 100, shape: .circle).width == 160)
@@ -41,7 +41,7 @@ struct GlanceShapeTests {
     }
 }
 
-@MainActor struct GlanceWindowTests {
+@MainActor struct VanityWindowTests {
     @Test func popupsStayOnScreen() {
         let area = NSRect(x: 0, y: 0, width: 1512, height: 950), size = NSSize(width: 328, height: 400)
         let middle = PopupWindow.frame(size: size, under: NSRect(x: 700, y: 950, width: 30, height: 30), in: area)

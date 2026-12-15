@@ -2,14 +2,14 @@ import AppKit
 import SwiftUI
 import WinkCore
 
-/// Owl: keeps the Mac awake, also with the lid closed.
-public final class OwlModule: NSObject, WinkModule {
+/// Sleepless: keeps the Mac awake, also with the lid closed.
+public final class SleeplessModule: NSObject, WinkModule {
     public let info = ModuleInfo(
-        id: "owl", name: "Owl", role: "Keep Awake",
+        id: "sleepless", name: "Sleepless", role: "Keep Awake",
         summary: "Keeps your Mac awake, also with the lid closed, for as long as you want or while something is going on.",
-        symbol: "cup.and.saucer.fill", color: .orange
+        symbol: "moon.stars.fill", color: .indigo
     )
-    let settings: OwlSettings
+    let settings: SleeplessSettings
     let awake: AwakeController
 
     private let header = MenuSwitchRow(title: "Keep Awake", prominent: true)
@@ -18,7 +18,7 @@ public final class OwlModule: NSObject, WinkModule {
     private var untilItem: NSMenuItem?
 
     public init(context: ModuleContext) {
-        settings = OwlSettings(defaults: context.defaults)
+        settings = SleeplessSettings(defaults: context.defaults)
         awake = AwakeController(preferences: settings)
         super.init()
         header.onChange = { [weak self] on in self?.awake.setOn(on); self?.refreshMenu() }
@@ -52,7 +52,7 @@ public final class OwlModule: NSObject, WinkModule {
     public func start() { awake.start() }
     public func stop() { awake.shutDown() }
 
-    public func settingsPage() -> AnyView { AnyView(OwlPage(settings: settings, awake: awake)) }
+    public func settingsPage() -> AnyView { AnyView(SleeplessPage(settings: settings, awake: awake)) }
 
     public func diagnostics() -> [String] {
         let power = SystemPower.current()
@@ -60,6 +60,7 @@ public final class OwlModule: NSObject, WinkModule {
             "Power:    \(power.pluggedIn ? "plugged in" : "on battery"), \(power.battery.map { "\($0)%" } ?? "no battery"), lid \(power.lidClosed ? "closed" : "open")\(power.tooHot ? ", too hot" : "")\(power.lowPower ? ", Low Power Mode" : "")",
             "Lid:      \(SleepSwitch.isAllowed ? "set up for battery" : "plugged in only, battery setup not done")",
             "Claude:   \(ClaudeWatcher.claudeHoldsAwake() ? "asking macOS to stay awake" : "not asking macOS to stay awake")",
+            "Unlocked: \(settings.stayUnlocked ? "stays unlocked with the lid closed" : "locks as usual with the lid closed")\(VirtualScreen.isAvailable ? "" : " (invisible screen not available)")",
             "Lid test: \(awake.lidReport?.summary { $0.formatted(date: .omitted, time: .shortened) } ?? "no lid closing seen yet")",
         ]
     }

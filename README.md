@@ -5,7 +5,7 @@
 <h1 align="center">Wink</h1>
 
 <p align="center">
-  Four small Mac tools in one menu bar icon: Owl, Iris, Glance and Blink.
+  Four small Mac tools in one menu bar icon: Sleepless, Afterglow, Vanity and Blink.
 </p>
 
 <p align="center">
@@ -23,9 +23,9 @@ System Settings.
 
 | Part | Does | Instead of |
 | --- | --- | --- |
-| 🦉 **Owl** | Keep Awake, also with the lid closed | Amphetamine |
-| ☀️ **Iris** | Brightness and more for every screen | BetterDisplay, MonitorControl |
-| 🪞 **Glance** | A quick camera mirror under the menu bar | Hand Mirror |
+| 🌙 **Sleepless** | Keep Awake, also with the lid closed | Amphetamine |
+| 🌅 **Afterglow** | Brightness and more for every screen | BetterDisplay, MonitorControl |
+| 🪞 **Vanity** | A quick camera mirror under the menu bar | Hand Mirror |
 | 👁 **Blink** | Hides the menu bar icons you rarely need | Hidden Bar, Bartender |
 
 Each part can be switched on or off in Settings › General. A part that is off
@@ -33,9 +33,9 @@ stays out of the menu and leaves your Mac alone.
 
 <img src=".github/readme/settings-general.png" alt="Wink's Settings: General, with a switch for each part" width="640">
 
-## Owl · Keep Awake
+## Sleepless · Keep Awake
 
-<img src=".github/readme/settings-owl.png" alt="Owl's page in Wink's Settings" width="640">
+<img src=".github/readme/settings-sleepless.png" alt="Sleepless's page in Wink's Settings" width="640">
 
 - **For a while:** 15 minutes to 8 hours, no limit, until a time, while an app
   is open, or while Claude is working. Add time to a running session from the
@@ -45,6 +45,12 @@ stays out of the menu and leaves your Mac alone.
   `pmset -a disablesleep 1` and `0` and nothing else. If Wink quits or
   crashes, a small helper switches sleep back on and a closed Mac goes to
   sleep.
+- **Stay unlocked with the lid closed:** macOS normally locks when the lid
+  closes, because the only screen goes dark. Switch this on with Touch ID and
+  Wink adds an invisible screen that mirrors the MacBook's at the same size
+  while the lid is covered, so closing the lid works like closing a MacBook
+  that's connected to a monitor: it keeps running and doesn't lock. Settings ›
+  Sleepless shows what happened the last time the lid closed.
 - **Turns on by itself:** while Claude works, while Xcode builds, while a
   browser downloads, while chosen apps are open, while an external display is
   connected, while plugged in, or on a schedule.
@@ -56,9 +62,9 @@ stays out of the menu and leaves your Mac alone.
   a laptop with its lid nearly shut when closing the lid is covered too, and
   the time left next to it.
 
-## Iris · Displays
+## Afterglow · Displays
 
-<img src=".github/readme/settings-iris.png" alt="Iris's page in Wink's Settings" width="640">
+<img src=".github/readme/settings-afterglow.png" alt="Afterglow's page in Wink's Settings" width="640">
 
 - A brightness slider for every screen: the MacBook and Apple displays like the
   keyboard keys, other monitors over the cable (DDC/CI), and a darker picture
@@ -71,9 +77,9 @@ stays out of the menu and leaves your Mac alone.
 - Turn all screens off with <kbd>⌃</kbd><kbd>⌥</kbd><kbd>S</kbd> while the Mac
   keeps running.
 
-## Glance · Mirror
+## Vanity · Mirror
 
-<img src=".github/readme/settings-glance.png" alt="Glance's page in Wink's Settings" width="640">
+<img src=".github/readme/settings-vanity.png" alt="Vanity's page in Wink's Settings" width="640">
 
 Right-click the icon, or press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>M</kbd>: a small
 camera picture drops down under the menu bar, like Hand Mirror. Nothing on it,
@@ -127,9 +133,9 @@ One repo, one app, and one Swift package with a module per part:
 App/                    the Wink app: icon, menu, Settings, links, shortcuts
 Packages/WinkKit/
   Sources/WinkCore/     what the parts share: the WinkModule contract, shortcuts, menu rows
-  Sources/Owl/          Keep Awake
-  Sources/Iris/         Displays
-  Sources/Glance/       Mirror
+  Sources/Sleepless/    Keep Awake
+  Sources/Afterglow/    Displays
+  Sources/Vanity/       Mirror
   Sources/Blink/        Menu Bar
   Tests/                one test target per module
 ```

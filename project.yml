@@ -24,7 +24,7 @@ targets:
     sources: [App]
     dependencies:
       - package: WinkKit
-        products: [WinkCore, Owl, Glance, Iris, Blink]
+        products: [WinkCore, Sleepless, Vanity, Afterglow, Blink]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.germanndarian.wink

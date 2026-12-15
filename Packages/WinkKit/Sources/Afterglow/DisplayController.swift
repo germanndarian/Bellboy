@@ -18,7 +18,7 @@ struct DisplayItem: Identifiable, Equatable {
 /// Finds the connected displays and sets their brightness.
 @Observable
 final class DisplayController {
-    private let preferences: IrisSettings
+    private let preferences: AfterglowSettings
     private(set) var items: [DisplayItem] = []
 
     @ObservationIgnored private let dimmer = PictureDimmer()
@@ -30,10 +30,10 @@ final class DisplayController {
     @ObservationIgnored private let keys = BrightnessKeys()
     @ObservationIgnored private let hud = BrightnessHUD()
 
-    init(preferences: IrisSettings) { self.preferences = preferences }
+    init(preferences: AfterglowSettings) { self.preferences = preferences }
 
     /// For previews and screenshots, with no real displays behind it.
-    init(preferences: IrisSettings, sample: [DisplayItem]) {
+    init(preferences: AfterglowSettings, sample: [DisplayItem]) {
         self.preferences = preferences
         items = sample
     }
@@ -64,7 +64,7 @@ final class DisplayController {
         rebuildSoon(after: .zero)
     }
 
-    /// Stops everything Iris runs and gives darkened screens their picture back.
+    /// Stops everything Afterglow runs and gives darkened screens their picture back.
     func stop() {
         sunTimer?.invalidate()
         sunTimer = nil
@@ -149,7 +149,8 @@ final class DisplayController {
     private func rebuildNow() async {
         dimmer.reset()
         let screens = NSScreen.screens.compactMap { screen -> (CGDirectDisplayID, String)? in
-            guard let id = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID else { return nil }
+            // Sleepless's invisible screen has no brightness worth showing.
+            guard let id = screen.displayID, !Mac.isWinkScreen(id) else { return nil }
             return (id, CGDisplayIsBuiltin(id) != 0 ? "MacBook" : screen.localizedName)
         }
         let others = screens.map(\.0).filter { !AppleBrightness.controls($0) }

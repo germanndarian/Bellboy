@@ -2,14 +2,14 @@ import AppKit
 import SwiftUI
 import WinkCore
 
-/// Iris: brightness and more for every screen, like the eye's own iris adjusting to light.
-public final class IrisModule: NSObject, WinkModule {
+/// Afterglow: brightness, scenes and more for every screen.
+public final class AfterglowModule: NSObject, WinkModule {
     public let info = ModuleInfo(
-        id: "iris", name: "Iris", role: "Displays",
+        id: "afterglow", name: "Afterglow", role: "Displays",
         summary: "Brightness for every screen, including monitors, with scenes, resolution and the brightness keys.",
-        symbol: "sun.max.fill", color: .indigo
+        symbol: "sun.horizon.fill", color: .orange
     )
-    let settings: IrisSettings
+    let settings: AfterglowSettings
     let displays: DisplayController
     private var sliders: [(MenuSliderRow, CGDirectDisplayID, SliderKind)] = []
     private var scenes: [DisplayScene: NSMenuItem] = [:]
@@ -17,7 +17,7 @@ public final class IrisModule: NSObject, WinkModule {
     enum SliderKind { case brightness, contrast, volume }
 
     public init(context: ModuleContext) {
-        settings = IrisSettings(defaults: context.defaults)
+        settings = AfterglowSettings(defaults: context.defaults)
         displays = DisplayController(preferences: settings)
     }
 
@@ -31,7 +31,7 @@ public final class IrisModule: NSObject, WinkModule {
     }
     public func stop() { displays.stop() }
 
-    public func settingsPage() -> AnyView { AnyView(IrisPage(settings: settings, displays: displays)) }
+    public func settingsPage() -> AnyView { AnyView(AfterglowPage(settings: settings, displays: displays)) }
 
     // MARK: Menu
 
@@ -136,16 +136,16 @@ public final class IrisModule: NSObject, WinkModule {
 
     public func diagnostics() -> [String] {
         var lines: [String] = []
-        let screens = NSScreen.screens.compactMap { screen in screen.displayID.map { ($0, screen.localizedName) } }
+        let screens = NSScreen.screens.compactMap { screen in screen.displayID.map { ($0, screen.localizedName) } }.filter { !Mac.isWinkScreen($0.0) }
         let lines_ = DDC.lines(for: screens.map(\.0).filter { !AppleBrightness.controls($0) })
         for (id, name) in screens {
             if AppleBrightness.controls(id) {
                 lines.append("Display:  \(name), Apple brightness at \(AppleBrightness.read(id).map { "\(Int(($0 * 100).rounded()))%" } ?? "unknown")")
             } else if let line = lines_[id] {
                 let reading = line.read(DDC.brightness)
-                lines.append("Display:  \(name), control line found, \(reading.map { "brightness \($0.current) of \($0.max)" } ?? "but the monitor doesn't answer, so Iris darkens the picture")")
+                lines.append("Display:  \(name), control line found, \(reading.map { "brightness \($0.current) of \($0.max)" } ?? "but the monitor doesn't answer, so Afterglow darkens the picture")")
             } else {
-                lines.append("Display:  \(name), no control line, so Iris darkens the picture")
+                lines.append("Display:  \(name), no control line, so Afterglow darkens the picture")
             }
             let sizes = DisplayModes.sizes(id).map(\.sizeTitle).joined(separator: ", ")
             let rates = DisplayModes.refreshRates(id).map(\.refreshTitle).joined(separator: ", ")

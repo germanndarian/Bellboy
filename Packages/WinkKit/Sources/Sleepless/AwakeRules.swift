@@ -192,11 +192,11 @@ nonisolated enum ClaudeActivity {
     }
 }
 
-/// One closing of the lid, as Owl saw it.
+/// One closing of the lid, as Sleepless saw it.
 nonisolated struct LidReport: Codable, Equatable {
     var closed: Date
     var opened: Date?
-    /// Whether Owl was covering the lid when it closed.
+    /// Whether Sleepless was covering the lid when it closed.
     var covered: Bool
     var slept: Bool
 

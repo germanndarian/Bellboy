@@ -1,9 +1,9 @@
 import AppKit
 import Blink
-import Glance
-import Iris
+import Vanity
+import Afterglow
 import Observation
-import Owl
+import Sleepless
 import SwiftUI
 import WinkCore
 
@@ -22,12 +22,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         general = GeneralSettings(defaults: defaults)
         super.init()
     }
-    lazy var owl = OwlModule(context: context)
-    lazy var iris = IrisModule(context: context)
-    lazy var glance = GlanceModule(context: context)
+    lazy var sleepless = SleeplessModule(context: context)
+    lazy var afterglow = AfterglowModule(context: context)
+    lazy var vanity = VanityModule(context: context)
     lazy var blink = BlinkModule(context: context)
     /// Every part, in the order they appear in the menu and in Settings.
-    lazy var modules: [any WinkModule] = [owl, iris, glance, blink]
+    lazy var modules: [any WinkModule] = [sleepless, afterglow, vanity, blink]
 
     private let login = LoginItem()
     private let hotKeys = HotKeys()
@@ -86,11 +86,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         for url in urls {
             guard let command = LinkCommand(url) else { continue }
             switch command {
-            case .awake(let on): if general.isOn(owl.info) { owl.setOn(on) }
-            case .awakeFor(let minutes): if general.isOn(owl.info) { owl.keepAwake(minutes: minutes) }
-            case .awakeUntil(let hour, let minute): if general.isOn(owl.info) { owl.keepAwake(hour: hour, minute: minute) }
-            case .mirror: if general.isOn(glance.info) { glance.toggle() }
-            case .screensOff: if general.isOn(owl.info) { owl.turnScreensOff() }
+            case .awake(let on): if general.isOn(sleepless.info) { sleepless.setOn(on) }
+            case .awakeFor(let minutes): if general.isOn(sleepless.info) { sleepless.keepAwake(minutes: minutes) }
+            case .awakeUntil(let hour, let minute): if general.isOn(sleepless.info) { sleepless.keepAwake(hour: hour, minute: minute) }
+            case .mirror: if general.isOn(vanity.info) { vanity.toggle() }
+            case .screensOff: if general.isOn(sleepless.info) { sleepless.turnScreensOff() }
             case .settings: showSettings(nil)
             }
         }

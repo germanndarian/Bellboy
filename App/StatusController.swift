@@ -27,11 +27,11 @@ final class StatusController: NSObject {
 
         Task { [weak self, app] in
             let changes = Observations { () -> Look in
-                let owl = app.owl, awake = app.general.isOn(owl.info)
+                let sleepless = app.sleepless, awake = app.general.isOn(sleepless.info)
                 return Look(
-                    isOn: awake && owl.isOn, holdsLid: awake && owl.holdsLid,
-                    countdown: awake && app.general.showTimeLeft ? owl.countdown : nil,
-                    status: awake ? owl.status : "Wink"
+                    isOn: awake && sleepless.isOn, holdsLid: awake && sleepless.holdsLid,
+                    countdown: awake && app.general.showTimeLeft ? sleepless.countdown : nil,
+                    status: awake ? sleepless.status : "Wink"
                 )
             }
             for await look in changes { self?.show(look) }
@@ -87,12 +87,12 @@ final class StatusController: NSObject {
         } else {
             general.click
         }
-        let glance = app.glance, glanceOn = general.isOn(glance.info)
+        let vanity = app.vanity, vanityOn = general.isOn(vanity.info)
         // This click already closed the mirror. Don't open it again.
-        if glanceOn, glance.justClosedByClick, id == "mirror" || id == openMenuAction { return }
+        if vanityOn, vanity.justClosedByClick, id == "mirror" || id == openMenuAction { return }
         // Clicking the icon puts an open mirror away, like the real Hand Mirror.
-        if glanceOn, id == openMenuAction, glance.isOpen {
-            glance.close()
+        if vanityOn, id == openMenuAction, vanity.isOpen {
+            vanity.close()
             return
         }
         perform(id)
@@ -101,11 +101,11 @@ final class StatusController: NSObject {
     /// Runs a click choice. Anything that isn't available opens the menu instead.
     func perform(_ id: String) {
         if id != openMenuAction, let action = app.actions.first(where: { $0.id == id }) {
-            if id != "mirror", app.general.isOn(app.glance.info) { app.glance.close() }
+            if id != "mirror", app.general.isOn(app.vanity.info) { app.vanity.close() }
             action.perform()
             return
         }
-        if app.general.isOn(app.glance.info) { app.glance.close() }
+        if app.general.isOn(app.vanity.info) { app.vanity.close() }
         showMenu()
     }
 

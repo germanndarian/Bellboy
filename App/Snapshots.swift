@@ -125,7 +125,7 @@ enum Tour {
             }
             RunLoop.main.add(timer, forMode: .common)
             app.status?.perform("panel")
-        case "mirror": app.glance.openWithoutCamera()
+        case "mirror": app.vanity.openWithoutCamera()
         case "quit": NSApp.terminate(nil)
         default: print("unknown step \(words)")
         }

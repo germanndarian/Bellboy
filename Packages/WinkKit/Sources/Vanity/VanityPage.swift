@@ -2,9 +2,9 @@ import AppKit
 import SwiftUI
 import WinkCore
 
-/// Glance's page in Settings.
-struct GlancePage: View {
-    @Bindable var settings: GlanceSettings
+/// Vanity's page in Settings.
+struct VanityPage: View {
+    @Bindable var settings: VanitySettings
     let cameras: CameraList
 
     var body: some View {

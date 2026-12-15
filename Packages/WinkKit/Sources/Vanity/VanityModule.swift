@@ -2,22 +2,22 @@ import AppKit
 import SwiftUI
 import WinkCore
 
-/// Glance: a quick look at yourself, like Hand Mirror.
-public final class GlanceModule: NSObject, WinkModule {
+/// Vanity: a quick look at yourself, like Hand Mirror.
+public final class VanityModule: NSObject, WinkModule {
     public let info = ModuleInfo(
-        id: "glance", name: "Glance", role: "Mirror",
+        id: "vanity", name: "Vanity", role: "Mirror",
         summary: "A small camera mirror under the menu bar, like Hand Mirror, for a quick look before a call.",
         symbol: "person.crop.square.fill", color: .blue
     )
-    let settings: GlanceSettings
+    let settings: VanitySettings
     let cameras = CameraList()
     let mirror: MirrorController
     private let anchor: () -> NSRect
 
     public init(context: ModuleContext) {
-        settings = GlanceSettings(defaults: context.defaults)
+        settings = VanitySettings(defaults: context.defaults)
         anchor = context.anchor
-        mirror = MirrorController(preferences: settings, cameras: cameras) { context.openSettings("glance") }
+        mirror = MirrorController(preferences: settings, cameras: cameras) { context.openSettings("vanity") }
     }
 
     public var isOpen: Bool { mirror.isOpen }
@@ -46,7 +46,7 @@ public final class GlanceModule: NSObject, WinkModule {
 
     public func settingsPage() -> AnyView {
         cameras.refresh()
-        return AnyView(GlancePage(settings: settings, cameras: cameras))
+        return AnyView(VanityPage(settings: settings, cameras: cameras))
     }
 
     public func diagnostics() -> [String] {

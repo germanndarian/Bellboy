@@ -11,10 +11,10 @@
 		59B615CE61C5CE9F6A44E181 /* Snapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEBE7478EAA1838C92649AFF /* Snapshots.swift */; };
 		5D2D569909DE5ABE83FF74D8 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8B8157414E8E53D3754ABA0 /* AppDelegate.swift */; };
 		6C1B190AA4B656990EAAB50B /* WinkCore in Frameworks */ = {isa = PBXBuildFile; productRef = D23D9D72D84CCF61B3864EA8 /* WinkCore */; };
-		6E6B21E26D51D80A1F3D46B3 /* Glance in Frameworks */ = {isa = PBXBuildFile; productRef = E6F39E3075A975880A7DB1D1 /* Glance */; };
+		6E6B21E26D51D80A1F3D46B3 /* Vanity in Frameworks */ = {isa = PBXBuildFile; productRef = 21BC7668E07E2A09DB4EAD43 /* Vanity */; };
 		70EA366E60AEC44781AD556D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EFEE7851B6DA4A9F3F3704CD /* Assets.xcassets */; };
 		733BA29D3803BDD4E7674561 /* GeneralSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC49DD48B70E883565B4AE8 /* GeneralSettings.swift */; };
-		7716175068200949F40286F0 /* Iris in Frameworks */ = {isa = PBXBuildFile; productRef = 721401DC91009E5D357CFBEE /* Iris */; };
+		7716175068200949F40286F0 /* Afterglow in Frameworks */ = {isa = PBXBuildFile; productRef = 9CAF35CB9F557245EBE9BDD0 /* Afterglow */; };
 		9582DB76EAF391BD11D7AAD3 /* Main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 016737E6A0066AB07FC6E418 /* Main.swift */; };
 		997F098B181568C2D8FCD332 /* LoginItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 040DDF61C91C5489C7034A71 /* LoginItem.swift */; };
 		A4E4CE54014EF53D97C74686 /* HotKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75C69315D6AD8BDD1E170C96 /* HotKeys.swift */; };
@@ -22,7 +22,7 @@
 		AAAAA5FA733DC38AE347C9EE /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7194144633AF6EE87341851 /* SettingsView.swift */; };
 		AE677B90C961B6D0B2079121 /* Diagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = D63C665B8BABA413817B5ACC /* Diagnostics.swift */; };
 		BCAC0A6EE61A6A9BF80BAADC /* Blink in Frameworks */ = {isa = PBXBuildFile; productRef = F93008ED88DEA6173CD0B5B8 /* Blink */; };
-		C34D3B36A21675C65319CBDF /* Owl in Frameworks */ = {isa = PBXBuildFile; productRef = F5580BF563485F3AD290C564 /* Owl */; };
+		C34D3B36A21675C65319CBDF /* Sleepless in Frameworks */ = {isa = PBXBuildFile; productRef = EE599176862FAF5E3B56B24A /* Sleepless */; };
 		D43EE639A325FBE18063372C /* StatusController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADD84ADA3B48232B51FA4CF2 /* StatusController.swift */; };
 /* End PBXBuildFile section */
 
@@ -50,9 +50,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				6C1B190AA4B656990EAAB50B /* WinkCore in Frameworks */,
-				C34D3B36A21675C65319CBDF /* Owl in Frameworks */,
-				6E6B21E26D51D80A1F3D46B3 /* Glance in Frameworks */,
-				7716175068200949F40286F0 /* Iris in Frameworks */,
+				C34D3B36A21675C65319CBDF /* Sleepless in Frameworks */,
+				6E6B21E26D51D80A1F3D46B3 /* Vanity in Frameworks */,
+				7716175068200949F40286F0 /* Afterglow in Frameworks */,
 				BCAC0A6EE61A6A9BF80BAADC /* Blink in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -123,9 +123,9 @@
 			name = Wink;
 			packageProductDependencies = (
 				D23D9D72D84CCF61B3864EA8 /* WinkCore */,
-				F5580BF563485F3AD290C564 /* Owl */,
-				E6F39E3075A975880A7DB1D1 /* Glance */,
-				721401DC91009E5D357CFBEE /* Iris */,
+				EE599176862FAF5E3B56B24A /* Sleepless */,
+				21BC7668E07E2A09DB4EAD43 /* Vanity */,
+				9CAF35CB9F557245EBE9BDD0 /* Afterglow */,
 				F93008ED88DEA6173CD0B5B8 /* Blink */,
 			);
 			productName = Wink;
@@ -399,21 +399,21 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		721401DC91009E5D357CFBEE /* Iris */ = {
+		21BC7668E07E2A09DB4EAD43 /* Vanity */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = Iris;
+			productName = Vanity;
+		};
+		9CAF35CB9F557245EBE9BDD0 /* Afterglow */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Afterglow;
 		};
 		D23D9D72D84CCF61B3864EA8 /* WinkCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = WinkCore;
 		};
-		E6F39E3075A975880A7DB1D1 /* Glance */ = {
+		EE599176862FAF5E3B56B24A /* Sleepless */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = Glance;
-		};
-		F5580BF563485F3AD290C564 /* Owl */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = Owl;
+			productName = Sleepless;
 		};
 		F93008ED88DEA6173CD0B5B8 /* Blink */ = {
 			isa = XCSwiftPackageProductDependency;

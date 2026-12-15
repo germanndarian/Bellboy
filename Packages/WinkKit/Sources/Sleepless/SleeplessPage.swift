@@ -3,9 +3,9 @@ import SwiftUI
 import UniformTypeIdentifiers
 import WinkCore
 
-/// Owl's page in Settings.
-struct OwlPage: View {
-    @Bindable var settings: OwlSettings
+/// Sleepless's page in Settings.
+struct SleeplessPage: View {
+    @Bindable var settings: SleeplessSettings
     let awake: AwakeController
 
     var body: some View {
@@ -89,12 +89,15 @@ struct OwlPage: View {
             if let problem = awake.lidSetup.problem {
                 Text(problem).foregroundStyle(.red)
             }
+            Toggle("Stay unlocked with the lid closed", isOn: Binding(get: { settings.stayUnlocked }, set: { on in
+                Task { await awake.setStayUnlocked(on) }
+            }))
             Toggle("Only when plugged in", isOn: live(\.lidOnlyPluggedIn))
             Toggle("Stop if the Mac gets too hot", isOn: live(\.stopWhenHot))
         } header: {
             Text("With the lid closed")
         } footer: {
-            Text("Plugged in, closing the lid works straight away. On battery, macOS only allows it with admin rights: Set Up asks for your password once and lets Wink run exactly two commands, \"pmset -a disablesleep 1\" and \"0\", nothing else. If Wink quits or crashes, sleep is switched back on and a closed Mac goes to sleep. A closed Mac that stays awake can get warm, especially in a bag.").foregroundStyle(.secondary)
+            Text("Plugged in, closing the lid works straight away. On battery, macOS only allows it with admin rights: Set Up asks for your password once and lets Wink run exactly two commands, \"pmset -a disablesleep 1\" and \"0\", nothing else. If Wink quits or crashes, sleep is switched back on and a closed Mac goes to sleep. Staying unlocked needs your Touch ID to switch on: Wink then adds an invisible screen while the lid is closed, the way a monitor would, so macOS keeps running without locking. Anyone who opens the lid gets straight in. A closed Mac that stays awake can get warm, especially in a bag.").foregroundStyle(.secondary)
         }
 
         Section {
@@ -125,8 +128,8 @@ struct OwlPage: View {
         }
     }
 
-    /// Owl settings take effect at once instead of at the next check.
-    private func live<Value>(_ path: ReferenceWritableKeyPath<OwlSettings, Value>) -> Binding<Value> {
+    /// Sleepless settings take effect at once instead of at the next check.
+    private func live<Value>(_ path: ReferenceWritableKeyPath<SleeplessSettings, Value>) -> Binding<Value> {
         Binding(get: { settings[keyPath: path] }, set: { settings[keyPath: path] = $0; awake.update() })
     }
 

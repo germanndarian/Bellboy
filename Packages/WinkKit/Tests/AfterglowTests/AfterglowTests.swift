@@ -1,6 +1,6 @@
 import AppKit
 import Testing
-@testable import Iris
+@testable import Afterglow
 
 struct DDCTests {
     /// A monitor's answer: brightness 70 of 100.
@@ -65,7 +65,7 @@ struct SunTests {
     }
 }
 
-struct IrisMoreTests {
+struct AfterglowMoreTests {
     @Test func readsBrightnessKeys() {
         #expect(MediaKey(data: 2 << 16 | 0x0A00) == MediaKey(data: 0x0002_0A00))
         let up = MediaKey(data: 2 << 16 | 0x0A00), down = MediaKey(data: 3 << 16 | 0x0B00)
@@ -85,12 +85,12 @@ struct IrisMoreTests {
     }
 }
 
-@MainActor struct IrisDisplayTests {
+@MainActor struct AfterglowDisplayTests {
     /// A throwaway settings file, so tests never touch your real settings.
     private let defaults = UserDefaults(suiteName: FileManager.default.temporaryDirectory.appending(path: "wink-tests-\(UUID().uuidString)").path)!
 
     @Test func scenesRememberEachDisplay() {
-        let preferences = IrisSettings(defaults: defaults)
+        let preferences = AfterglowSettings(defaults: defaults)
         let displays = DisplayController(preferences: preferences, sample: [
             DisplayItem(id: 900, key: "a", name: "A", level: 0.6, method: .monitor),
             DisplayItem(id: 901, key: "b", name: "B", level: 0.3, method: .monitor),
@@ -105,7 +105,7 @@ struct IrisMoreTests {
     }
 
     @Test func linkedSlidersMoveByTheSameAmount() {
-        let preferences = IrisSettings(defaults: defaults)
+        let preferences = AfterglowSettings(defaults: defaults)
         let displays = DisplayController(preferences: preferences, sample: [
             DisplayItem(id: 900, key: "a", name: "A", level: 0.5, method: .monitor),
             DisplayItem(id: 901, key: "b", name: "B", level: 0.1, method: .monitor),
