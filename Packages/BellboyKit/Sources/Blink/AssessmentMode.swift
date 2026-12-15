@@ -32,7 +32,9 @@ nonisolated enum AssessmentMode {
     private typealias Alloc = @convention(c) (AnyClass, Selector) -> Unmanaged<AnyObject>?
     private typealias Init = @convention(c) (Unmanaged<AnyObject>, Selector) -> Unmanaged<AnyObject>?
     private typealias Configure = @convention(c) (Unmanaged<AnyObject>, Selector, NSArray, NSArray) -> Unmanaged<AnyObject>?
-    private typealias Activate = @convention(c) (AnyObject, Selector, AnyObject, @convention(block) (NSError?) -> Void) -> Void
+    // macOS keeps the completion block and calls it later, so it must be marked escaping.
+    // Without that, Swift stops the app the moment macOS holds on to it.
+    private typealias Activate = @convention(c) (AnyObject, Selector, AnyObject, @escaping @convention(block) (NSError?) -> Void) -> Void
     private typealias Invalidate = @convention(c) (AnyObject, Selector) -> Void
 
     /// Hides every app's icons except `allowed`. Returns the assertion to keep, or nil if macOS doesn't offer this.
@@ -42,7 +44,8 @@ nonisolated enum AssessmentMode {
               let config = make(configurationClass, using: configure, systemItems.map(NSNumber.init) as NSArray, allowed.sorted() as NSArray),
               let assertion = make(assertionClass) else { return nil }
         let call = unsafeBitCast(class_getMethodImplementation(assertionClass, activate), to: Activate.self)
-        call(assertion, activate, config) { error in Task { @MainActor in done(error) } }
+        let finished: @convention(block) (NSError?) -> Void = { error in Task { @MainActor in done(error) } }
+        call(assertion, activate, config, finished)
         return assertion
     }
 
