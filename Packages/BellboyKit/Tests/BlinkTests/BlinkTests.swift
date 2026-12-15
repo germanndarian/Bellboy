@@ -25,6 +25,34 @@ import Testing
         #expect(!MenuBarHider.isOnArrow(NSPoint(x: 1127, y: 500), arrow: arrow, primaryHeight: 993))
     }
 
+    @Test func aMissingArrowIsLookedForAgain() async {
+        let arrow = CGRect(x: 1108, y: 0, width: 26, height: 45)
+        let chat = MenuBarLayout.Icon(bundleID: "com.example.chat", frame: CGRect(x: 1000, y: 0, width: 24, height: 45))
+        let missing = MenuBarLayout.Reading(arrow: nil, icons: [])
+        let halfBuilt = MenuBarLayout.Reading(arrow: arrow, icons: [])
+        let settled = MenuBarLayout.Reading(arrow: arrow, icons: [chat])
+
+        // The arrow is there at once: one look, as before.
+        var queue = [settled]
+        var result = await MenuBarLayout.settledRead(pause: .zero) { queue.removeFirst() }
+        #expect(result.looks == 1 && result.reading.icons == [chat])
+
+        // Right after Bellboy starts: missing twice, then a half-built bar. One more look gets the settled one.
+        queue = [missing, missing, halfBuilt, settled]
+        result = await MenuBarLayout.settledRead(pause: .zero) { queue.removeFirst() }
+        #expect(result.looks == 4 && result.reading.arrow == arrow && result.reading.icons == [chat])
+
+        // If the arrow slips away again on that last look, the reading that had it counts.
+        queue = [missing, settled, missing]
+        result = await MenuBarLayout.settledRead(pause: .zero) { queue.removeFirst() }
+        #expect(result.looks == 3 && result.reading.arrow == arrow)
+
+        // Never there: it gives up after the first look and four more.
+        queue = Array(repeating: missing, count: 5)
+        result = await MenuBarLayout.settledRead(pause: .zero) { queue.removeFirst() }
+        #expect(result.looks == 5 && result.reading.arrow == nil && queue.isEmpty)
+    }
+
     @Test func appsLeftOfTheArrowHide() {
         let arrow = CGRect(x: 1000, y: 0, width: 24, height: 24)
         func icon(_ id: String, _ x: CGFloat, y: CGFloat = 0) -> MenuBarLayout.Icon {

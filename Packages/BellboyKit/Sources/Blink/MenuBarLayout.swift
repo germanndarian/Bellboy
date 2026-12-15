@@ -46,6 +46,27 @@ nonisolated enum MenuBarLayout {
         var icons: [Icon]
     }
 
+    /// Reads the menu bar, and waits for it to settle when Blink's arrow is missing from it.
+    ///
+    /// Right after Bellboy starts, macOS is still putting the menu bar together, and Accessibility can leave out the
+    /// arrow and other icons. So a reading without the arrow is tried again, up to `tries` more times. Once the arrow
+    /// turns up after a miss, it looks once more and keeps that reading, so a half-built menu bar never decides what hides.
+    /// Also returns how many times it looked.
+    static func settledRead(tries: Int = 4, pause: Duration = .milliseconds(500),
+                            look: () async -> Reading = { await MenuBarLayout.read() }) async -> (reading: Reading, looks: Int) {
+        var reading = await look()
+        var looks = 1
+        while reading.arrow == nil, looks <= tries {
+            try? await Task.sleep(for: pause)
+            reading = await look()
+            looks += 1
+        }
+        guard looks > 1, reading.arrow != nil else { return (reading, looks) }
+        try? await Task.sleep(for: pause)
+        let again = await look()
+        return (again.arrow == nil ? reading : again, looks + 1)
+    }
+
     /// Reads every running app's menu bar icons and finds Blink's arrow among Bellboy's own.
     /// Runs off the main thread: Bellboy has to answer the question about its own icons on the main thread.
     @concurrent static func read() async -> Reading {
