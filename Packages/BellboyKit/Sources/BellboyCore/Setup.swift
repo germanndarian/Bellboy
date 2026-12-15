@@ -1,17 +1,29 @@
 import SwiftUI
 
+/// What the bellboy does while he talks you through a step. The app draws him; a part only picks the gesture.
+public nonisolated enum SetupGesture: Sendable {
+    /// One hand out, explaining.
+    case explain
+    /// A hand over his eyes like a visor, looking out: for things about seeing.
+    case look
+    /// Straightening his cap: for things about how you look.
+    case preen
+}
+
 /// One screen of Bellboy's setup that a part brings along: one thing to allow or to know, with one button.
 /// The app shows every step the same way, so each part only says what it needs, in plain words.
+/// The bellboy says the words, so write them as he would: "I", short, and friendly.
 public struct SetupStep: Identifiable {
     /// Stable and unique, like "blink.accessibility".
     public let id: String
     /// A short question or sentence, like "Let Vanity use the camera".
     public let title: String
-    /// What it is for, in one or two plain sentences.
+    /// What it is for, in one or two plain sentences, as the bellboy says it.
     public let explanation: String
     public let symbol: String
     /// The symbol once the step is done, when that tells a small story: a lock that opens, an eye that sees.
     public let doneSymbol: String?
+    public let gesture: SetupGesture
     public let color: Color
     /// What the big button says, like "Allow Camera". Nil for a step that only explains something.
     public let button: String?
@@ -33,7 +45,8 @@ public struct SetupStep: Identifiable {
     public let isDone: () -> Bool
     public let perform: () async -> Void
 
-    public init(id: String, title: String, explanation: String, symbol: String, doneSymbol: String? = nil, color: Color, button: String? = nil,
+    public init(id: String, title: String, explanation: String, symbol: String, doneSymbol: String? = nil, gesture: SetupGesture = .explain,
+                color: Color, button: String? = nil,
                 note: String? = nil, picture: AnyView? = nil, doneView: AnyView? = nil, onLeave: @escaping () -> Void = {},
                 instructions: @escaping () -> [String] = { [] },
                 fallback: SetupFallback? = nil, slowHint: String? = nil,
@@ -43,6 +56,7 @@ public struct SetupStep: Identifiable {
         self.explanation = explanation
         self.symbol = symbol
         self.doneSymbol = doneSymbol
+        self.gesture = gesture
         self.color = color
         self.button = button
         self.note = note

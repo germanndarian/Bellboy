@@ -66,8 +66,8 @@ public final class BlinkModule: NSObject, BellboyModule {
         return [
             SetupStep(
                 id: "blink.accessibility", title: "Let Blink see your menu bar",
-                explanation: "To hide the icons you drag aside, Blink has to see where your icons are. macOS calls this Accessibility, and only you can switch it on.",
-                symbol: "eye.slash.fill", doneSymbol: "eye.fill", color: info.color, button: "Allow Accessibility",
+                explanation: "To hide the icons you drag aside, I have to see where your icons are. macOS calls this Accessibility, and only you can switch it on.",
+                symbol: "eye.slash.fill", doneSymbol: "eye.fill", gesture: .look, color: info.color, button: "Allow Accessibility",
                 instructions: {
                     ["Click “Open System Settings” in the box that appears.", "Switch on Bellboy in the list."]
                 },
@@ -78,7 +78,7 @@ public final class BlinkModule: NSObject, BellboyModule {
             ),
             SetupStep(
                 id: "blink.drag", title: "Hide icons by dragging them",
-                explanation: "Hold ⌘ and drag the icons you rarely need to the left of ‹ in your menu bar. Click ‹ and they're gone. Click › to bring them back.",
+                explanation: "Hold ⌘ and drag the icons you rarely need to the left of ‹ in your menu bar. Click ‹ and I tuck them away. Click › and they're back.",
                 symbol: "hand.draw.fill", color: info.color,
                 picture: AnyView(DragDemo()),
                 isDone: { [settings] in !settings.hiddenApps.isEmpty }

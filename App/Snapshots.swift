@@ -37,24 +37,47 @@ enum Snapshots {
             model.pretendDone = []
             for (position, page) in model.pages.enumerated() {
                 model.show(page: position)
-                save(SetupView(model: model), to: folder.appending(path: "setup-\(position + 1)-\(page.id)-\(mode).png"), settle: 1.2)
+                saveSetup(model, to: folder.appending(path: "setup-\(position + 1)-\(page.id)-\(mode).png"))
             }
             // The camera step once it is done, with its preview box (no picture here: test builds may not use the camera).
             if let position = model.pages.firstIndex(where: { $0.id == "vanity.camera" }) {
                 model.pretendDone = ["vanity.camera"]
                 model.show(page: position)
-                save(SetupView(model: model), to: folder.appending(path: "setup-state-camera-\(mode).png"), settle: 1.2)
+                saveSetup(model, to: folder.appending(path: "setup-state-camera-\(mode).png"))
                 model.pretendDone = []
             }
             if let position = model.pages.firstIndex(where: { $0.id == "blink.accessibility" }), case .step(let step) = model.pages[position] {
                 model.show(page: position, waiting: true, since: .now.addingTimeInterval(-60))
-                save(SetupView(model: model), to: folder.appending(path: "setup-state-waiting-\(mode).png"), settle: 1.2)
+                saveSetup(model, to: folder.appending(path: "setup-state-waiting-\(mode).png"))
                 save(SetupHelperView(model: model, step: step).padding(20), to: folder.appending(path: "setup-state-card-\(mode).png"))
                 model.pretendDone = [step.id]
                 model.show(page: position)
-                save(SetupView(model: model), to: folder.appending(path: "setup-state-done-\(mode).png"), settle: 1.2)
+                saveSetup(model, to: folder.appending(path: "setup-state-done-\(mode).png"))
             }
         }
+    }
+
+    /// A setup screen, in a window that follows the height the screen asks for, like the real one does.
+    private static func saveSetup(_ model: SetupModel, to file: URL) {
+        let host = NSHostingView(rootView: SetupView(model: model).environment(\.controlActiveState, .key))
+        host.sizingOptions = []
+        func size() -> NSSize { NSSize(width: SetupView.width, height: SetupView.height(for: model.contentHeight)) }
+        let window = NSWindow(contentRect: NSRect(origin: NSPoint(x: -5000, y: -5000), size: size()), styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        window.orderFrontRegardless()
+        // Once for the screen to come in and say how tall it is, once more at that height.
+        RunLoop.main.run(until: .now + 1.0)
+        window.setContentSize(size())
+        host.frame = NSRect(origin: .zero, size: size())
+        host.layoutSubtreeIfNeeded()
+        window.displayIfNeeded()
+        RunLoop.main.run(until: .now + 0.5)
+        if let picture = host.bitmapImageRepForCachingDisplay(in: host.bounds) {
+            host.cacheDisplay(in: host.bounds, to: picture)
+            try? picture.representation(using: .png, properties: [:])?.write(to: file)
+        }
+        window.orderOut(nil)
     }
 
     private static func save(_ view: some View, to file: URL, settle: TimeInterval = 0.3) {

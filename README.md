@@ -42,14 +42,15 @@ out of the menu and leaves your Mac alone.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/setup-dark.png">
-    <img src=".github/readme/setup-light.png" alt="Bellboy's setup: a welcome screen with a switch for each part, and a step that asks for one permission with one button" width="820">
+    <img src=".github/readme/setup-light.png" alt="Bellboy's setup: a small bellboy in a red cap welcomes you and explains each step in a speech bubble, with one button per screen" width="820">
   </picture>
 </p>
 
-The first time you open Bellboy, a short setup walks you through it: pick the parts
-you want, then one screen for each thing a part needs, with one button each. Every
-part has its own colour, steps tick themselves off with a little confetti, "Not Now"
-skips anything, and the camera step shows you a live picture once it's allowed. **Settings › General › Set Up Bellboy Again** walks
+The first time you open Bellboy, a little bellboy walks you through it: pick the
+parts you want, then one screen for each thing a part needs, with one button each.
+He says in plain words what each step is for, waits while you're in System Settings,
+and tips his cap when a step is done. "Not Now" skips anything, the window is never
+bigger than the screen needs, and the camera step shows you a live picture once it's allowed. **Settings › General › Set Up Bellboy Again** walks
 through all of it again.
 
 ### 🌙 Sleepless · Keep Awake

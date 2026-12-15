@@ -11,6 +11,8 @@ final class SetupController: NSObject, NSWindowDelegate {
     private var window: NSWindow?
     private var helper: NSPanel?
     private var timer: Timer?
+    /// When the window last came up. Its first fitting happens without a visible jump.
+    private var opened = Date.distantPast
 
     init(app: AppDelegate, general: GeneralSettings, login: LoginItem) {
         self.general = general
@@ -19,6 +21,7 @@ final class SetupController: NSObject, NSWindowDelegate {
         model.close = { [weak self] in self?.window?.close() }
         model.helperChanged = { [weak self] in self?.updateHelper() }
         model.cameBack = { [weak self] in self?.bringBack() }
+        model.heightChanged = { [weak self] in self?.fitWindow() }
     }
 
     var isVisible: Bool { window?.isVisible == true }
@@ -30,7 +33,11 @@ final class SetupController: NSObject, NSWindowDelegate {
         model.begin(focus: part, again: again)
         let window = self.window ?? makeWindow()
         self.window = window
-        if !window.isVisible { window.center() }
+        if !window.isVisible {
+            fitWindow(animated: false)
+            window.center()
+            opened = .now
+        }
         if timer == nil {
             let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
                 MainActor.assumeIsolated { self?.model.poll() }
@@ -51,7 +58,8 @@ final class SetupController: NSObject, NSWindowDelegate {
     }
 
     private func makeWindow() -> NSWindow {
-        let window = NSWindow(contentRect: NSRect(origin: .zero, size: SetupView.size),
+        let size = CGSize(width: SetupView.width, height: SetupView.height(for: model.contentHeight))
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
                               styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: true)
         window.title = Self.windowTitle
         window.titleVisibility = .hidden
@@ -62,9 +70,29 @@ final class SetupController: NSObject, NSWindowDelegate {
         let host = NSHostingView(rootView: SetupView(model: model))
         host.sizingOptions = []
         window.contentView = host
-        window.setFrame(NSRect(origin: .zero, size: SetupView.size), display: false)
+        window.setFrame(NSRect(origin: .zero, size: size), display: false)
         window.delegate = self
         return window
+    }
+
+    /// Makes the window as tall as the screen in it needs. The bottom edge stays where it is,
+    /// so the buttons never move under the pointer.
+    private func fitWindow(animated: Bool = true) {
+        guard let window else { return }
+        var frame = window.frame
+        let height = SetupView.height(for: model.contentHeight)
+        guard abs(frame.height - height) >= 1 else { return }
+        frame.size.height = height
+        let calm = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        if animated, window.isVisible, !calm, Date.now.timeIntervalSince(opened) > 0.5 {
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.25
+                context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                window.animator().setFrame(frame, display: true)
+            }
+        } else {
+            window.setFrame(frame, display: true)
+        }
     }
 
     #if DEBUG

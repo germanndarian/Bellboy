@@ -17,6 +17,7 @@
 		62C89731EE25EA74550838E8 /* StatusController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2637CC6CF81E1A31B18FD0D9 /* StatusController.swift */; };
 		89BF155F217E1D3AE646E253 /* BellboyCore in Frameworks */ = {isa = PBXBuildFile; productRef = E5948EA2FE7F1B54870A1FD9 /* BellboyCore */; };
 		8F8EC4A86E42179549834533 /* LoginItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8B6596C4C3659592F7CC3E5 /* LoginItem.swift */; };
+		9B69FB6D61AF48679353F124 /* Bellhop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17963EB22B1004D2A2645BA9 /* Bellhop.swift */; };
 		AE6D48DF8FEAC4E65E5B9630 /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23D85EF6BBD496A4373EC0A1 /* SetupView.swift */; };
 		B41CE7ADB3F8D3EDF195520D /* StatusIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77BA8D5A7ED73F2139BA19BF /* StatusIcon.swift */; };
 		B4E42E4333EB47D94969BD29 /* HotKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FC64B7B74C3967779C7EE8D /* HotKeys.swift */; };
@@ -33,6 +34,7 @@
 /* Begin PBXFileReference section */
 		01297ADBDBE66669D663A0FB /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		103B7AA667FB61D5CE68F04B /* SetupController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupController.swift; sourceTree = "<group>"; };
+		17963EB22B1004D2A2645BA9 /* Bellhop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bellhop.swift; sourceTree = "<group>"; };
 		1E60833D14793D8BF35779F7 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		23D85EF6BBD496A4373EC0A1 /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
 		2637CC6CF81E1A31B18FD0D9 /* StatusController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusController.swift; sourceTree = "<group>"; };
@@ -74,6 +76,7 @@
 				1E60833D14793D8BF35779F7 /* AppDelegate.swift */,
 				E8E9D6A977EB45825C420498 /* Assets.xcassets */,
 				C92CA76E24B6EA7D0CCDC272 /* BellboyMenu.swift */,
+				17963EB22B1004D2A2645BA9 /* Bellhop.swift */,
 				FA753A4D84BE101E7099F7D1 /* Diagnostics.swift */,
 				8EE4D0ECD6A3347CAEC00101 /* GeneralSettings.swift */,
 				2FC64B7B74C3967779C7EE8D /* HotKeys.swift */,
@@ -198,6 +201,7 @@
 			files = (
 				C79EEDD7C326BC43E714749A /* AppDelegate.swift in Sources */,
 				1A019621ECBCC3A5F4D6F175 /* BellboyMenu.swift in Sources */,
+				9B69FB6D61AF48679353F124 /* Bellhop.swift in Sources */,
 				F5319DB03224825EE87A8439 /* Diagnostics.swift in Sources */,
 				B957610D163227E075CDB308 /* GeneralSettings.swift in Sources */,
 				B4E42E4333EB47D94969BD29 /* HotKeys.swift in Sources */,

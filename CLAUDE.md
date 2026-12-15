@@ -22,9 +22,14 @@ The project note isn't in personal-os yet. When it is, read
 - The first-run setup (`App/Setup*.swift`) shows one thing per screen. A part
   says what it needs through `setupSteps()`; the app draws every step the same
   way. Keep it that simple: one main button, "Not Now" always skips, plain
-  words, and only steps that are still open are shown. It is meant to feel
-  alive (a colour per part, motion, confetti), but every animation must stay
-  still with Reduce Motion on and must never block a button.
+  words, and only steps that are still open are shown. The bellboy
+  (`App/Bellhop.swift`, drawn from plain shapes) stays on every screen and
+  says the step's words, so write them in his voice: "I", short and friendly.
+  A part picks his gesture with `SetupStep.gesture`. The window is only as
+  tall as the screen needs and grows upwards, so the buttons never move. No
+  confetti or other loose decoration: the user found it corny. Every
+  animation must stay still with Reduce Motion on and must never block a
+  button.
 
 ## Build and test
 

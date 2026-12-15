@@ -3,12 +3,19 @@ import BellboyCore
 import SwiftUI
 
 /// The setup window: one thing per screen, one main button, always in the same place.
-/// It should feel alive, not like a form: every part has its colour, screens slide, icons react,
-/// and a finished step gets a small celebration. With Reduce Motion on, all of that stays still.
+/// The bellboy stays on every screen and says what the screen is about. Each part has its colour,
+/// screens slide, and he reacts to what happens. With Reduce Motion on, all of that stays still.
 struct SetupView: View {
     @Bindable var model: SetupModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    static let size = CGSize(width: 600, height: 640)
+    static let width: CGFloat = 580
+
+    /// How tall the window is for a screen whose bellboy, words and pictures are this tall together.
+    /// No fixed height: a screen with little on it gets a small window, not an empty one.
+    /// The screen fills whatever window it is in and reports `model.contentHeight`; the window follows.
+    nonisolated static func height(for content: CGFloat) -> CGFloat {
+        (24 + content + 18 + 1 + 56).rounded()
+    }
 
     var body: some View {
         // Read once a second, so a step ticks itself off when it was allowed in another window.
@@ -16,28 +23,34 @@ struct SetupView: View {
         ZStack {
             // Nothing is drawn or animated once the window is closed.
             if model.isShowing {
-                SetupBackdrop(colors: backdrop, still: reduceMotion)
                 VStack(spacing: 0) {
-                    ZStack(alignment: .top) {
-                        page
-                            .id(model.current.id)
-                            .transition(slide)
+                    // The bellboy and what he says stay put; only what is under them changes with the screen.
+                    VStack(spacing: 14) {
+                        HStack(alignment: .center, spacing: 2) {
+                            Bellhop(pose: pose, color: accent, still: reduceMotion)
+                            SpeechBubble(symbol: symbol, color: accent, title: title, text: speech, done: stepIsDone, still: reduceMotion)
+                        }
+                        ZStack(alignment: .top) {
+                            page
+                                .id(model.current.id)
+                                .transition(slide)
+                        }
                     }
-                    .padding(.horizontal, 44)
-                    .padding(.top, 34)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { model.contentHeight = $0 }
+                    .padding(.horizontal, 30)
+                    .padding(.top, 24)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     .clipped()
-                    progress.padding(.bottom, 14)
                     Divider()
                     bottomBar
                 }
+                .background { SetupBackdrop(colors: backdrop, still: reduceMotion) }
                 .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(duration: 0.5, bounce: 0.2), value: model.index)
-                if !reduceMotion {
-                    Confetti(trigger: model.celebrations, lively: isFinish)
-                }
+                .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.25), value: speech)
             }
         }
-        .frame(width: Self.size.width, height: Self.size.height)
+        .frame(width: Self.width)
+        .frame(maxHeight: .infinity)
         .background(Color(nsColor: .windowBackgroundColor))
         // The window has no visible title bar, so the screen uses that room too.
         .ignoresSafeArea()
@@ -51,12 +64,66 @@ struct SetupView: View {
         }
     }
 
-    // MARK: Colour and motion
+    // MARK: The bellboy and his words
 
-    private var isFinish: Bool {
-        if case .finish = model.current { return true }
+    private func isDone(_ step: SetupStep) -> Bool { step.button != nil && model.isDone(step) }
+
+    private var stepIsDone: Bool {
+        if case .step(let step) = model.current { return isDone(step) }
         return false
     }
+
+    private var title: String {
+        switch model.current {
+        case .welcome: "Welcome to Bellboy"
+        case .step(let step): step.title
+        case .finish: "You're all set"
+        }
+    }
+
+    /// What he says. It changes while he waits for you, and once more when the step is done.
+    private var speech: String {
+        switch model.current {
+        case .welcome:
+            "I'm your bellboy. I look after four small jobs from one icon in your menu bar. Pick the ones you want."
+        case .step(let step):
+            if isDone(step) {
+                "That's done. Thank you!"
+            } else if model.isWaiting(step), !step.instructions().isEmpty {
+                "Take your time. I notice by myself when it's on, and bring this window back."
+            } else {
+                step.explanation
+            }
+        case .finish:
+            "I'm on duty in your menu bar, at the top right of your screen. Click my icon whenever you need me."
+        }
+    }
+
+    private var pose: BellhopPose {
+        switch model.current {
+        case .welcome: return .hello
+        case .finish: return .salute
+        case .step(let step):
+            if isDone(step) { return .done }
+            if model.isWaiting(step) { return .wait }
+            switch step.gesture {
+            case .explain: return .explain
+            case .look: return .look
+            case .preen: return .preen
+            }
+        }
+    }
+
+    /// The small icon next to the title: the step's own, which changes once the step is done.
+    private var symbol: String? {
+        switch model.current {
+        case .welcome: nil
+        case .step(let step): isDone(step) ? step.doneSymbol ?? step.symbol : step.symbol
+        case .finish: "checkmark"
+        }
+    }
+
+    // MARK: Colour and motion
 
     /// The colour of the screen: the part's own on its steps, green at the end.
     private var accent: Color {
@@ -89,41 +156,36 @@ struct SetupView: View {
     // MARK: Welcome
 
     private var welcome: some View {
-        VStack(spacing: 18) {
-            PartsOrbit(parts: model.modules.map { ($0.info, model.isOn($0)) }, still: reduceMotion)
-            SetupHeader(title: "Welcome to Bellboy",
-                        text: "Four small helpers in one menu bar icon. Pick the ones you want on duty. You can change this any time.")
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+        VStack(spacing: 8) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                 ForEach(model.modules, id: \.info.id) { module in
                     PartCard(info: module.info, isOn: Binding(get: { model.isOn(module) }, set: { model.set(module, on: $0) }))
                 }
             }
+            Text("You can change this any time in Settings.").font(.callout).foregroundStyle(.secondary)
         }
     }
 
     // MARK: A part's step
 
     private func stepPage(_ step: SetupStep) -> some View {
-        let done = step.button != nil && model.isDone(step)
+        let done = isDone(step)
         let waiting = model.isWaiting(step)
         let lines = step.instructions()
-        return VStack(spacing: 18) {
-            HeroTile(symbol: done ? step.doneSymbol ?? step.symbol : step.symbol, color: step.color, celebrate: done, still: reduceMotion)
-            SetupHeader(title: step.title, text: step.explanation)
+        return VStack(spacing: 10) {
             if let picture = step.picture {
                 picture
-                    .padding(.vertical, 14)
-                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    .padding(.horizontal, 18)
                     .frame(maxWidth: .infinity)
                     .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12, style: .continuous))
             }
             if done {
+                // The bellboy says it's done. Only a look at what was just allowed goes under him.
                 if let view = step.doneView { view }
-                DoneBadge(still: reduceMotion)
             } else {
                 if !lines.isEmpty {
-                    InstructionList(heading: waiting ? "Now do this" : "What happens next", lines: lines,
-                                    footer: "This window notices by itself and comes back.", color: step.color)
+                    InstructionList(heading: waiting ? "Now do this" : "What happens next", lines: lines, color: step.color)
                 }
                 if waiting, let fallback = step.fallback {
                     Button(fallback.title, action: fallback.open).buttonStyle(.link)
@@ -141,10 +203,7 @@ struct SetupView: View {
     // MARK: The last screen
 
     private var finish: some View {
-        VStack(spacing: 20) {
-            HeroTile(symbol: "checkmark", color: .green, celebrate: true, still: reduceMotion)
-            SetupHeader(title: "You're all set",
-                        text: "Bellboy is on duty in your menu bar, at the top right of your screen. Click its icon whenever you need it.")
+        VStack(spacing: 12) {
             MenuBarPicture(still: reduceMotion)
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -182,6 +241,8 @@ struct SetupView: View {
     private var bottomBar: some View {
         HStack(spacing: 10) {
             if model.canGoBack { Button("Back") { model.back() } }
+            // Next to Back, where no button can ever grow over it.
+            progress.padding(.leading, 6)
             Spacer()
             if model.canSkip { Button("Not Now") { model.skip() } }
             Button(model.primaryTitle) { model.primary() }
@@ -191,32 +252,76 @@ struct SetupView: View {
                 .disabled(model.busy)
         }
         .controlSize(.large)
-        .padding(.horizontal, 20)
-        .frame(height: 64)
+        .padding(.horizontal, 18)
+        .frame(height: 56)
     }
 }
 
 // MARK: - Pieces
 
-/// The words on every screen: a short title and one or two sentences.
-private struct SetupHeader: View {
+/// What the bellboy says: a short title and one or two sentences, in a bubble that points at him.
+private struct SpeechBubble: View {
+    let symbol: String?
+    let color: Color
     let title: String
     let text: String
+    /// A finished step gets a green tick in front of his words.
+    var done = false
+    var still = false
+    @Environment(\.colorScheme) private var scheme
+    @State private var bounce = 0
 
     var body: some View {
-        VStack(spacing: 10) {
-            Text(title)
-                .font(.system(size: 26, weight: .bold, design: .rounded))
-                .multilineTextAlignment(.center)
-                .accessibilityAddTraits(.isHeader)
-            Text(text)
-                .font(.system(size: 15))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .lineSpacing(2)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: 470)
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 8) {
+                if let symbol { SetupTile(symbol: symbol, color: color, size: 22) }
+                Text(title)
+                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .accessibilityAddTraits(.isHeader)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                if done {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                        .symbolEffect(.bounce, value: bounce)
+                        .transition(.scale(scale: 0.4).combined(with: .opacity))
+                        .onAppear { if !still { bounce += 1 } }
+                        .accessibilityHidden(true)
+                }
+                Text(text)
+                    .foregroundStyle(.primary.opacity(done ? 0.9 : 0.72))
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .contentTransition(.opacity)
+            }
+            .font(.system(size: 14, weight: done ? .medium : .regular))
         }
+        .padding(.leading, 14 + BubbleShape.tail)
+        .padding(.trailing, 14)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            BubbleShape()
+                .fill(scheme == .dark ? Color(white: 0.2) : .white)
+                .shadow(color: .black.opacity(scheme == .dark ? 0.3 : 0.08), radius: 6, y: 2)
+        )
+        .overlay(BubbleShape().stroke(Color.primary.opacity(0.08), lineWidth: 1))
+    }
+}
+
+/// A rounded box with a small point on its left side, towards the bellboy.
+nonisolated private struct BubbleShape: Shape {
+    static let tail: CGFloat = 9
+
+    func path(in rect: CGRect) -> Path {
+        let box = Path(roundedRect: CGRect(x: rect.minX + Self.tail, y: rect.minY, width: rect.width - Self.tail, height: rect.height),
+                       cornerRadius: 16, style: .continuous)
+        var point = Path()
+        point.move(to: CGPoint(x: rect.minX + Self.tail + 1, y: rect.midY - 8))
+        point.addLine(to: CGPoint(x: rect.minX, y: rect.midY))
+        point.addLine(to: CGPoint(x: rect.minX + Self.tail + 1, y: rect.midY + 8))
+        point.closeSubpath()
+        return box.union(point)
     }
 }
 
@@ -239,85 +344,6 @@ struct SetupTile: View {
     }
 }
 
-/// The big icon on a screen. It pops in, glows in its colour, and reacts when the step is done.
-private struct HeroTile: View {
-    let symbol: String
-    let color: Color
-    let celebrate: Bool
-    let still: Bool
-    @State private var arrived = false
-    @State private var glowing = false
-    @State private var bounce = 0
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(RadialGradient(colors: [color.opacity(0.55), color.opacity(0)], center: .center, startRadius: 20, endRadius: 78))
-                .frame(width: 156, height: 156)
-                .scaleEffect(glowing ? 1.12 : 0.9)
-            SetupTile(symbol: symbol, color: color, size: 72, bounce: bounce)
-                .shadow(color: color.opacity(0.35), radius: 10, y: 5)
-        }
-        .frame(height: 84)
-        .scaleEffect(arrived || still ? 1 : 0.5)
-        .rotationEffect(.degrees(arrived || still ? 0 : -14))
-        .onAppear {
-            guard !still else { return }
-            withAnimation(.spring(duration: 0.55, bounce: 0.5)) { arrived = true }
-            withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) { glowing = true }
-            bounce += 1
-        }
-        .onChange(of: celebrate) { if !still { bounce += 1 } }
-    }
-}
-
-/// The green tick of a finished step.
-private struct DoneBadge: View {
-    let still: Bool
-    @State private var bounce = 0
-
-    var body: some View {
-        Label("Done", systemImage: "checkmark.circle.fill")
-            .font(.title2.weight(.semibold))
-            .foregroundStyle(.green)
-            .symbolEffect(.bounce, value: bounce)
-            .transition(.scale(scale: 0.4).combined(with: .opacity))
-            .onAppear { if !still { bounce += 1 } }
-    }
-}
-
-/// The app's icon with the four parts circling it. A part that is switched off goes grey.
-private struct PartsOrbit: View {
-    let parts: [(ModuleInfo, Bool)]
-    let still: Bool
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: still)) { context in
-            let time = still ? 0 : context.date.timeIntervalSinceReferenceDate
-            ZStack {
-                ForEach(Array(parts.enumerated()), id: \.element.0.id) { position, part in
-                    let angle = time * 0.55 + Double(position) / Double(max(parts.count, 1)) * 2 * .pi
-                    // How far towards you the tile is: 1 in front of the icon, 0 behind it.
-                    let depth = (sin(angle) + 1) / 2
-                    SetupTile(symbol: part.0.symbol, color: part.1 ? part.0.color : .gray, size: 34)
-                        .scaleEffect(0.74 + 0.36 * depth)
-                        .opacity(part.1 ? 0.55 + 0.45 * depth : 0.35)
-                        .offset(x: cos(angle) * 150, y: sin(angle) * 16)
-                        .zIndex(sin(angle) > 0 ? 1 : -1)
-                }
-                Image(nsImage: NSApp.applicationIconImage)
-                    .resizable()
-                    .frame(width: 76, height: 76)
-                    .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
-                    .zIndex(0)
-            }
-        }
-        .frame(height: 88)
-        .animation(.spring(duration: 0.4, bounce: 0.4), value: parts.map(\.1))
-        .accessibilityHidden(true)
-    }
-}
-
 /// One part on the first screen: a card in its colour. Clicking anywhere on it picks it or lets it go.
 private struct PartCard: View {
     let info: ModuleInfo
@@ -330,7 +356,7 @@ private struct PartCard: View {
             bounce += 1
         } label: {
             HStack(alignment: .top, spacing: 10) {
-                SetupTile(symbol: info.symbol, color: isOn ? info.color : .gray, size: 36, bounce: bounce)
+                SetupTile(symbol: info.symbol, color: isOn ? info.color : .gray, size: 32, bounce: bounce)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(info.name).font(.headline)
                     Text(info.tagline)
@@ -345,8 +371,8 @@ private struct PartCard: View {
                     .foregroundStyle(isOn ? info.color : Color.secondary.opacity(0.5))
                     .contentTransition(.symbolEffect(.replace))
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
+            .padding(10)
+            .frame(maxWidth: .infinity, minHeight: 70, alignment: .topLeading)
             .background(isOn ? info.color.opacity(0.15) : Color.primary.opacity(0.05), in: .rect(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(isOn ? info.color.opacity(0.6) : .clear, lineWidth: 1.5))
             .contentShape(.rect)
@@ -389,7 +415,8 @@ private struct SetupBackdrop: View {
                             y: -250 + (drift ? 16 : -6) * (position == 1 ? 1 : -1))
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        // Takes exactly the room it is given, however little: the lights must never make the screen taller.
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
         .clipped()
         .animation(.easeInOut(duration: 0.7), value: colors)
         .onAppear {
@@ -397,68 +424,6 @@ private struct SetupBackdrop: View {
             withAnimation(.easeInOut(duration: 6).repeatForever(autoreverses: true)) { drift = true }
         }
         .accessibilityHidden(true)
-    }
-}
-
-/// A burst of paper when something is done. It draws only while the paper is in the air.
-private struct Confetti: View {
-    let trigger: Int
-    /// The last screen gets more of it.
-    let lively: Bool
-    @State private var started: Date?
-    @State private var run = 0
-    private static let colors: [Color] = [.indigo, .orange, .blue, .teal, .pink, .yellow, .green]
-    private static let length = 2.4
-
-    var body: some View {
-        TimelineView(.animation(paused: started == nil)) { context in
-            Canvas { canvas, size in
-                guard let started else { return }
-                let time = context.date.timeIntervalSince(started)
-                guard time < Self.length else { return }
-                var random = Dice(seed: UInt64(run) &* 7919 &+ 17)
-                for piece in 0..<(lively ? 110 : 60) {
-                    let side: Double = piece % 2 == 0 ? -1 : 1
-                    let startX = size.width / 2 + random.next(-40...40)
-                    let speedX = side * random.next(40...300)
-                    let speedY = random.next(-620 ... -260)
-                    let spin = random.next(-9...9)
-                    let turn = random.next(0...6.28)
-                    let width = random.next(5...9), height = random.next(8...14)
-                    let color = Self.colors[piece % Self.colors.count]
-                    let x = startX + speedX * time
-                    let y = 120 + speedY * time + 0.5 * 980 * time * time
-                    var layer = canvas
-                    layer.opacity = max(0, min(1, (Self.length - time) / 0.7))
-                    layer.translateBy(x: x, y: y)
-                    layer.rotate(by: .radians(turn + spin * time))
-                    layer.fill(Path(roundedRect: CGRect(x: -width / 2, y: -height / 2, width: width, height: height), cornerRadius: 1.5), with: .color(color))
-                }
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .onChange(of: trigger) {
-            run = trigger
-            started = .now
-            let mine = trigger
-            Task {
-                try? await Task.sleep(for: .seconds(Self.length + 0.1))
-                if run == mine { started = nil }
-            }
-        }
-    }
-}
-
-/// Numbers that look random but come out the same for the same seed, so the paper doesn't jump between frames.
-private struct Dice {
-    private var state: UInt64
-    init(seed: UInt64) { state = seed &+ 0x9E37_79B9_7F4A_7C15 }
-
-    mutating func next(_ range: ClosedRange<Double>) -> Double {
-        state = state &* 6364136223846793005 &+ 1442695040888963407
-        let unit = Double(state >> 33) / Double(1 << 31)
-        return range.lowerBound + unit * (range.upperBound - range.lowerBound)
     }
 }
 
@@ -502,7 +467,10 @@ private struct SetupNote: View {
         }
         .font(.callout)
         .foregroundStyle(.secondary)
-        .frame(maxWidth: 460, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10, style: .continuous))
     }
 }
 

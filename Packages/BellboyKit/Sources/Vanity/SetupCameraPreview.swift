@@ -54,7 +54,7 @@ struct SetupCameraPreview: View {
     let model: CameraPreviewModel
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             ZStack {
                 Color(hex: 0x2A2C30)
                 CameraLayerView(session: model.feed.session, isRunning: model.state == .running, flip: model.flip)
@@ -67,9 +67,9 @@ struct SetupCameraPreview: View {
                 case .failed(let name): message("\(name) didn't start.")
                 }
             }
-            .frame(width: 320, height: 180)
-            .clipShape(.rect(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(.primary.opacity(0.12), lineWidth: 1))
+            .frame(width: 224, height: 126)
+            .clipShape(.rect(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(.primary.opacity(0.12), lineWidth: 1))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(model.state == .running ? "Live picture from your camera" : "Camera preview")
             Text("This is what the mirror shows. The camera turns off when you continue.")
@@ -81,7 +81,7 @@ struct SetupCameraPreview: View {
     }
 
     private func message(_ text: String) -> some View {
-        Text(text).font(.callout).foregroundStyle(.white).multilineTextAlignment(.center).padding(20)
+        Text(text).font(.callout).foregroundStyle(.white).multilineTextAlignment(.center).padding(14)
     }
 }
 
