@@ -49,7 +49,11 @@ swift test --package-path Packages/BellboyKit
   changes nothing. Debug builds also have `--snapshots <folder>` (renders
   Settings and every setup screen) and `--tour <folder> <steps>` (drives the
   running app). Add `--sandbox` to a tour of the setup: throwaway settings,
-  every part off, and buttons that ask nothing of macOS.
+  every part off, and buttons that ask nothing of macOS. A sandboxed run
+  never starts a part or registers a shortcut, so it can run next to the
+  installed Bellboy. `--preview` is the setup alone, to click through by hand:
+  sandboxed, the parts a new user starts with, buttons that pretend to
+  succeed, and Bellboy ends when the window closes.
 - The tests never touch real settings: they use throwaway settings files.
 - README artwork comes from `Tools/ReadmeArt.swift` (see its header). Redraw it
   after changing the menu, a part's name or Settings, and keep it free of

@@ -22,6 +22,8 @@ final class SetupController: NSObject, NSWindowDelegate {
     }
 
     var isVisible: Bool { window?.isVisible == true }
+    /// Called after the window closed, however that happened.
+    var closed: () -> Void = {}
 
     /// Opens the setup from the start, or only one part's open steps. `again` also shows what is already done.
     func show(part: String? = nil, again: Bool = false) {
@@ -75,6 +77,7 @@ final class SetupController: NSObject, NSWindowDelegate {
         timer = nil
         model.end()
         general.setupDone = true
+        closed()
     }
 
     // MARK: The floating card

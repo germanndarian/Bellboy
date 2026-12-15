@@ -60,6 +60,8 @@ final class SetupModel {
     /// For pictures and test runs: every step of every part, done or not.
     @ObservationIgnored var showsEverything = false
     @ObservationIgnored var pretendDone: Set<String> = []
+    /// For a preview: a pressed button turns its step done by itself a moment later.
+    @ObservationIgnored var pretends = false
     #endif
 
     init(app: AppDelegate, general: GeneralSettings, login: LoginItem) {
@@ -223,7 +225,13 @@ final class SetupModel {
     private func press(_ step: SetupStep) {
         guard !busy else { return }
         waiting[step.id] = .now
-        guard !dryRun else { return helperChanged() }
+        guard !dryRun else {
+            helperChanged()
+            #if DEBUG
+            if pretends { pretendSoon(step) }
+            #endif
+            return
+        }
         busy = true
         helperChanged()
         Task {
@@ -232,6 +240,17 @@ final class SetupModel {
             poll()
         }
     }
+
+    #if DEBUG
+    /// As if macOS had been asked and said yes. Steps with instructions take longer, so their card can be read.
+    private func pretendSoon(_ step: SetupStep) {
+        Task {
+            try? await Task.sleep(for: .seconds(step.instructions().isEmpty ? 1.6 : 4))
+            pretendDone.insert(step.id)
+            poll()
+        }
+    }
+    #endif
 
     private func finish() {
         if focus == nil, !dryRun, login.isOn != openAtLogin { login.set(openAtLogin) }
