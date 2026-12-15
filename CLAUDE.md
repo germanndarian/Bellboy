@@ -22,7 +22,9 @@ The project note isn't in personal-os yet. When it is, read
 - The first-run setup (`App/Setup*.swift`) shows one thing per screen. A part
   says what it needs through `setupSteps()`; the app draws every step the same
   way. Keep it that simple: one main button, "Not Now" always skips, plain
-  words, and only steps that are still open are shown.
+  words, and only steps that are still open are shown. It is meant to feel
+  alive (a colour per part, motion, confetti), but every animation must stay
+  still with Reduce Motion on and must never block a button.
 
 ## Build and test
 

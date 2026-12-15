@@ -7,6 +7,7 @@ public final class SleeplessModule: NSObject, BellboyModule {
     public let info = ModuleInfo(
         id: "sleepless", name: "Sleepless", role: "Keep Awake",
         summary: "Keeps your Mac awake, also with the lid closed, for as long as you want or while something is going on.",
+        tagline: "Keeps your Mac awake, even with the lid closed",
         symbol: "moon.stars.fill", color: .indigo
     )
     let settings: SleeplessSettings
@@ -74,7 +75,7 @@ public final class SleeplessModule: NSObject, BellboyModule {
             SetupStep(
                 id: "sleepless.unlocked", title: "Don't lock when the lid closes",
                 explanation: "Normally your Mac locks the moment you close it. With this on, it stays unlocked while Keep Awake is on, so you can open it and carry on.",
-                symbol: "lock.open.fill", color: info.color, button: "Turn On with Touch ID",
+                symbol: "lock.fill", doneSymbol: "lock.open.fill", color: info.color, button: "Turn On with Touch ID",
                 note: "Anyone who opens the lid then gets straight in. Skip this if others can reach your Mac.",
                 isDone: { [settings] in settings.stayUnlocked },
                 perform: { [awake] in await awake.setStayUnlocked(true) }

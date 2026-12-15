@@ -8,6 +8,7 @@ public final class VanityModule: NSObject, BellboyModule {
     public let info = ModuleInfo(
         id: "vanity", name: "Vanity", role: "Mirror",
         summary: "A small camera mirror under the menu bar, like Hand Mirror, for a quick look before a call.",
+        tagline: "A quick mirror before a call",
         symbol: "person.crop.square.fill", color: .blue
     )
     let settings: VanitySettings

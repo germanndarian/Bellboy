@@ -10,6 +10,8 @@ public struct SetupStep: Identifiable {
     /// What it is for, in one or two plain sentences.
     public let explanation: String
     public let symbol: String
+    /// The symbol once the step is done, when that tells a small story: a lock that opens, an eye that sees.
+    public let doneSymbol: String?
     public let color: Color
     /// What the big button says, like "Allow Camera". Nil for a step that only explains something.
     public let button: String?
@@ -31,7 +33,7 @@ public struct SetupStep: Identifiable {
     public let isDone: () -> Bool
     public let perform: () async -> Void
 
-    public init(id: String, title: String, explanation: String, symbol: String, color: Color, button: String? = nil,
+    public init(id: String, title: String, explanation: String, symbol: String, doneSymbol: String? = nil, color: Color, button: String? = nil,
                 note: String? = nil, picture: AnyView? = nil, doneView: AnyView? = nil, onLeave: @escaping () -> Void = {},
                 instructions: @escaping () -> [String] = { [] },
                 fallback: SetupFallback? = nil, slowHint: String? = nil,
@@ -40,6 +42,7 @@ public struct SetupStep: Identifiable {
         self.title = title
         self.explanation = explanation
         self.symbol = symbol
+        self.doneSymbol = doneSymbol
         self.color = color
         self.button = button
         self.note = note

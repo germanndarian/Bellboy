@@ -47,9 +47,9 @@ out of the menu and leaves your Mac alone.
 </p>
 
 The first time you open Bellboy, a short setup walks you through it: pick the parts
-you want, then one screen for each thing a part needs, with one button each. Steps
-tick themselves off, "Not Now" skips anything, and the camera step shows you a live
-picture once it's allowed. **Settings › General › Set Up Bellboy Again** walks
+you want, then one screen for each thing a part needs, with one button each. Every
+part has its own colour, steps tick themselves off with a little confetti, "Not Now"
+skips anything, and the camera step shows you a live picture once it's allowed. **Settings › General › Set Up Bellboy Again** walks
 through all of it again.
 
 ### 🌙 Sleepless · Keep Awake

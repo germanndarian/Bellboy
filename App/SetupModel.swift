@@ -29,6 +29,14 @@ final class SetupModel {
 
     private(set) var pages: [SetupPage] = [.welcome, .finish]
     private(set) var index = 0
+    /// False once the window is closed, so nothing keeps animating or filming behind the scenes.
+    private(set) var isShowing = false
+    /// Which way the last move went, so screens slide in from the right side.
+    private(set) var movedForward = true
+    /// Goes up each time something is worth celebrating: a step that just got done, or the last screen.
+    private(set) var celebrations = 0
+    /// Steps that were already done when their screen came up, or were celebrated already.
+    @ObservationIgnored private var settled: Set<String> = []
     /// Steps whose button was pressed and that aren't done yet, with the time of the press.
     private(set) var waiting: [String: Date] = [:]
     /// True while a password, Touch ID or permission prompt of the current step is open.
@@ -74,19 +82,39 @@ final class SetupModel {
         self.focus = focus
         includesDone = again
         index = 0
+        movedForward = true
+        settled = []
         waiting = [:]
         busy = false
         login.refresh()
         // Ticked by default the first time, because a menu bar helper that isn't there after a restart is no help.
         openAtLogin = login.isOn || !general.setupDone
         rebuild()
+        isShowing = true
+        entered()
     }
 
     func end() {
         leaveCurrent()
+        isShowing = false
         waiting = [:]
         busy = false
         helperChanged()
+    }
+
+    /// Called when a screen comes up. A step that is already done just shows its tick, without fuss.
+    private func entered() {
+        switch current {
+        case .step(let step): if isDone(step) { settled.insert(step.id) }
+        case .finish: celebrations += 1
+        case .welcome: break
+        }
+    }
+
+    /// A step that just turned done gets its moment, once.
+    private func celebrateIfJustDone() {
+        guard case .step(let step) = current, step.button != nil, isDone(step), settled.insert(step.id).inserted else { return }
+        celebrations += 1
     }
 
     /// Tells the step on screen that it is going away, so it can stop what it started, like a camera preview.
@@ -142,6 +170,7 @@ final class SetupModel {
 
     var primaryTitle: String {
         if case .step(let step) = current, needsAction(step) { return step.button ?? "Continue" }
+        if case .welcome = current { return "Let's Go" }
         return isLast ? "Done" : "Continue"
     }
 
@@ -176,15 +205,19 @@ final class SetupModel {
     func back() {
         guard canGoBack else { return }
         leaveCurrent()
+        movedForward = false
         index -= 1
         helperChanged()
+        entered()
     }
 
     private func advance() {
         guard !isLast else { return finish() }
         leaveCurrent()
+        movedForward = true
         index += 1
         helperChanged()
+        entered()
     }
 
     private func press(_ step: SetupStep) {
@@ -209,6 +242,7 @@ final class SetupModel {
     /// Called once a second: notices a step that was finished in another window.
     func poll() {
         tick += 1
+        celebrateIfJustDone()
         guard case .step(let step) = current, waiting[step.id] != nil, isDone(step) else { return }
         waiting[step.id] = nil
         helperChanged()
@@ -219,6 +253,7 @@ final class SetupModel {
     /// For pictures: jumps to a screen and marks its step as pressed.
     func show(page: Int, waiting pressed: Bool = false, since: Date = .now) {
         index = min(max(page, 0), pages.count - 1)
+        isShowing = true
         waiting = [:]
         if pressed, case .step(let step) = current { waiting[step.id] = since }
     }
