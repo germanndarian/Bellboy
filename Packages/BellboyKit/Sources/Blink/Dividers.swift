@@ -13,7 +13,7 @@ final class Dividers {
     func set(up deep: Bool) {
         if divider == nil {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            item.autosaveName = "WinkHiderDivider"
+            item.autosaveName = "BlinkDivider"
             item.button?.setAccessibilityLabel("Blink divider: icons to the left of it are hidden")
             item.button?.toolTip = "Hold ⌘ and drag icons to the left of this line to hide them."
             item.button?.appearsDisabled = true
@@ -21,7 +21,7 @@ final class Dividers {
         }
         if deep, deepDivider == nil {
             let item = NSStatusBar.system.statusItem(withLength: Self.hidingLength)
-            item.autosaveName = "WinkHiderAlwaysDivider"
+            item.autosaveName = "BlinkAlwaysDivider"
             item.button?.setAccessibilityLabel("Blink divider: icons to the left of it are always hidden")
             item.button?.appearsDisabled = true
             deepDivider = item

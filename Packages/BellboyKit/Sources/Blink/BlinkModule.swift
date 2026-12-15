@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 import BellboyCore
 
@@ -66,9 +67,56 @@ public final class BlinkModule: NSObject, BellboyModule {
 private struct BlinkPage: View {
     @Bindable var settings: BlinkSettings
     let hider: MenuBarHider
+    @State private var allowed = MenuExtras.allowed
+    private let recheck = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        if hider.usesAppList {
+        Group {
+            if hider.usesAppList { dragToHide } else { dividers }
+            showing
+        }
+        // Accessibility is granted in System Settings, so look again now and then while this page is open.
+        .onReceive(recheck) { _ in allowed = MenuExtras.allowed }
+    }
+
+    // MARK: macOS 27
+
+    @ViewBuilder private var dragToHide: some View {
+        Section {
+            HowToPicture()
+            if allowed {
+                LabeledContent("Accessibility") { Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(.green) }
+            } else {
+                LabeledContent("Blink needs Accessibility to see where your icons are.") {
+                    Button("Allow…") { MenuExtras.askForAccess() }
+                }
+            }
+        } header: {
+            Text("Drag to hide")
+        } footer: {
+            Text("Hold ⌘ and drag the icons you rarely need to the left of ‹. Click ‹ and they disappear; click it again to bring them back and rearrange. macOS 27 hides whole apps, so an app with any icon left of ‹ hides completely, and Apple's own icons always stay. New menu bar apps put their icon at the far left, so they start out hidden.").foregroundStyle(.secondary)
+        }
+
+        if allowed {
+            Section {
+                if settings.hiddenApps.isEmpty {
+                    Text("Nothing yet. Drag icons to the left of ‹, then click it.").foregroundStyle(.secondary)
+                } else {
+                    ForEach(Candidate.all(including: settings.hiddenApps).filter { settings.hiddenApps.contains($0.id) }) { app in
+                        Label {
+                            Text(app.name)
+                            if !app.isOpen { Text("Not open").foregroundStyle(.secondary) }
+                        } icon: {
+                            Image(nsImage: app.icon).resizable().frame(width: 20, height: 20)
+                        }
+                    }
+                }
+            } header: {
+                Text("Hidden now")
+            } footer: {
+                Text("This list follows where your icons are. To show an app again, drag its icon to the right of ‹.").foregroundStyle(.secondary)
+            }
+        } else {
             Section {
                 ForEach(Candidate.all(including: settings.hiddenApps)) { app in
                     Toggle(isOn: Binding(get: { settings.hiddenApps.contains(app.id) }, set: { hide in
@@ -83,42 +131,39 @@ private struct BlinkPage: View {
                     }
                 }
             } header: {
-                Text("Hide the icons of these apps")
+                Text("Until then, pick apps here")
             } footer: {
-                Text("On macOS 27 icons are hidden app by app. Apple's own icons, like the clock, battery, Wi-Fi and Control Center, always stay. While icons are hidden macOS also tucks away Focus, Now Playing and other live items, and the first click on the clock or battery shows everything first.").foregroundStyle(.secondary)
-            }
-        } else {
-            Section {
-                Toggle("Add an always hidden section", isOn: $settings.hiderAlwaysHidden)
-            } header: {
-                Text("Dividers")
-            } footer: {
-                Text("Blink adds a thin divider │ to the menu bar. Hold ⌘ and drag the icons you rarely use to the left of it. A dashed divider further left makes a section that only Option-click shows.").foregroundStyle(.secondary)
+                Text("Once Accessibility is allowed, dragging takes over from this list.").foregroundStyle(.secondary)
             }
         }
-        if hider.usesAppList {
-            Section {
-                Picker("Clicking ‹ or the shortcut opens", selection: $settings.clickOpens) {
-                    ForEach(ClickOpens.allCases) { Text($0.title).tag($0) }
-                }
-                Picker("When an app you haven't used before adds an icon", selection: $settings.newIcons) {
-                    ForEach(NewIconRule.allCases) { Text($0.title).tag($0) }
-                }
-                LabeledContent("Open icons from the bar") {
-                    if MenuExtras.allowed {
-                        Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
-                    } else {
-                        Button("Allow…") { MenuExtras.askForAccess() }
-                    }
-                }
-            } header: {
-                Text("The Blink bar")
-            } footer: {
-                Text("The Blink bar drops down under the menu bar with your hidden apps. Type to find one and press Return. With Accessibility allowed, Blink opens that app's icon menu for you; without it, the hidden icons come back so you can click one. Option-click or right-click ‹ to show every icon in the menu bar instead.").foregroundStyle(.secondary)
-            }
-        }
+
         Section {
-            Toggle("Show the ‹ button", isOn: $settings.hiderButton)
+            Picker("Clicking ‹ or the shortcut opens", selection: $settings.clickOpens) {
+                ForEach(ClickOpens.allCases) { Text($0.title).tag($0) }
+            }
+        } header: {
+            Text("The Blink bar")
+        } footer: {
+            Text("The Blink bar drops down under the menu bar with your hidden apps. Type to find one and press Return to open its icon. Option-click or right-click ‹ to show every icon in the menu bar instead.").foregroundStyle(.secondary)
+        }
+    }
+
+    // MARK: Older macOS
+
+    @ViewBuilder private var dividers: some View {
+        Section {
+            Toggle("Add an always hidden section", isOn: $settings.hiderAlwaysHidden)
+        } header: {
+            Text("Dividers")
+        } footer: {
+            Text("Blink adds a thin divider │ to the menu bar. Hold ⌘ and drag the icons you rarely use to the left of it. A dashed divider further left makes a section that only Option-click shows.").foregroundStyle(.secondary)
+        }
+    }
+
+    // MARK: Both
+
+    private var showing: some View {
+        Section {
             Toggle("Show them when I rest the pointer on the menu bar", isOn: $settings.hiderHover)
             Picker("Hide them again after", selection: $settings.hiderAutoHide) {
                 Text("Never").tag(0)
@@ -132,8 +177,38 @@ private struct BlinkPage: View {
         } header: {
             Text("Showing them")
         } footer: {
-            Text("They never hide while the pointer is still in the menu bar. Blink only works while Bellboy runs from the Applications folder: if Bellboy quits, every icon comes back.").foregroundStyle(.secondary)
+            Text("They never hide while the pointer is still in the menu bar. If Bellboy quits, every icon comes back.").foregroundStyle(.secondary)
         }
+    }
+}
+
+/// A tiny picture of the idea: icons left of ‹ go away.
+private struct HowToPicture: View {
+    var body: some View {
+        HStack(spacing: 14) {
+            HStack(spacing: 10) {
+                ForEach(["cloud.fill", "key.fill", "shippingbox.fill"], id: \.self) { Image(systemName: $0) }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(.secondary.opacity(0.12), in: .capsule)
+            .overlay(alignment: .bottom) {
+                Text("hidden").font(.caption2).foregroundStyle(.secondary).offset(y: 16)
+            }
+            Image(systemName: "chevron.left").fontWeight(.semibold)
+            HStack(spacing: 10) {
+                ForEach(["wifi", "battery.75percent", "clock"], id: \.self) { Image(systemName: $0) }
+            }
+            .overlay(alignment: .bottom) {
+                Text("shown").font(.caption2).foregroundStyle(.secondary).offset(y: 16)
+            }
+        }
+        .font(.system(size: 15))
+        .frame(maxWidth: .infinity)
+        .padding(.top, 6)
+        .padding(.bottom, 20)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Icons left of the arrow are hidden. Icons right of it always show.")
     }
 }
 
