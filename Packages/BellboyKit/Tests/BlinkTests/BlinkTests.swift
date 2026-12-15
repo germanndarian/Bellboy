@@ -12,6 +12,19 @@ import Testing
         #expect(Dividers.hidingLength >= 5000)
     }
 
+    @Test func clickOnTheArrowIsTheArrowsOwn() {
+        // The arrow as Accessibility reports it on a 993 point high screen: x 1114 to 1140, top of the screen.
+        let arrow = CGRect(x: 1114, y: 0, width: 26, height: 45)
+        // AppKit counts from the bottom, so the menu bar is near y 993.
+        #expect(MenuBarHider.isOnArrow(NSPoint(x: 1127, y: 975), arrow: arrow, primaryHeight: 993))
+        #expect(MenuBarHider.isOnArrow(NSPoint(x: 1112, y: 990), arrow: arrow, primaryHeight: 993))
+        // The Wi-Fi icon further right, and the app icons to its left, are not the arrow.
+        #expect(!MenuBarHider.isOnArrow(NSPoint(x: 1300, y: 975), arrow: arrow, primaryHeight: 993))
+        #expect(!MenuBarHider.isOnArrow(NSPoint(x: 1000, y: 975), arrow: arrow, primaryHeight: 993))
+        // Below the menu bar is never the arrow.
+        #expect(!MenuBarHider.isOnArrow(NSPoint(x: 1127, y: 500), arrow: arrow, primaryHeight: 993))
+    }
+
     @Test func appsLeftOfTheArrowHide() {
         let arrow = CGRect(x: 1000, y: 0, width: 24, height: 24)
         func icon(_ id: String, _ x: CGFloat, y: CGFloat = 0) -> MenuBarLayout.Icon {
