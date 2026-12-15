@@ -38,6 +38,8 @@ final class SetupModel {
     var openAtLogin = true
     /// When set, only this part's steps show: no welcome and no last page.
     private(set) var focus: String?
+    /// True when you asked to go through the setup again: then finished steps show too, ticked off.
+    private(set) var includesDone = false
 
     @ObservationIgnored var close: () -> Void = {}
     /// Called when the current step starts or stops waiting for something you do in another window.
@@ -66,8 +68,11 @@ final class SetupModel {
     // MARK: Starting and ending
 
     /// Starts from the first screen. With a part's id, only that part's open steps.
-    func begin(focus: String? = nil) {
+    /// The first run shows only what is left to do; `again` walks through everything.
+    func begin(focus: String? = nil, again: Bool = false) {
+        leaveCurrent()
         self.focus = focus
+        includesDone = again
         index = 0
         waiting = [:]
         busy = false
@@ -78,9 +83,15 @@ final class SetupModel {
     }
 
     func end() {
+        leaveCurrent()
         waiting = [:]
         busy = false
         helperChanged()
+    }
+
+    /// Tells the step on screen that it is going away, so it can stop what it started, like a camera preview.
+    private func leaveCurrent() {
+        if case .step(let step) = current { step.onLeave() }
     }
 
     /// Works out the screens from the parts that are on and what they still need.
@@ -88,7 +99,7 @@ final class SetupModel {
         let everything = showsAll
         let parts = everything ? app.modules : focus.map { id in app.modules.filter { $0.info.id == id } } ?? app.activeModules
         let all = parts.flatMap { $0.setupSteps() }
-        let steps = everything ? all : SetupFlow.steps(all, isDone: isDone, focused: focus != nil)
+        let steps = everything || includesDone ? all : SetupFlow.steps(all, isDone: isDone, focused: focus != nil)
         pages = focus == nil ? [.welcome] + steps.map(SetupPage.step) + [.finish] : steps.map(SetupPage.step)
         if pages.isEmpty { pages = [.finish] }
         index = min(index, pages.count - 1)
@@ -164,12 +175,14 @@ final class SetupModel {
 
     func back() {
         guard canGoBack else { return }
+        leaveCurrent()
         index -= 1
         helperChanged()
     }
 
     private func advance() {
         guard !isLast else { return finish() }
+        leaveCurrent()
         index += 1
         helperChanged()
     }

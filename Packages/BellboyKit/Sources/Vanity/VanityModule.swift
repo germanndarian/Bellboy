@@ -15,6 +15,8 @@ public final class VanityModule: NSObject, BellboyModule {
     let mirror: MirrorController
     private let anchor: () -> NSRect
     private let returnFocus: () -> Void
+    /// The setup's live look at the camera. Made when first needed, because it holds a camera session.
+    private lazy var preview = CameraPreviewModel(settings: settings, cameras: cameras)
 
     public init(context: ModuleContext) {
         settings = VanitySettings(defaults: context.defaults)
@@ -39,7 +41,10 @@ public final class VanityModule: NSObject, BellboyModule {
     }
 
     public func start() {}
-    public func stop() { mirror.close() }
+    public func stop() {
+        mirror.close()
+        preview.stop()
+    }
 
     public func menuItems() -> [NSMenuItem] {
         [NSMenuItem("Mirror", symbol: "person.crop.square", shortcut: settings.mirrorShortcut, target: self, action: #selector(openFromMenu))]
@@ -53,11 +58,14 @@ public final class VanityModule: NSObject, BellboyModule {
     }
 
     public func setupSteps() -> [SetupStep] {
-        let returnFocus = returnFocus
+        let returnFocus = returnFocus, preview = preview
         return [SetupStep(
             id: "vanity.camera", title: "Let Vanity use the camera",
             explanation: "The mirror shows you your camera's picture. It's only on while the mirror is open, and nothing is recorded or sent anywhere.",
             symbol: "camera.fill", color: info.color, button: "Allow Camera",
+            // Once allowed, show the picture right here, so you can see it works.
+            doneView: AnyView(SetupCameraPreview(model: preview)),
+            onLeave: { preview.stop() },
             // macOS only asks once. After a no, the switch is in System Settings.
             instructions: {
                 AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined ? []

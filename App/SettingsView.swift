@@ -106,9 +106,9 @@ struct SettingsView: View {
         }
 
         Section {
-            Button("Set Up Bellboy Again…") { app.showSetup() }
+            Button("Set Up Bellboy Again…") { app.showSetup(again: true) }
         } footer: {
-            Text("Walks you through what each part still needs, one step at a time.").foregroundStyle(.secondary)
+            Text("Walks you through every step again, one at a time, and shows what is already done.").foregroundStyle(.secondary)
         }
 
         Section {

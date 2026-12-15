@@ -1,3 +1,4 @@
+import AVFoundation
 import AppKit
 import Testing
 import BellboyCore
@@ -75,5 +76,18 @@ struct VanityShapeTests {
         #expect(MirrorEdge(left: true).width(from: 300, moved: NSPoint(x: 50, y: 0)) == 200)
         // Dragging the bottom down 90 points makes it 160 wider.
         #expect(MirrorEdge(bottom: true).width(from: 300, moved: NSPoint(x: 0, y: -90)) == 460)
+    }
+}
+
+@MainActor struct CameraPreviewTests {
+    /// The setup's preview must never be what asks for the camera: without permission it stays off.
+    @Test func previewStaysOffWithoutPermission() {
+        guard AVCaptureDevice.authorizationStatus(for: .video) != .authorized else { return }
+        let defaults = UserDefaults(suiteName: FileManager.default.temporaryDirectory.appending(path: "bellboy-tests-\(UUID().uuidString)").path)!
+        let model = CameraPreviewModel(settings: VanitySettings(defaults: defaults), cameras: CameraList(sample: []))
+        model.start()
+        #expect(model.state == .idle)
+        model.stop()
+        #expect(model.state == .idle)
     }
 }

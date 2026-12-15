@@ -17,6 +17,10 @@ public struct SetupStep: Identifiable {
     public let note: String?
     /// A small drawing that shows the idea.
     public let picture: AnyView?
+    /// Something to show once the step is done, like a look at what was just allowed.
+    public let doneView: AnyView?
+    /// Called when this step's screen goes away, also when the window closes. Stop here whatever `doneView` started.
+    public let onLeave: () -> Void
     /// Short numbered lines shown after the button was pressed, for things you finish in a window macOS opens.
     public let instructions: () -> [String]
     /// A way out when nothing appeared: a link that opens the right page of System Settings.
@@ -28,7 +32,8 @@ public struct SetupStep: Identifiable {
     public let perform: () async -> Void
 
     public init(id: String, title: String, explanation: String, symbol: String, color: Color, button: String? = nil,
-                note: String? = nil, picture: AnyView? = nil, instructions: @escaping () -> [String] = { [] },
+                note: String? = nil, picture: AnyView? = nil, doneView: AnyView? = nil, onLeave: @escaping () -> Void = {},
+                instructions: @escaping () -> [String] = { [] },
                 fallback: SetupFallback? = nil, slowHint: String? = nil,
                 isDone: @escaping () -> Bool, perform: @escaping () async -> Void = {}) {
         self.id = id
@@ -39,6 +44,8 @@ public struct SetupStep: Identifiable {
         self.button = button
         self.note = note
         self.picture = picture
+        self.doneView = doneView
+        self.onLeave = onLeave
         self.instructions = instructions
         self.fallback = fallback
         self.slowHint = slowHint

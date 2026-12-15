@@ -23,9 +23,9 @@ final class SetupController: NSObject, NSWindowDelegate {
 
     var isVisible: Bool { window?.isVisible == true }
 
-    /// Opens the setup from the start, or only one part's open steps.
-    func show(part: String? = nil) {
-        model.begin(focus: part)
+    /// Opens the setup from the start, or only one part's open steps. `again` also shows what is already done.
+    func show(part: String? = nil, again: Bool = false) {
+        model.begin(focus: part, again: again)
         let window = self.window ?? makeWindow()
         self.window = window
         if !window.isVisible { window.center() }

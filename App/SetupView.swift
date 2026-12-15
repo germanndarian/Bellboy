@@ -68,10 +68,11 @@ struct SetupView: View {
                     .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12, style: .continuous))
             }
             if done {
+                if let view = step.doneView { view }
                 Label("Done", systemImage: "checkmark.circle.fill")
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(.green)
-                    .padding(.top, 6)
+                    .padding(.top, step.doneView == nil ? 6 : 0)
             } else {
                 if !lines.isEmpty {
                     InstructionList(heading: waiting ? "Now do this" : "What happens next", lines: lines,

@@ -113,9 +113,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Opens the setup from the start, or only what one part still needs.
-    func showSetup(part: String? = nil) {
+    /// `again` is for "Set Up Bellboy Again": it walks through every step, finished ones too.
+    func showSetup(part: String? = nil, again: Bool = false) {
         setup.model.dryRun = isSandbox
-        setup.show(part: part)
+        setup.show(part: part, again: again)
     }
 
     /// After a password, Touch ID or permission prompt, puts the window you were in back in front.

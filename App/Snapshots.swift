@@ -39,6 +39,13 @@ enum Snapshots {
                 model.show(page: position)
                 save(SetupView(model: model), to: folder.appending(path: "setup-\(position + 1)-\(page.id)-\(mode).png"))
             }
+            // The camera step once it is done, with its preview box (no picture here: test builds may not use the camera).
+            if let position = model.pages.firstIndex(where: { $0.id == "vanity.camera" }) {
+                model.pretendDone = ["vanity.camera"]
+                model.show(page: position)
+                save(SetupView(model: model), to: folder.appending(path: "setup-state-camera-\(mode).png"))
+                model.pretendDone = []
+            }
             if let position = model.pages.firstIndex(where: { $0.id == "blink.accessibility" }), case .step(let step) = model.pages[position] {
                 model.show(page: position, waiting: true, since: .now.addingTimeInterval(-60))
                 save(SetupView(model: model), to: folder.appending(path: "setup-state-waiting-\(mode).png"))
