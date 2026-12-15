@@ -122,6 +122,19 @@ struct OwlRulesTests {
     }
 }
 
+struct LidReportTests {
+    private let closed = Date(timeIntervalSince1970: 1_000_000)
+    private let clock: (Date) -> String = { _ in "9:19" }
+
+    @Test func saysWhatHappened() {
+        #expect(LidReport(closed: closed, opened: closed.addingTimeInterval(42), covered: true, slept: false).summary(time: clock) == "Stayed awake for 42 s with the lid closed (9:19)")
+        #expect(LidReport(closed: closed, opened: closed.addingTimeInterval(600), covered: true, slept: false).summary(time: clock) == "Stayed awake for 10 min with the lid closed (9:19)")
+        #expect(LidReport(closed: closed, covered: false, slept: true).summary(time: clock) == "Slept when you closed the lid at 9:19: Keep Awake wasn't covering it")
+        #expect(LidReport(closed: closed, covered: true, slept: true).summary(time: clock) == "Slept even though Keep Awake covered the lid (9:19)")
+        #expect(LidReport(closed: closed, covered: true, slept: false).summary(time: clock) == "Lid closed at 9:19")
+    }
+}
+
 @MainActor struct OwlSettingsTests {
     /// A throwaway settings file, so tests never touch your real settings.
     private let defaults = UserDefaults(suiteName: FileManager.default.temporaryDirectory.appending(path: "wink-tests-\(UUID().uuidString)").path)!

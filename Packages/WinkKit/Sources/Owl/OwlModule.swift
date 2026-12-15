@@ -60,6 +60,7 @@ public final class OwlModule: NSObject, WinkModule {
             "Power:    \(power.pluggedIn ? "plugged in" : "on battery"), \(power.battery.map { "\($0)%" } ?? "no battery"), lid \(power.lidClosed ? "closed" : "open")\(power.tooHot ? ", too hot" : "")\(power.lowPower ? ", Low Power Mode" : "")",
             "Lid:      \(SleepSwitch.isAllowed ? "set up for battery" : "plugged in only, battery setup not done")",
             "Claude:   \(ClaudeWatcher.claudeHoldsAwake() ? "asking macOS to stay awake" : "not asking macOS to stay awake")",
+            "Lid test: \(awake.lidReport?.summary { $0.formatted(date: .omitted, time: .shortened) } ?? "no lid closing seen yet")",
         ]
     }
 

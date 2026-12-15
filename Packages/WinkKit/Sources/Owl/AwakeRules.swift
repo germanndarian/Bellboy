@@ -191,3 +191,22 @@ nonisolated enum ClaudeActivity {
         return quiet < longStep && holdsAwake()
     }
 }
+
+/// One closing of the lid, as Owl saw it.
+nonisolated struct LidReport: Codable, Equatable {
+    var closed: Date
+    var opened: Date?
+    /// Whether Owl was covering the lid when it closed.
+    var covered: Bool
+    var slept: Bool
+
+    /// "Stayed awake for 42 s with the lid closed (9:19)" and the like, for Settings.
+    func summary(time: (Date) -> String) -> String {
+        let at = time(closed)
+        if slept { return covered ? "Slept even though Keep Awake covered the lid (\(at))" : "Slept when you closed the lid at \(at): Keep Awake wasn't covering it" }
+        guard let opened else { return "Lid closed at \(at)" }
+        let seconds = max(0, Int(opened.timeIntervalSince(closed).rounded()))
+        let length = seconds < 120 ? "\(seconds) s" : "\(seconds / 60) min"
+        return "Stayed awake for \(length) with the lid closed (\(at))"
+    }
+}

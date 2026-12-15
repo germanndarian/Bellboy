@@ -80,6 +80,12 @@ struct OwlPage: View {
                     Button("Set Up…") { awake.lidSetup.install(); awake.update() }
                 }
             }
+            if let report = awake.lidReport {
+                LabeledContent("Last time") {
+                    Text(report.summary { $0.formatted(date: .omitted, time: .shortened) })
+                        .foregroundStyle(report.slept ? .red : .secondary)
+                }
+            }
             if let problem = awake.lidSetup.problem {
                 Text(problem).foregroundStyle(.red)
             }

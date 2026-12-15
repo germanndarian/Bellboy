@@ -39,6 +39,10 @@ final class AwakeController {
     /// True while the screen is locked, for "Let the Mac sleep when I lock the screen".
     private var screenLocked = false
     @ObservationIgnored private var lidWasClosed = false
+    /// The last time the lid closed, kept so you can check whether it worked.
+    private(set) var lidReport: LidReport? = UserDefaults.standard.data(forKey: "lidReport").flatMap { try? JSONDecoder().decode(LidReport.self, from: $0) } {
+        didSet { UserDefaults.standard.set(try? JSONEncoder().encode(lidReport), forKey: "lidReport") }
+    }
     /// "Put the Mac to sleep" has to wait until Wink lets go of the lid.
     @ObservationIgnored private var sleepWhenReleased = false
     private var onBattery = false
@@ -92,6 +96,14 @@ final class AwakeController {
             center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.update() }
             }
+        }
+        // Closing the lid turns the screen off at once, so look then instead of waiting for the next check.
+        center.addObserver(forName: NSWorkspace.screensDidSleepNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.update() }
+        }
+        // Going to sleep with the lid shut means closing the lid wasn't covered.
+        center.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.sleeping() }
         }
         let locks = DistributedNotificationCenter.default()
         for (name, locked) in [("com.apple.screenIsLocked", true), ("com.apple.screenIsUnlocked", false)] {
@@ -184,6 +196,16 @@ final class AwakeController {
         session = Session(kind: kind, started: .now, end: end)
     }
 
+    private func sleeping() {
+        guard Mac.lidClosed else { return }
+        if lidReport == nil || lidReport?.opened != nil || lidWasClosed == false {
+            lidReport = LidReport(closed: .now, covered: lid.isHolding, slept: true)
+        } else {
+            lidReport?.slept = true
+        }
+        lidWasClosed = true
+    }
+
     private func screensWoke() {
         reasons.remove(.screensOff)
         update()
@@ -231,6 +253,8 @@ final class AwakeController {
         }
         // A screen that stays lit under a closed lid only wastes power and can mark the panel.
         if power.lidClosed, !lidWasClosed, lid.isHolding, !Mac.hasExternalDisplay { SystemPower.sleepDisplays() }
+        if power.lidClosed, !lidWasClosed { lidReport = LidReport(closed: .now, covered: lid.isHolding, slept: false) }
+        if !power.lidClosed, lidWasClosed, lidReport?.opened == nil { lidReport?.opened = .now }
         lidWasClosed = power.lidClosed
         let left = session?.end.map { AwakeRules.countdown(to: $0, now: .now) }
         if countdown != left { countdown = left }
