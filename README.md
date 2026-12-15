@@ -157,8 +157,23 @@ Bellboy makes no network requests. Everything it looks at stays on your Mac:
 
 ## Install
 
-There's no signed download yet. Build it with Xcode 26 or later and
-[XcodeGen](https://github.com/yonaskolb/XcodeGen):
+**[Download Bellboy](https://github.com/germanndarian/Bellboy/releases/latest)** for
+macOS 26 or later, on Apple silicon and Intel.
+
+1. Open the disk image and drag Bellboy onto Applications.
+2. Open Bellboy from Applications. macOS says it can't check it for malicious
+   software: click **Done**.
+3. Open **System Settings › Privacy & Security**, scroll down and click
+   **Open Anyway** next to Bellboy, then confirm.
+
+You only do step 3 once. Bellboy isn't notarized by Apple yet, because that needs a
+paid developer account. Every release is signed with the same certificate, so macOS
+keeps Bellboy's permissions when you update. Bellboy doesn't update itself yet: to
+update, download the new version and drag it over the old one.
+
+### Build it yourself
+
+Build it with Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen):
 
 ```bash
 git clone https://github.com/germanndarian/Bellboy.git && cd Bellboy
@@ -205,8 +220,10 @@ swift test --package-path Packages/BellboyKit
 
 - Monitor brightness, the lock screen, Blink's hiding and the invisible screen use
   private Apple frameworks, so Bellboy isn't sandboxed and isn't for the App Store.
-- Bellboy isn't notarized. It's signed on your own Mac, so Gatekeeper never sees a
-  download, but you can't hand the built app to someone else.
+  Each one is looked up while Bellboy runs: if a macOS update removes one, Bellboy
+  turns that feature off instead of crashing.
+- Bellboy isn't notarized yet, so the first launch takes the extra step above. A
+  release is made with `Tools/release.sh`.
 - Monitors on an M1's built-in HDMI port, and behind some hubs, don't answer over the
   cable. Afterglow darkens the picture instead.
 

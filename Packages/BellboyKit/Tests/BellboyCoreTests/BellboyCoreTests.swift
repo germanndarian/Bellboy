@@ -3,6 +3,15 @@ import Testing
 @testable import BellboyCore
 
 struct BellboyCoreTests {
+    @Test func noticesATemporaryPlace() {
+        #expect(Mac.temporaryPlace(of: "/Applications/Bellboy.app", readOnlyVolume: false) == nil)
+        #expect(Mac.temporaryPlace(of: "/Volumes/Bellboy 1.0/Bellboy.app", readOnlyVolume: true) == .diskImage)
+        #expect(Mac.temporaryPlace(of: "/Volumes/External/Applications/Bellboy.app", readOnlyVolume: false) == nil,
+                "apps kept on another drive are fine")
+        #expect(Mac.temporaryPlace(of: "/private/var/folders/x/T/AppTranslocation/1234/d/Bellboy.app", readOnlyVolume: false) == .translocated)
+        #expect(Mac.temporaryPlace(of: "/Users/someone/Downloads/Bellboy.app", readOnlyVolume: false) == nil)
+    }
+
     @Test func linksMeanWhatTheySay() {
         func command(_ text: String) -> LinkCommand? { LinkCommand(URL(string: text)!) }
         #expect(command("bellboy://keep-awake/on") == .awake(true))

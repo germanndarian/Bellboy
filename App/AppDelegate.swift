@@ -19,6 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     )
     /// True in test runs that must not touch your real settings or system.
     var isSandbox = false
+    /// False when Bellboy quit at once because it runs from the disk image.
+    private var launched = false
     /// True for `--preview`: only the setup, with buttons that pretend, and Bellboy ends when it closes.
     var isPreview = false
 
@@ -45,6 +47,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var activeModules: [any BellboyModule] { modules.filter { general.isOn($0.info) } }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if !isSandbox, InstallLocation.askToMove() { return }
+        launched = true
         if !isSandbox { Migration.replaceWink() }
         NSApp.mainMenu = makeMenu()
         // A test run starts no part, registers no shortcut and, as a preview, shows no icon: nothing reaches the real Mac.
@@ -104,6 +108,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        // Quitting from the "Move to Applications" message: nothing was started, so there's nothing to put back.
+        guard launched else { return }
         // Each part puts the Mac back as it was: sleep allowed, icons shown, the camera off.
         modules.forEach { $0.stop() }
     }

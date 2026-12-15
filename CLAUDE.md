@@ -1,10 +1,10 @@
 # Bellboy
 
-A personal macOS menu bar app made of four parts: Sleepless (Keep Awake, also with
-the lid closed), Afterglow (displays), Vanity (a Hand Mirror style camera mirror)
-and Blink (hiding menu bar icons).
-Made for one person, not for the App Store: it uses private Apple calls for
-monitor brightness and the lock screen.
+A macOS menu bar app made of four parts: Sleepless (Keep Awake, also with the lid
+closed), Afterglow (displays), Vanity (a Hand Mirror style camera mirror) and Blink
+(hiding menu bar icons). A free download on GitHub, never in the App Store: it uses
+private Apple calls for monitor brightness, the lock screen, Blink and the invisible
+screen.
 
 The project note isn't in personal-os yet. When it is, read
 `~/Documents/Projects/personal-os/projects/Bellboy/Bellboy.md` before starting.
@@ -44,6 +44,16 @@ xcodebuild -project Bellboy.xcodeproj -scheme Bellboy -configuration Debug -deri
 swift test --package-path Packages/BellboyKit
 ```
 
+- `Tools/release.sh` makes a download: a universal app in a disk image, signed with
+  the same local identity, in `dist/`. `--publish` tags `v<MARKETING_VERSION>` and
+  publishes a GitHub release; raise `MARKETING_VERSION` and
+  `CURRENT_PROJECT_VERSION` in `project.yml` first. Releases aren't notarized (no
+  paid Apple account), so they must always be signed with the same identity, or
+  users lose their permissions on update. Publishing needs the user's go-ahead.
+- Private Apple calls are looked up at runtime (`dlopen`, `dlsym`,
+  `NSClassFromString`) and checked before use, so a missing one turns its feature
+  off instead of crashing. Keep it that way for new ones: never link a private
+  framework.
 - `Tools/install.sh` builds, installs to `/Applications`, signs and starts
   Bellboy. Use it instead of copying the app by hand: it signs with the local
   identity from `Tools/signing-identity.sh`, which is what lets macOS keep the
