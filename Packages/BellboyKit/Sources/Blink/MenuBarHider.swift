@@ -144,6 +144,8 @@ final class MenuBarHider {
         let alreadyHidden = assertion != nil
         Task {
             if !alreadyHidden { await learnLayout() }
+            // Looking can take a few seconds right after Bellboy starts, and Blink may have been turned off meanwhile.
+            guard running else { return }
             guard !settings.hiddenApps.isEmpty else {
                 // Nothing would hide, so don't pretend: the arrow stays ‹.
                 if userAsked, !readsLayout { needsSetup() }
@@ -168,11 +170,11 @@ final class MenuBarHider {
             return
         }
         guard button != nil else { readsLayout = false; return }
-        let reading = await MenuBarLayout.read()
+        let (reading, looks) = await MenuBarLayout.settledRead()
         guard let arrow = reading.arrow else {
             readsLayout = false
             status = "Blink can see \(reading.icons.count) icons, but can't find its own arrow among them."
-            log.notice("layout: \(reading.icons.count) icons read, arrow not found")
+            log.notice("layout: \(reading.icons.count) icons read, arrow not found after \(looks) looks")
             return
         }
         readsLayout = true
@@ -181,7 +183,8 @@ final class MenuBarHider {
         let sorted = left.sorted()
         status = left.isEmpty ? "Blink can see \(reading.icons.count) icons. None of them is left of ‹ yet."
                               : "Blink can see \(reading.icons.count) icons. \(left.count) app\(left.count == 1 ? " is" : "s are") left of ‹."
-        log.notice("layout: \(reading.icons.count) icons, arrow at x \(Int(arrow.minX)), left of it: \(sorted.joined(separator: ", "), privacy: .public)")
+        let waited = looks > 1 ? " (after \(looks) looks)" : ""
+        log.notice("layout: \(reading.icons.count) icons, arrow at x \(Int(arrow.minX))\(waited, privacy: .public), left of it: \(sorted.joined(separator: ", "), privacy: .public)")
         if sorted != settings.hiddenApps.sorted() { settings.hiddenApps = sorted }
     }
 
