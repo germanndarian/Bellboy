@@ -1,4 +1,4 @@
-name: Wink
+name: Bellboy
 options:
   bundleIdPrefix: com.germanndarian
   deploymentTarget:
@@ -14,50 +14,40 @@ settings:
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "-"
     DEAD_CODE_STRIPPING: YES
+packages:
+  BellboyKit:
+    path: Packages/BellboyKit
 targets:
-  Wink:
+  Bellboy:
     type: application
     platform: macOS
-    sources: [Sources]
+    sources: [App]
+    dependencies:
+      - package: BellboyKit
+        products: [BellboyCore, Sleepless, Vanity, Afterglow, Blink]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.germanndarian.wink
+        PRODUCT_BUNDLE_IDENTIFIER: com.germanndarian.bellboy
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        # Monitor brightness needs private Apple calls, so Wink can't be sandboxed or sold in the App Store.
+        # Monitor brightness needs private Apple calls, so Bellboy can't be sandboxed or sold in the App Store.
         ENABLE_APP_SANDBOX: NO
         ENABLE_HARDENED_RUNTIME: NO
     info:
-      path: Sources/Info.plist
+      path: App/Info.plist
       properties:
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.utilities
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        NSCameraUsageDescription: Wink shows your camera picture when you open the mirror. Nothing is recorded or sent anywhere.
+        NSCameraUsageDescription: Bellboy shows your camera picture when you open the mirror. Nothing is recorded or sent anywhere.
         NSCameraUseContinuityCameraDeviceType: true
         CFBundleURLTypes:
-          - CFBundleURLName: com.germanndarian.wink
-            CFBundleURLSchemes: [wink]
-  # The tests compile the code themselves, so running them never starts a second Wink.
-  WinkTests:
-    type: bundle.unit-test
-    platform: macOS
-    sources:
-      - Tests
-      - path: Sources
-        excludes: [App/Main.swift, Info.plist, Assets.xcassets]
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.germanndarian.wink.tests
-        GENERATE_INFOPLIST_FILE: YES
+          - CFBundleURLName: com.germanndarian.bellboy
+            CFBundleURLSchemes: [bellboy, wink]
 schemes:
-  Wink:
+  Bellboy:
     build:
       targets:
-        Wink: all
-        WinkTests: [test]
+        Bellboy: all
     run:
       config: Debug
-    test:
-      config: Debug
-      targets: [WinkTests]

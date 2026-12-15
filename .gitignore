@@ -5,3 +5,7 @@ xcuserdata/
 DerivedData/
 build/
 *.xcscmblueprint
+
+# Swift Package Manager
+.build/
+.swiftpm/

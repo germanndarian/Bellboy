@@ -1,0 +1,429 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1A019621ECBCC3A5F4D6F175 /* BellboyMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = C92CA76E24B6EA7D0CCDC272 /* BellboyMenu.swift */; };
+		3ECEDD72E2B34F0594441F69 /* Main.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4DC2E06E192BE208E6058FE /* Main.swift */; };
+		46D84EE472A37BD6CD91B80B /* Migration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FED0C131E7104E2F227CAEE /* Migration.swift */; };
+		4C97D559E619553D49ACF6EC /* Sleepless in Frameworks */ = {isa = PBXBuildFile; productRef = EB7FAC63EEAFA6B835B13F27 /* Sleepless */; };
+		5728C2DB37AF3BE406D519D2 /* Blink in Frameworks */ = {isa = PBXBuildFile; productRef = 37E7F056E0864662139BD528 /* Blink */; };
+		5BBF38499CEDDDD00BEDEE53 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01297ADBDBE66669D663A0FB /* SettingsView.swift */; };
+		62C89731EE25EA74550838E8 /* StatusController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2637CC6CF81E1A31B18FD0D9 /* StatusController.swift */; };
+		89BF155F217E1D3AE646E253 /* BellboyCore in Frameworks */ = {isa = PBXBuildFile; productRef = E5948EA2FE7F1B54870A1FD9 /* BellboyCore */; };
+		8F8EC4A86E42179549834533 /* LoginItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8B6596C4C3659592F7CC3E5 /* LoginItem.swift */; };
+		B41CE7ADB3F8D3EDF195520D /* StatusIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77BA8D5A7ED73F2139BA19BF /* StatusIcon.swift */; };
+		B4E42E4333EB47D94969BD29 /* HotKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FC64B7B74C3967779C7EE8D /* HotKeys.swift */; };
+		B957610D163227E075CDB308 /* GeneralSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EE4D0ECD6A3347CAEC00101 /* GeneralSettings.swift */; };
+		C79EEDD7C326BC43E714749A /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E60833D14793D8BF35779F7 /* AppDelegate.swift */; };
+		C981D72DE83EBD111F631A0C /* Snapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8015E55F4DE1E83B778F76BD /* Snapshots.swift */; };
+		D9C640C007A0A389F14629AA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E8E9D6A977EB45825C420498 /* Assets.xcassets */; };
+		F11443EC4DE5D48544325D22 /* Afterglow in Frameworks */ = {isa = PBXBuildFile; productRef = 1640F161684F46D48A4306B5 /* Afterglow */; };
+		F1F339E11048F7ABC8C2137F /* Vanity in Frameworks */ = {isa = PBXBuildFile; productRef = 39A2C2F841F102F0D9817113 /* Vanity */; };
+		F5319DB03224825EE87A8439 /* Diagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA753A4D84BE101E7099F7D1 /* Diagnostics.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		01297ADBDBE66669D663A0FB /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		1E60833D14793D8BF35779F7 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		2637CC6CF81E1A31B18FD0D9 /* StatusController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusController.swift; sourceTree = "<group>"; };
+		2FC64B7B74C3967779C7EE8D /* HotKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotKeys.swift; sourceTree = "<group>"; };
+		6FED0C131E7104E2F227CAEE /* Migration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Migration.swift; sourceTree = "<group>"; };
+		77BA8D5A7ED73F2139BA19BF /* StatusIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusIcon.swift; sourceTree = "<group>"; };
+		7974BA429FD8A0648D27CF68 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		8015E55F4DE1E83B778F76BD /* Snapshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshots.swift; sourceTree = "<group>"; };
+		8EE4D0ECD6A3347CAEC00101 /* GeneralSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralSettings.swift; sourceTree = "<group>"; };
+		B25B25F6C175710131C0AF72 /* Bellboy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Bellboy.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C767A3C3E17341AD74754ED4 /* BellboyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = BellboyKit; path = Packages/BellboyKit; sourceTree = SOURCE_ROOT; };
+		C92CA76E24B6EA7D0CCDC272 /* BellboyMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BellboyMenu.swift; sourceTree = "<group>"; };
+		D4DC2E06E192BE208E6058FE /* Main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Main.swift; sourceTree = "<group>"; };
+		D8B6596C4C3659592F7CC3E5 /* LoginItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItem.swift; sourceTree = "<group>"; };
+		E8E9D6A977EB45825C420498 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FA753A4D84BE101E7099F7D1 /* Diagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Diagnostics.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2FA63EA05C55C4FB35B96CC3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				89BF155F217E1D3AE646E253 /* BellboyCore in Frameworks */,
+				4C97D559E619553D49ACF6EC /* Sleepless in Frameworks */,
+				F1F339E11048F7ABC8C2137F /* Vanity in Frameworks */,
+				F11443EC4DE5D48544325D22 /* Afterglow in Frameworks */,
+				5728C2DB37AF3BE406D519D2 /* Blink in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		372C4DED6C3BA06E64E120FB /* App */ = {
+			isa = PBXGroup;
+			children = (
+				1E60833D14793D8BF35779F7 /* AppDelegate.swift */,
+				E8E9D6A977EB45825C420498 /* Assets.xcassets */,
+				C92CA76E24B6EA7D0CCDC272 /* BellboyMenu.swift */,
+				FA753A4D84BE101E7099F7D1 /* Diagnostics.swift */,
+				8EE4D0ECD6A3347CAEC00101 /* GeneralSettings.swift */,
+				2FC64B7B74C3967779C7EE8D /* HotKeys.swift */,
+				7974BA429FD8A0648D27CF68 /* Info.plist */,
+				D8B6596C4C3659592F7CC3E5 /* LoginItem.swift */,
+				D4DC2E06E192BE208E6058FE /* Main.swift */,
+				6FED0C131E7104E2F227CAEE /* Migration.swift */,
+				01297ADBDBE66669D663A0FB /* SettingsView.swift */,
+				8015E55F4DE1E83B778F76BD /* Snapshots.swift */,
+				2637CC6CF81E1A31B18FD0D9 /* StatusController.swift */,
+				77BA8D5A7ED73F2139BA19BF /* StatusIcon.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		7CA42024878DCB169DC2F378 = {
+			isa = PBXGroup;
+			children = (
+				372C4DED6C3BA06E64E120FB /* App */,
+				C150FBBA3D4086288134A1A0 /* Packages */,
+				B7D48215CFFCC75A02F25131 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B7D48215CFFCC75A02F25131 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B25B25F6C175710131C0AF72 /* Bellboy.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C150FBBA3D4086288134A1A0 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				C767A3C3E17341AD74754ED4 /* BellboyKit */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2C991DEB0A9C414425959672 /* Bellboy */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 165902C8D27B93F7628175E7 /* Build configuration list for PBXNativeTarget "Bellboy" */;
+			buildPhases = (
+				865E83496646F200F199B3D7 /* Sources */,
+				1EC303742C10C0C5D0D9AF74 /* Resources */,
+				2FA63EA05C55C4FB35B96CC3 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Bellboy;
+			packageProductDependencies = (
+				E5948EA2FE7F1B54870A1FD9 /* BellboyCore */,
+				EB7FAC63EEAFA6B835B13F27 /* Sleepless */,
+				39A2C2F841F102F0D9817113 /* Vanity */,
+				1640F161684F46D48A4306B5 /* Afterglow */,
+				37E7F056E0864662139BD528 /* Blink */,
+			);
+			productName = Bellboy;
+			productReference = B25B25F6C175710131C0AF72 /* Bellboy.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		217C7B1B141FD140B9FB9822 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					2C991DEB0A9C414425959672 = {
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 6EBA54EFC9F25DFE7558D8BA /* Build configuration list for PBXProject "Bellboy" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 7CA42024878DCB169DC2F378;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F0D966D9CF03EC85D4242F0F /* XCLocalSwiftPackageReference "Packages/BellboyKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B7D48215CFFCC75A02F25131 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2C991DEB0A9C414425959672 /* Bellboy */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1EC303742C10C0C5D0D9AF74 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D9C640C007A0A389F14629AA /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		865E83496646F200F199B3D7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C79EEDD7C326BC43E714749A /* AppDelegate.swift in Sources */,
+				1A019621ECBCC3A5F4D6F175 /* BellboyMenu.swift in Sources */,
+				F5319DB03224825EE87A8439 /* Diagnostics.swift in Sources */,
+				B957610D163227E075CDB308 /* GeneralSettings.swift in Sources */,
+				B4E42E4333EB47D94969BD29 /* HotKeys.swift in Sources */,
+				8F8EC4A86E42179549834533 /* LoginItem.swift in Sources */,
+				3ECEDD72E2B34F0594441F69 /* Main.swift in Sources */,
+				46D84EE472A37BD6CD91B80B /* Migration.swift in Sources */,
+				5BBF38499CEDDDD00BEDEE53 /* SettingsView.swift in Sources */,
+				C981D72DE83EBD111F631A0C /* Snapshots.swift in Sources */,
+				62C89731EE25EA74550838E8 /* StatusController.swift in Sources */,
+				B41CE7ADB3F8D3EDF195520D /* StatusIcon.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		10E37D67FAC2D84117A5917E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		3E95D15FBCFF288366DDFBD3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.germanndarian.bellboy;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		54D15BC5724FB926E55882BE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.germanndarian.bellboy;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		DDAC20353C1397E450ACE12A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		165902C8D27B93F7628175E7 /* Build configuration list for PBXNativeTarget "Bellboy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3E95D15FBCFF288366DDFBD3 /* Debug */,
+				54D15BC5724FB926E55882BE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6EBA54EFC9F25DFE7558D8BA /* Build configuration list for PBXProject "Bellboy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DDAC20353C1397E450ACE12A /* Debug */,
+				10E37D67FAC2D84117A5917E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		F0D966D9CF03EC85D4242F0F /* XCLocalSwiftPackageReference "Packages/BellboyKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/BellboyKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1640F161684F46D48A4306B5 /* Afterglow */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Afterglow;
+		};
+		37E7F056E0864662139BD528 /* Blink */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Blink;
+		};
+		39A2C2F841F102F0D9817113 /* Vanity */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Vanity;
+		};
+		E5948EA2FE7F1B54870A1FD9 /* BellboyCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BellboyCore;
+		};
+		EB7FAC63EEAFA6B835B13F27 /* Sleepless */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Sleepless;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 217C7B1B141FD140B9FB9822 /* Project object */;
+}
