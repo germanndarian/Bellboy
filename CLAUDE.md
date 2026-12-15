@@ -65,9 +65,12 @@ swift test --package-path Packages/BellboyKit
   sandboxed, the parts a new user starts with, buttons that pretend to
   succeed, and Bellboy ends when the window closes.
 - The tests never touch real settings: they use throwaway settings files.
-- README artwork comes from `Tools/ReadmeArt.swift` (see its header). Redraw it
-  after changing the menu, a part's name or Settings, and keep it free of
-  personal data: no real app lists, cameras or names.
+- README artwork comes from `Tools/ReadmeArt.swift` (see its header). It draws
+  in the setup's look with the app's own bellboy and setup controls, so it is
+  built together with `App/Bellhop.swift`, `App/SetupComponents.swift` and
+  `App/StatusIcon.swift`. Redraw it after changing the menu, a part's name,
+  Settings or the setup, and keep it free of personal data: no real app
+  lists, cameras or names.
 - Try Blink only from `/Applications`: macOS 27 hides the icons of apps run
   from a build folder, Bellboy's own included.
 

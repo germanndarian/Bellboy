@@ -1,6 +1,9 @@
-// Draws the README artwork in light and dark.
+// Draws the README artwork in light and dark, in the look of the setup: calm grounds, one red light,
+// white sheets with a hairline, and the bellboy himself. He and the setup's controls come straight from
+// the app, so the README always shows the real ones.
 //
-//   swiftc -parse-as-library Tools/ReadmeArt.swift -o /tmp/readme-art && /tmp/readme-art <settings-snapshots-folder> .github/readme
+//   swiftc -parse-as-library -default-isolation MainActor Tools/ReadmeArt.swift App/Bellhop.swift \
+//     App/SetupComponents.swift App/StatusIcon.swift -o /tmp/readme-art && /tmp/readme-art <snapshots-folder> .github/readme
 //
 // The snapshots folder comes from a debug build: `Bellboy --snapshots <folder>`.
 import AppKit
@@ -8,14 +11,13 @@ import SwiftUI
 
 @main
 struct ReadmeArt {
-    @MainActor static func main() {
+    static func main() {
         let arguments = CommandLine.arguments
         guard arguments.count == 3 else { print("usage: readme-art <snapshots> <out>"); return }
         let snapshots = URL(fileURLWithPath: arguments[1]), out = URL(fileURLWithPath: arguments[2])
-        let icon = NSImage(contentsOfFile: "App/Assets.xcassets/AppIcon.appiconset/icon-512@2x.png") ?? NSImage()
         for dark in [false, true] {
             let mode = dark ? "dark" : "light"
-            save(Banner(icon: icon), dark: dark, to: out.appending(path: "banner-\(mode).jpg"))
+            save(Banner(), dark: dark, to: out.appending(path: "banner-\(mode).jpg"))
             save(PartsGrid(), dark: dark, to: out.appending(path: "parts-\(mode).jpg"))
             save(BlinkSteps(), dark: dark, to: out.appending(path: "blink-\(mode).jpg"))
         }
@@ -31,15 +33,24 @@ struct ReadmeArt {
         }
     }
 
-    @MainActor static func save(_ view: some View, dark: Bool, to file: URL) {
-        let renderer = ImageRenderer(content: view.environment(\.colorScheme, dark ? .dark : .light))
-        renderer.scale = 2
-        guard let image = renderer.cgImage else { print("could not draw \(file.lastPathComponent)"); return }
-        let rep = NSBitmapImageRep(cgImage: image)
-        // The soft backgrounds are heavy as PNG, so the full-bleed artwork is a JPEG. Screenshots keep their clear shadow as PNG.
-        let data = file.pathExtension == "jpg" ? rep.representation(using: .jpeg, properties: [.compressionFactor: 0.86])
+    static func save(_ view: some View, dark: Bool, to file: URL) {
+        // The setup's colours follow the drawing appearance, so set it as well as the colour scheme.
+        let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)!
+        NSApplication.shared.appearance = appearance
+        var data: Data?
+        appearance.performAsCurrentDrawingAppearance {
+            let renderer = ImageRenderer(content: view
+                .environment(\.colorScheme, dark ? .dark : .light)
+                .environment(\.setupStill, true))
+            renderer.scale = 2
+            guard let image = renderer.cgImage else { return }
+            let rep = NSBitmapImageRep(cgImage: image)
+            // The full-bleed artwork is a JPEG. Screenshots keep their clear shadow as PNG.
+            data = file.pathExtension == "jpg" ? rep.representation(using: .jpeg, properties: [.compressionFactor: 0.88])
                                                : rep.representation(using: .png, properties: [:])
-        try? data?.write(to: file)
+        }
+        guard let data else { print("could not draw \(file.lastPathComponent)"); return }
+        try? data.write(to: file)
         print("drew \(file.lastPathComponent)")
     }
 }
@@ -60,95 +71,108 @@ struct Part {
     ]
 }
 
-struct Tile: View {
-    let symbol: String, color: Color, size: CGFloat
+/// The calm ground of every picture, with the setup's one soft red light where the bellboy stands.
+struct Ground: View {
+    var light: CGPoint
+    var radius: CGFloat = 0
+    var floor: CGPoint = .zero
+    var floorWidth: CGFloat = 0
+
     var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: size * 0.5, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(width: size, height: size)
-            .background(color.gradient, in: .rect(cornerRadius: size * 0.24, style: .continuous))
+        GeometryReader { _ in
+            if radius > 0 {
+                SetupBackdrop(light: light, radius: radius, floor: floor, floorWidth: floorWidth)
+            } else {
+                SetupPalette.canvas
+            }
+        }
     }
 }
 
-/// Bellboy's menu bar mark: a laptop with its screen lit.
-struct LaptopMark: View {
+/// The bellboy standing at `center`, the size of `size`.
+struct StandingBellhop: View {
+    var center: CGPoint
+    var size: CGFloat
+    var gaze: CGSize = .zero
+
     var body: some View {
-        Canvas { context, size in
-            let unit = size.width / 22
-            context.fill(Path(roundedRect: CGRect(x: 3.3 * unit, y: 1.3 * unit, width: 15.4 * unit, height: 10.2 * unit), cornerRadius: 2 * unit), with: .foreground)
-            var base = Path()
-            base.move(to: CGPoint(x: 1.5 * unit, y: 13.5 * unit))
-            base.addLine(to: CGPoint(x: 20.5 * unit, y: 13.5 * unit))
-            context.stroke(base, with: .foreground, style: StrokeStyle(lineWidth: 1.7 * unit, lineCap: .round))
-        }
-        .frame(width: 22, height: 16)
+        Bellhop(gaze: gaze, size: size, still: true)
+            .position(center)
     }
 }
 
-struct Backdrop: View {
-    @Environment(\.colorScheme) private var scheme
+/// A menu bar in a capsule, as the setup draws it.
+struct MenuBarStrip<Leading: View>: View {
+    var highlight: Bool
+    @ViewBuilder var leading: Leading
+
     var body: some View {
-        let dark = scheme == .dark
-        ZStack {
-            LinearGradient(colors: dark ? [Color(red: 0.05, green: 0.06, blue: 0.11), Color(red: 0.11, green: 0.08, blue: 0.22)]
-                                        : [Color(red: 0.97, green: 0.97, blue: 1), Color(red: 0.91, green: 0.92, blue: 0.98)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
-            Circle().fill(Color.indigo.opacity(dark ? 0.45 : 0.18)).frame(width: 420).blur(radius: 90).offset(x: 260, y: -120)
-            Circle().fill(Color.orange.opacity(dark ? 0.25 : 0.14)).frame(width: 320).blur(radius: 90).offset(x: -300, y: 140)
-            Circle().fill(Color.teal.opacity(dark ? 0.2 : 0.12)).frame(width: 260).blur(radius: 80).offset(x: 40, y: 170)
+        HStack(spacing: 16) {
+            leading
+            Image(nsImage: StatusIcon.image(.awake))
+                .renderingMode(.template)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 4)
+                .background(highlight ? Color.primary.opacity(0.13) : .clear, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            Image(systemName: "wifi")
+            Image(systemName: "battery.75percent")
+            Text("Tue 9:41").font(.system(size: 13, weight: .medium))
         }
+        .font(.system(size: 14, weight: .medium))
+        .foregroundStyle(.primary.opacity(0.85))
+        .padding(.horizontal, 18)
+        .frame(height: 38)
+        .background {
+            Capsule().fill(SetupPalette.sheet).shadow(color: SetupPalette.shadow.opacity(0.6), radius: 10, x: 0, y: 4)
+        }
+        .overlay { Capsule().strokeBorder(SetupPalette.sheetStroke, lineWidth: 1) }
     }
 }
 
 // MARK: Banner
 
+/// The bellboy introduces himself; his menu stands open beside him.
 struct Banner: View {
-    let icon: NSImage
+    static let size = CGSize(width: 900, height: 420)
+    private let bellhop = CGPoint(x: 130, y: 196)
+    private let side: CGFloat = 156
+
     var body: some View {
-        HStack(spacing: 40) {
-            VStack(alignment: .leading, spacing: 14) {
-                Image(nsImage: icon).resizable().frame(width: 92, height: 92)
-                    .shadow(color: .black.opacity(0.25), radius: 14, y: 6)
-                Text("Bellboy").font(.system(size: 54, weight: .bold, design: .rounded))
-                Text("Four small Mac tools\nin one menu bar icon.").font(.system(size: 19, weight: .medium)).foregroundStyle(.secondary)
-                HStack(spacing: 8) {
-                    ForEach(Part.all, id: \.name) { part in
-                        HStack(spacing: 5) {
-                            Image(systemName: part.symbol).foregroundStyle(part.color)
-                            Text(part.name)
-                        }
-                        .font(.system(size: 12, weight: .semibold))
-                        .padding(.horizontal, 9).padding(.vertical, 5)
-                        .background(.primary.opacity(0.07), in: .capsule)
+        ZStack(alignment: .topLeading) {
+            Ground(light: bellhop, radius: side * 1.6, floor: CGPoint(x: bellhop.x, y: bellhop.y + side * 0.465), floorWidth: side * 0.6)
+            StandingBellhop(center: bellhop, size: side, gaze: CGSize(width: 0.7, height: -0.2))
+            SpeechBubble(line: BubbleLine(title: "Bellboy", text: "I look after four small jobs on your Mac, all from one menu bar icon."),
+                         tail: .leading, tailOffset: 88, titleSize: 40)
+                .frame(width: 292, alignment: .topLeading)
+                .offset(x: 232, y: 112)
+            HStack(spacing: 8) {
+                ForEach(Part.all, id: \.name) { part in
+                    HStack(spacing: 6) {
+                        SetupTile(symbol: part.symbol, color: part.color, size: 18)
+                        Text(part.name)
                     }
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .padding(.leading, 5).padding(.trailing, 11).padding(.vertical, 5)
+                    .background {
+                        Capsule().fill(SetupPalette.sheet).shadow(color: SetupPalette.shadow.opacity(0.5), radius: 6, x: 0, y: 2)
+                    }
+                    .overlay { Capsule().strokeBorder(SetupPalette.sheetStroke, lineWidth: 1) }
                 }
             }
-            Spacer(minLength: 0)
+            .offset(x: 50, y: 316)
             MenuMock()
+                .offset(x: Self.size.width - 48 - 300, y: 40)
         }
-        .padding(.horizontal, 48)
-        .frame(width: 900, height: 420)
-        .background(Backdrop())
+        .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
+        .clipped()
     }
 }
 
 /// A drawing of Bellboy's menu, the way it opens from the icon.
 struct MenuMock: View {
-    @Environment(\.colorScheme) private var scheme
     var body: some View {
-        let dark = scheme == .dark
-        VStack(alignment: .trailing, spacing: 6) {
-            HStack(spacing: 14) {
-                LaptopMark().padding(.horizontal, 6).padding(.vertical, 3).background(.primary.opacity(0.14), in: .rect(cornerRadius: 5))
-                Image(systemName: "wifi")
-                Image(systemName: "battery.75percent")
-                Text("Tue 9:41").font(.system(size: 13, weight: .medium))
-            }
-            .font(.system(size: 14))
-            .padding(.horizontal, 12).frame(height: 30)
-            .background(.primary.opacity(dark ? 0.08 : 0.06), in: .rect(cornerRadius: 9))
-
+        VStack(alignment: .trailing, spacing: 10) {
+            MenuBarStrip(highlight: true) { EmptyView() }
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     VStack(alignment: .leading, spacing: 1) {
@@ -161,7 +185,7 @@ struct MenuMock: View {
                 .padding(.vertical, 6)
                 row("timer", "Keep Awake For", trailing: "chevron.right")
                 HStack { Text("Also with the Lid Closed").font(.system(size: 13)); Spacer(); Switch(on: true, small: true) }.padding(.vertical, 5)
-                Divider().padding(.vertical, 4)
+                Hairline()
                 Text("Display").font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary).padding(.bottom, 2)
                 HStack(spacing: 10) {
                     Text("MacBook").font(.system(size: 13)).frame(width: 66, alignment: .leading)
@@ -171,22 +195,20 @@ struct MenuMock: View {
                 HStack(spacing: 0) {
                     ForEach(["sun.max", "sunset", "moon"], id: \.self) { symbol in
                         Image(systemName: symbol).font(.system(size: 14)).frame(maxWidth: .infinity, minHeight: 26)
-                            .background(symbol == "sunset" ? Color.primary.opacity(0.12) : .clear, in: .rect(cornerRadius: 6))
+                            .background(symbol == "sunset" ? Color.primary.opacity(0.09) : .clear, in: .rect(cornerRadius: 7, style: .continuous))
                     }
                 }
-                Divider().padding(.vertical, 4)
+                Hairline()
                 row("person.crop.square", "Mirror", keys: "⌃⌥M")
                 row("eye", "Hidden Icons", trailing: "chevron.right")
-                Divider().padding(.vertical, 4)
+                Hairline()
                 row("gearshape", "Bellboy Settings…", keys: "⌘,")
             }
             .padding(.horizontal, 14).padding(.vertical, 10)
-            .frame(width: 290)
-            .background(dark ? Color(white: 0.16).opacity(0.92) : Color.white.opacity(0.9), in: .rect(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(.primary.opacity(0.1), lineWidth: 0.5))
-            .shadow(color: .black.opacity(dark ? 0.5 : 0.15), radius: 24, y: 12)
+            .frame(width: 300)
+            .setupSheet(radius: 16)
         }
-        .frame(width: 330)
+        .frame(width: 300, alignment: .trailing)
     }
 
     private func row(_ symbol: String, _ title: String, keys: String? = nil, trailing: String? = nil) -> some View {
@@ -202,6 +224,13 @@ struct MenuMock: View {
     }
 }
 
+struct Hairline: View {
+    var body: some View {
+        Rectangle().fill(SetupPalette.sheetStroke).frame(height: 1).padding(.vertical, 5)
+    }
+}
+
+/// The menu's own switches, in the Mac's accent colour as they really are.
 struct Switch: View {
     let on: Bool
     var small = false
@@ -210,7 +239,7 @@ struct Switch: View {
         Capsule().fill(on ? Color.accentColor : Color.primary.opacity(0.2))
             .frame(width: width, height: height)
             .overlay(alignment: on ? .trailing : .leading) {
-                Circle().fill(.white).padding(2).shadow(radius: 1)
+                Circle().fill(.white).padding(2).shadow(color: .black.opacity(0.2), radius: 1, y: 0.5)
             }
     }
 }
@@ -220,7 +249,7 @@ struct Slider: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .leading) {
-                Capsule().fill(.primary.opacity(0.15)).frame(height: 4)
+                Capsule().fill(.primary.opacity(0.12)).frame(height: 4)
                 Capsule().fill(Color.accentColor).frame(width: geometry.size.width * value, height: 4)
                 Circle().fill(.white).frame(width: 14, height: 14).shadow(color: .black.opacity(0.25), radius: 1.5)
                     .offset(x: geometry.size.width * value - 7)
@@ -233,87 +262,107 @@ struct Slider: View {
 
 // MARK: Parts
 
+/// The four parts as the setup's tiles: a white sheet each, its own colour only on its icon.
 struct PartsGrid: View {
-    @Environment(\.colorScheme) private var scheme
     var body: some View {
         let columns = [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)]
         LazyVGrid(columns: columns, spacing: 16) {
             ForEach(Part.all, id: \.name) { part in card(part) }
         }
-        .padding(20)
+        .padding(28)
         .frame(width: 900)
-        .background(Backdrop())
+        .background(Ground(light: .zero))
     }
 
     private func card(_ part: Part) -> some View {
-        let dark = scheme == .dark
-        return VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
-                Tile(symbol: part.symbol, color: part.color, size: 44)
+                SetupTile(symbol: part.symbol, color: part.color, size: 40)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(part.name).font(.system(size: 22, weight: .bold, design: .rounded))
+                    Text(part.name).font(.system(size: 20, weight: .bold, design: .rounded))
                     Text(part.role).font(.system(size: 13, weight: .medium)).foregroundStyle(.secondary)
                 }
             }
-            Text(part.line).font(.system(size: 14)).foregroundStyle(.primary.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            Text("Instead of \(part.instead)").font(.system(size: 11, weight: .semibold)).foregroundStyle(part.color)
-                .padding(.horizontal, 8).padding(.vertical, 4)
-                .background(part.color.opacity(0.13), in: .capsule)
+            Text(part.line)
+                .font(.system(size: 14))
+                .foregroundStyle(.primary.opacity(0.82))
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
+            Spacer(minLength: 14)
+            Text("Instead of \(part.instead)")
+                .font(.system(size: 11.5, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 10).padding(.vertical, 5)
+                .background(Color.primary.opacity(0.06), in: Capsule())
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, minHeight: 176, alignment: .topLeading)
-        .background(dark ? Color(white: 0.13).opacity(0.85) : Color.white.opacity(0.85), in: .rect(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(.primary.opacity(0.08), lineWidth: 0.5))
+        .padding(20)
+        .frame(maxWidth: .infinity, minHeight: 184, alignment: .topLeading)
+        .setupSheet()
     }
 }
 
 // MARK: Blink
 
+/// The two moves of Blink, with the bellboy watching from the side.
 struct BlinkSteps: View {
+    private let bellhop = CGPoint(x: 640, y: 106)
+    private let side: CGFloat = 108
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            step("1", "Hold ⌘ and drag icons to the left of ‹") {
-                bar(hidden: ["cloud.fill", "key.fill", "shippingbox.fill"], ghost: false, dragging: true)
-            }
-            step("2", "Click ‹ and they're gone. Click › to bring them back") {
-                bar(hidden: ["cloud.fill", "key.fill", "shippingbox.fill"], ghost: true, dragging: false)
-            }
-        }
-        .padding(26)
-        .frame(width: 900, alignment: .leading)
-        .background(Backdrop())
-    }
-
-    private func step(_ number: String, _ text: String, @ViewBuilder content: () -> some View) -> some View {
-        HStack(spacing: 18) {
-            Text(number).font(.system(size: 15, weight: .bold, design: .rounded)).foregroundStyle(.white)
-                .frame(width: 30, height: 30).background(Color.teal.gradient, in: .circle)
-            VStack(alignment: .leading, spacing: 8) {
-                Text(text).font(.system(size: 16, weight: .semibold))
-                content()
-            }
-        }
-    }
-
-    private func bar(hidden: [String], ghost: Bool, dragging: Bool) -> some View {
-        HStack(spacing: 16) {
-            HStack(spacing: 16) {
-                ForEach(hidden, id: \.self) { symbol in
-                    Image(systemName: symbol).opacity(ghost ? 0 : 1)
+        ZStack(alignment: .topLeading) {
+            Ground(light: bellhop, radius: side * 1.7, floor: CGPoint(x: bellhop.x, y: bellhop.y + side * 0.465), floorWidth: side * 0.6)
+            VStack(alignment: .leading, spacing: 20) {
+                step(1) {
+                    HStack(spacing: 7) {
+                        Text("Hold")
+                        KeyCap(label: "⌘", height: 26)
+                        Text("and drag icons to the left of ‹")
+                    }
+                } bar: {
+                    bar(hidden: true, open: true)
+                }
+                step(2) {
+                    Text("Click ‹ and they're tucked away. Click › to bring them back.")
+                } bar: {
+                    bar(hidden: false, open: false)
                 }
             }
-            .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(ghost ? Color.clear : Color.teal.opacity(0.15), in: .capsule)
-            Image(systemName: ghost ? "chevron.right" : "chevron.left").font(.system(size: 14, weight: .bold))
-            LaptopMark()
-            Image(systemName: "wifi")
-            Image(systemName: "battery.75percent")
-            Text("Tue 9:41").font(.system(size: 13, weight: .medium))
+            .padding(.leading, 30)
+            .padding(.top, 26)
+            StandingBellhop(center: bellhop, size: side, gaze: CGSize(width: -0.9, height: 0.2))
         }
-        .font(.system(size: 15))
-        .padding(.horizontal, 14).frame(height: 34)
-        .background(.primary.opacity(0.07), in: .rect(cornerRadius: 10))
+        .frame(width: 900, height: 214, alignment: .topLeading)
+    }
+
+    private func step(_ number: Int, @ViewBuilder _ text: () -> some View, @ViewBuilder bar: () -> some View) -> some View {
+        HStack(alignment: .top, spacing: 16) {
+            Text("\(number)")
+                .font(.system(size: 14, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+                .frame(width: 28, height: 28)
+                .background(SetupPalette.uniformDeep, in: .circle)
+                .padding(.top, 1)
+            VStack(alignment: .leading, spacing: 10) {
+                text().font(.system(size: 16, weight: .semibold))
+                bar()
+            }
+        }
+    }
+
+    /// The menu bar: with the icons you dragged aside still showing, or tucked away.
+    private func bar(hidden showing: Bool, open: Bool) -> some View {
+        MenuBarStrip(highlight: false) {
+            HStack(spacing: 16) {
+                ForEach(["cloud.fill", "key.fill", "shippingbox.fill"], id: \.self) { symbol in
+                    Image(systemName: symbol).opacity(showing ? 1 : 0)
+                }
+            }
+            .padding(.horizontal, 11).padding(.vertical, 5)
+            .background(showing ? SetupPalette.uniform.opacity(0.13) : .clear, in: Capsule())
+            .overlay { if showing { Capsule().strokeBorder(SetupPalette.uniform.opacity(0.35), lineWidth: 1) } }
+            Image(systemName: open ? "chevron.left" : "chevron.right").font(.system(size: 14, weight: .bold))
+        }
     }
 }
 
