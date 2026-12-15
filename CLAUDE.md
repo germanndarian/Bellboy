@@ -83,7 +83,8 @@ swift test --package-path Packages/BellboyKit
   built together with `App/Bellhop.swift`, `App/SetupComponents.swift` and
   `App/StatusIcon.swift`. Redraw it after changing the menu, a part's name,
   Settings or the setup, and keep it free of personal data: no real app
-  lists, cameras or names.
+  lists, cameras, names, or anything worked out from where the Mac is (the
+  snapshots pass made-up sunrise and sunset times).
 - Try Blink only from `/Applications`: macOS 27 hides the icons of apps run
   from a build folder, Bellboy's own included.
 

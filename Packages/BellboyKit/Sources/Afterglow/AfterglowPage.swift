@@ -78,6 +78,9 @@ struct AfterglowPage: View {
     }
 
     private var sunsetNote: String {
+        if let sample = AfterglowPictures.sunTimes {
+            return "Today the sun rises at \(sample.sunrise) and sets at \(sample.sunset) where you are, worked out from your time zone."
+        }
         guard let place = Sun.place(for: TimeZone.current.identifier), let sunrise = Sun.sunrise(on: .now, at: place),
               let sunset = Sun.sunset(on: .now, at: place) else { return "" }
         let time: (Date) -> String = { $0.formatted(date: .omitted, time: .shortened) }
@@ -97,4 +100,10 @@ extension BrightnessMethod {
         case .picture: "Darker picture"
         }
     }
+}
+
+/// For pictures of Settings, like the README's: made-up sunrise and sunset times instead of today's where
+/// this Mac is, so a picture never shows roughly where the person who made it lives.
+public nonisolated enum AfterglowPictures {
+    nonisolated(unsafe) public static var sunTimes: (sunrise: String, sunset: String)?
 }
