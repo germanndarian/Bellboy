@@ -10,6 +10,23 @@ struct BarApp: Identifiable, Equatable {
     let icon: NSImage
 
     static func == (a: BarApp, b: BarApp) -> Bool { a.id == b.id && a.name == b.name }
+
+    /// Made-up apps for test runs and pictures, so nobody's own apps end up in them.
+    static let samples: [BarApp] = [
+        ("Clouds", "cloud.fill", NSColor.systemBlue), ("Keys", "key.fill", .systemGray), ("Parcels", "shippingbox.fill", .systemBrown),
+        ("Notes", "note.text", .systemYellow), ("Radio", "dot.radiowaves.left.and.right", .systemPink),
+    ].map { name, symbol, color in
+        let icon = NSImage(size: NSSize(width: 64, height: 64), flipped: false) { rect in
+            color.setFill()
+            NSBezierPath(roundedRect: rect.insetBy(dx: 5, dy: 5), xRadius: 13, yRadius: 13).fill()
+            let look = NSImage.SymbolConfiguration(pointSize: 26, weight: .semibold).applying(.init(paletteColors: [.white]))
+            if let glyph = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?.withSymbolConfiguration(look) {
+                glyph.draw(in: NSRect(x: rect.midX - glyph.size.width / 2, y: rect.midY - glyph.size.height / 2, width: glyph.size.width, height: glyph.size.height))
+            }
+            return true
+        }
+        return BarApp(id: "sample.\(name)", name: name, icon: icon)
+    }
 }
 
 /// Which apps match what you typed: names that start with it first, then names that contain it.

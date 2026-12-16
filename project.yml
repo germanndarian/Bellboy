@@ -9,22 +9,37 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     SWIFT_APPROACHABLE_CONCURRENCY: YES
-    MARKETING_VERSION: "1.6"
-    CURRENT_PROJECT_VERSION: "8"
+    MARKETING_VERSION: "2.0"
+    CURRENT_PROJECT_VERSION: "9"
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "-"
     DEAD_CODE_STRIPPING: YES
 packages:
   BellboyKit:
     path: Packages/BellboyKit
+  # Updates. Pinned to one version on purpose: it replaces the app, so it only changes when someone looked at it.
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.11.0
 targets:
   Bellboy:
     type: application
     platform: macOS
-    sources: [App]
+    sources:
+      - App
+      # Travels inside the app: the licenses ask for it.
+      - path: ACKNOWLEDGEMENTS.md
+        buildPhase: resources
     dependencies:
       - package: BellboyKit
-        products: [BellboyCore, Sleepless, Vanity, Afterglow, Blink]
+        products: [BellboyCore, Sleepless, Vanity, Afterglow, Blink, Breeze]
+      - package: Sparkle
+      # Breeze's fan helper travels inside the app, next to Bellboy itself.
+      - target: BellboyFans
+        embed: true
+        codeSign: false
+        copy:
+          destination: executables
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.germanndarian.bellboy
@@ -41,9 +56,37 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSCameraUsageDescription: Bellboy shows your camera picture when you open the mirror. Nothing is recorded or sent anywhere.
         NSCameraUseContinuityCameraDeviceType: true
+        # Updates (Sparkle). Tools/release.sh puts the signed list of versions next to every release.
+        SUFeedURL: https://github.com/germanndarian/Bellboy/releases/latest/download/appcast.xml
+        SUPublicEDKey: tQDNc8zH+P5KnHAYpGM/kAg0RY+E3okO9OKYXB8tgzc=
+        # Looks once a day, installs only when asked to, and sends nothing about the Mac.
+        SUEnableAutomaticChecks: true
+        SUScheduledCheckInterval: 86400
+        SUAutomaticallyUpdate: false
+        SUAllowsAutomaticUpdates: true
+        SUEnableSystemProfiling: false
+        # Neither the list nor a download is trusted before its signature is checked.
+        SUVerifyUpdateBeforeExtraction: true
+        SURequireSignedFeed: true
+        SURequireFeedBundleIdentifier: true
+        SUAllowsPackageUpdates: false
         CFBundleURLTypes:
           - CFBundleURLName: com.germanndarian.bellboy
             CFBundleURLSchemes: [bellboy, wink]
+  # The only code of Bellboy's that ever runs as root. Keep it tiny, and depending on nothing but FanControl.
+  BellboyFans:
+    type: tool
+    platform: macOS
+    sources: [Helper]
+    dependencies:
+      - package: BellboyKit
+        products: [FanControl]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.germanndarian.bellboy.fans
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+        ENABLE_HARDENED_RUNTIME: YES
+        SKIP_INSTALL: YES
 schemes:
   Bellboy:
     build:

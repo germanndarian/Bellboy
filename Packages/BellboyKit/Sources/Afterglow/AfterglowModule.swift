@@ -12,14 +12,18 @@ public final class AfterglowModule: NSObject, BellboyModule {
     )
     let settings: AfterglowSettings
     let displays: DisplayController
-    private var sliders: [(MenuSliderRow, CGDirectDisplayID, SliderKind)] = []
-    private var scenes: MenuButtonRow?
-
-    enum SliderKind { case brightness, contrast, volume }
+    private let surroundings: Surroundings
+    private var watchingScene: Task<Void, Never>?
 
     public init(context: ModuleContext) {
         settings = AfterglowSettings(defaults: context.defaults)
-        displays = DisplayController(preferences: settings)
+        if context.pretends {
+            displays = DisplayController(preferences: settings, sample: AfterglowPictures.displays)
+            displays.saveCurrentLevels(as: .evening)
+        } else {
+            displays = DisplayController(preferences: settings)
+        }
+        surroundings = context.surroundings
     }
 
     public var actions: [ModuleAction] { [] }
@@ -29,99 +33,28 @@ public final class AfterglowModule: NSObject, BellboyModule {
         guard !started else { return }
         started = true
         displays.start()
+        // Lets the other parts know when it's night, for Breeze's quiet fans.
+        watchingScene = Task { [weak self, settings] in
+            for await scene in Observations({ settings.lastScene }) {
+                guard let self, started else { return }
+                surroundings.isNight = scene == DisplayScene.night.rawValue
+            }
+        }
     }
-    public func stop() { displays.stop() }
+    public func stop() {
+        started = false
+        watchingScene?.cancel()
+        watchingScene = nil
+        surroundings.isNight = false
+        displays.stop()
+    }
 
     public func settingsPage() -> AnyView { AnyView(AfterglowPage(settings: settings, displays: displays)) }
 
-    // MARK: Menu
+    // MARK: Panel
 
-    public func menuItems() -> [NSMenuItem] {
-        displays.refreshLevels()
-        sliders = []
-        scenes = nil
-        guard !displays.items.isEmpty else { return [] }
-        var items: [NSMenuItem] = [.sectionHeader(title: displays.items.count == 1 ? "Display" : "Displays")]
-        for display in displays.items {
-            items.append(slider(.text(display.name), "\(display.name) brightness", display.id, .brightness))
-            if settings.showContrast, display.contrast != nil { items.append(slider(.symbol("circle.lefthalf.filled"), "\(display.name) contrast", display.id, .contrast)) }
-            if settings.showVolume, display.volume != nil { items.append(slider(.symbol("speaker.wave.2.fill"), "\(display.name) volume", display.id, .volume)) }
-        }
-        items.append(sceneButtons())
-        if let resolution = modeItem("Resolution", symbol: "rectangle.expand.diagonal", list: DisplayModes.sizes, title: \.sizeTitle) { items.append(resolution) }
-        if let refresh = modeItem("Refresh Rate", symbol: "gauge.with.needle", list: DisplayModes.refreshRates, title: \.refreshTitle) { items.append(refresh) }
-        refreshMenu()
-        return items
-    }
-
-    public func refreshMenu() {
-        for (row, id, kind) in sliders {
-            guard let display = displays.items.first(where: { $0.id == id }) else { continue }
-            switch kind {
-            case .brightness: row.update(display.level)
-            case .contrast: row.update(display.contrast ?? 0)
-            case .volume: row.update(display.volume ?? 0)
-            }
-        }
-        scenes?.select(DisplayScene.allCases.firstIndex(where: displays.isCurrent))
-    }
-
-    private func slider(_ label: MenuSliderRow.Label, _ name: String, _ id: CGDirectDisplayID, _ kind: SliderKind) -> NSMenuItem {
-        let row = MenuSliderRow(label: label, accessibilityLabel: name)
-        row.onChange = { [weak self] value in
-            guard let self else { return }
-            switch kind {
-            case .brightness: displays.slide(id, to: value)
-            case .contrast: displays.setContrast(value, for: id)
-            case .volume: displays.setVolume(value, for: id)
-            }
-            refreshMenu()
-        }
-        sliders.append((row, id, kind))
-        let item = NSMenuItem()
-        item.view = row
-        return item
-    }
-
-    /// Day, Evening and Night as three buttons, the one the screens are at now pressed.
-    private func sceneButtons() -> NSMenuItem {
-        let row = MenuButtonRow(DisplayScene.allCases.map { ($0.title, $0.symbol) }, accessibilityLabel: "Scene")
-        row.onPick = { [weak self] index in
-            guard let self else { return }
-            displays.apply(DisplayScene.allCases[index])
-            refreshMenu()
-        }
-        scenes = row
-        let item = NSMenuItem()
-        item.view = row
-        return item
-    }
-
-    /// A Resolution or Refresh Rate submenu, with one section per display when there are several.
-    private func modeItem(_ title: String, symbol: String, list: (CGDirectDisplayID) -> [DisplayModeChoice], title text: KeyPath<DisplayModeChoice, String>) -> NSMenuItem? {
-        let submenu = NSMenu()
-        for display in displays.items {
-            let choices = list(display.id)
-            guard !choices.isEmpty else { continue }
-            if displays.items.count > 1 { submenu.addItem(.sectionHeader(title: display.name)) }
-            let current = DisplayModes.current(display.id)
-            for choice in choices {
-                let entry = NSMenuItem(choice[keyPath: text], target: self, action: #selector(pickMode))
-                entry.representedObject = ModeChoice(display: display.id, choice: choice)
-                entry.state = choice == current ? .on : .off
-                submenu.addItem(entry)
-            }
-        }
-        guard !submenu.items.isEmpty else { return nil }
-        let item = NSMenuItem(title, symbol: symbol, target: nil, action: nil)
-        item.submenu = submenu
-        return item
-    }
-
-    @objc private func pickMode(_ sender: NSMenuItem) {
-        guard let pick = sender.representedObject as? ModeChoice else { return }
-        DisplayModes.use(pick.choice, on: pick.display)
-    }
+    public func panelWillOpen() { displays.refreshLevels() }
+    public func panelCard() -> AnyView? { AnyView(DisplaysCard(settings: settings, displays: displays)) }
 
     // MARK: Check
 
@@ -147,16 +80,6 @@ public final class AfterglowModule: NSObject, BellboyModule {
         let time: (Date?) -> String = { $0?.formatted(date: .omitted, time: .shortened) ?? "unknown" }
         lines.append("Sun:      rises \(time(place.flatMap { Sun.sunrise(on: .now, at: $0) })), sets \(time(place.flatMap { Sun.sunset(on: .now, at: $0) })) (\(zone))")
         return lines
-    }
-}
-
-/// What a Resolution or Refresh Rate item carries.
-private final class ModeChoice: NSObject {
-    let display: CGDirectDisplayID
-    let choice: DisplayModeChoice
-    init(display: CGDirectDisplayID, choice: DisplayModeChoice) {
-        self.display = display
-        self.choice = choice
     }
 }
 

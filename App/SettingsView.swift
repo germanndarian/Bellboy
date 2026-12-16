@@ -77,7 +77,7 @@ struct SettingsView: View {
         } header: {
             Text("Parts")
         } footer: {
-            Text("Bellboy is made of these parts. Switch off the ones you don't use: they leave the menu, Settings and your Mac alone.").foregroundStyle(.secondary)
+            Text("Bellboy is made of these parts. Switch off the ones you don't use: they leave the panel, Settings and your Mac alone.").foregroundStyle(.secondary)
         }
 
         Section {
@@ -85,10 +85,13 @@ struct SettingsView: View {
             Toggle("Show the time left next to the icon", isOn: $general.showTimeLeft)
         }
 
+        UpdateSettings(updates: app.updates)
+
         Section {
             LabeledContent("Keep Awake") { Text("bellboy://keep-awake/on, /off or /toggle").textSelection(.enabled).foregroundStyle(.secondary) }
             LabeledContent("For a while") { Text("bellboy://keep-awake?minutes=90 or ?until=18:30").textSelection(.enabled).foregroundStyle(.secondary) }
-            LabeledContent("Mirror and screens") { Text("bellboy://mirror, bellboy://screens-off").textSelection(.enabled).foregroundStyle(.secondary) }
+            LabeledContent("Fans") { Text("bellboy://fans/auto, /max or /preset?name=quiet").textSelection(.enabled).foregroundStyle(.secondary) }
+            LabeledContent("Mirror and screens") { Text("bellboy://mirror, bellboy://clean-screen").textSelection(.enabled).foregroundStyle(.secondary) }
         } header: {
             Text("Links for Shortcuts")
         } footer: {
@@ -104,7 +107,7 @@ struct SettingsView: View {
         Section {
             Button("Quit Bellboy") { NSApp.terminate(nil) }
         } footer: {
-            Text("Quitting lets your Mac sleep as usual again and shows every menu bar icon.").foregroundStyle(.secondary)
+            Text("Quitting lets your Mac sleep as usual again, shows every menu bar icon and gives the fans back to macOS.").foregroundStyle(.secondary)
         }
     }
 

@@ -4,11 +4,14 @@ import Foundation
 ///
 ///     bellboy://keep-awake/on        bellboy://keep-awake/off      bellboy://keep-awake/toggle
 ///     bellboy://keep-awake?minutes=90                           bellboy://keep-awake?until=18:30
+///     bellboy://fans/auto            bellboy://fans/max            bellboy://fans/preset?name=quiet
 ///     bellboy://mirror               bellboy://clean-screen        bellboy://settings
 public nonisolated enum LinkCommand: Equatable, Sendable {
     case awake(Bool?)
     case awakeFor(minutes: Int)
     case awakeUntil(hour: Int, minute: Int)
+    /// "auto", "max" or a preset's name. Breeze knows which ones there are.
+    case fans(String)
     case mirror
     case cleanScreen
     case settings
@@ -34,6 +37,14 @@ public nonisolated enum LinkCommand: Equatable, Sendable {
                 case "", "toggle": self = .awake(nil)
                 default: return nil
                 }
+            }
+        case "fans":
+            switch verb {
+            case "auto", "max": self = .fans(verb)
+            case "preset":
+                guard let name = query["name"], !name.isEmpty else { return nil }
+                self = .fans(name)
+            default: return nil
             }
         case "mirror": self = .mirror
         // screens-off is what this was before Clean Screen took its place.

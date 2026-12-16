@@ -86,7 +86,10 @@ nonisolated enum SleepSwitch {
     private static let pmset = ["/usr/bin/pmset", "-a", "disablesleep"]
 
     /// True when the one-time setup was done, so Bellboy may switch sleep off without a password.
-    static var isAllowed: Bool { run("/usr/bin/sudo", ["-n", "-l"] + pmset + ["1"]) == 0 }
+    /// The rule has to be there too: once any part of Bellboy has a rule, `sudo -l` says yes to everything an admin could do.
+    static var isAllowed: Bool {
+        FileManager.default.fileExists(atPath: rulePath) && run("/usr/bin/sudo", ["-n", "-l"] + pmset + ["1"]) == 0
+    }
 
     @discardableResult
     static func set(_ disabled: Bool) -> Bool {
@@ -95,7 +98,7 @@ nonisolated enum SleepSwitch {
 
     /// The rule's single line, for this user only.
     static func rule(for user: String) -> String? {
-        guard user.range(of: "^[a-z_][a-z0-9_.-]*$", options: .regularExpression) != nil else { return nil }
+        guard Admin.isPlainName(user) else { return nil }
         return "\(user) ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 1, /usr/bin/pmset -a disablesleep 0"
     }
 
@@ -103,22 +106,12 @@ nonisolated enum SleepSwitch {
     @MainActor static func install() -> String? {
         guard let line = rule(for: NSUserName()) else { return "Your user name has characters the rule can't use." }
         let script = "set -e; t=$(/usr/bin/mktemp); printf '%s\\n' '\(line)' > \"$t\"; /usr/sbin/visudo -cf \"$t\" >/dev/null; /usr/bin/install -m 0440 -o root -g wheel \"$t\" \(rulePath); /bin/rm -f \"$t\""
-        return admin(script, prompt: "Bellboy needs your password once, so it can keep your Mac awake with the lid closed on battery.")
+        return Admin.run(script, prompt: "Bellboy needs your password once, so it can keep your Mac awake with the lid closed on battery.")
     }
 
     /// Takes the rule away again, and switches sleep back on in case it was off.
     @MainActor static func remove() -> String? {
-        admin("/usr/bin/pmset -a disablesleep 0; /bin/rm -f \(rulePath)", prompt: "Bellboy needs your password to remove its lid-closed permission.")
-    }
-
-    /// Runs a shell line as admin through the standard macOS password prompt. Returns an error message, or nil.
-    @MainActor private static func admin(_ shell: String, prompt: String) -> String? {
-        let quoted = shell.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
-        var error: NSDictionary?
-        NSAppleScript(source: "do shell script \"\(quoted)\" with prompt \"\(prompt)\" with administrator privileges")?.executeAndReturnError(&error)
-        guard let error else { return nil }
-        // -128 means you pressed Cancel.
-        return error[NSAppleScript.errorNumber] as? Int == -128 ? "" : (error[NSAppleScript.errorMessage] as? String ?? "It didn't work.")
+        Admin.run("/usr/bin/pmset -a disablesleep 0; /bin/rm -f \(rulePath)", prompt: "Bellboy needs your password to remove its lid-closed permission.")
     }
 
     @discardableResult
@@ -134,7 +127,7 @@ nonisolated enum SleepSwitch {
     }
 }
 
-/// Whether the lid-closed setup is done, for Settings and the menu. Checking runs `sudo -l`, so it is done off the main thread.
+/// Whether the lid-closed setup is done, for Settings and the panel. Checking runs `sudo -l`, so it is done off the main thread.
 @Observable
 final class LidSetup {
     enum State { case checking, ready, missing }

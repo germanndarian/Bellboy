@@ -13,16 +13,22 @@ public final class PopupWindow: NSPanel {
     private var closedByClickAt: TimeInterval?
     /// Where the icon is. Clicks there are left to the icon itself.
     private var anchor = NSRect.zero
-    nonisolated private static let gap: CGFloat = 6
+    /// How far below the menu bar it hangs.
+    nonisolated public static let gap: CGFloat = 6
     nonisolated private static let margin: CGFloat = 8
 
-    public init(size: NSSize) {
-        super.init(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
+    /// Clear room around the content, inside the window. The system's glass casts its own shadow, which the window's
+    /// edge would cut off; with room for it, the window needs no shadow of its own.
+    private let bleed: NSEdgeInsets
+
+    public init(size: NSSize, bleed: NSEdgeInsets = NSEdgeInsets()) {
+        self.bleed = bleed
+        super.init(contentRect: NSRect(origin: .zero, size: Self.grown(NSRect(origin: .zero, size: size), by: bleed).size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
         level = .popUpMenu
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
         isOpaque = false
         backgroundColor = .clear
-        hasShadow = true
+        hasShadow = bleed.bottom == 0
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
         animationBehavior = .utilityWindow
@@ -34,7 +40,7 @@ public final class PopupWindow: NSPanel {
 
     public func present(under anchor: NSRect) {
         self.anchor = anchor
-        place(size: frame.size)
+        place(size: contentFrame.size)
         show()
     }
 
@@ -69,16 +75,25 @@ public final class PopupWindow: NSPanel {
         onClose()
     }
 
-    /// Keeps the top edge where it is while the content grows or shrinks.
+    /// Keeps the top edge where it is while the content grows or shrinks. `size` is the content without the bleed.
     public func place(size: NSSize) {
         let screen = NSScreen.screens.first { $0.frame.intersects(anchor) } ?? NSScreen.main
-        setFrame(Self.frame(size: size, under: anchor, in: screen?.visibleFrame ?? .zero), display: true)
+        setFrame(Self.grown(Self.frame(size: size, under: anchor, in: screen?.visibleFrame ?? .zero), by: bleed), display: true)
         invalidateShadow()
     }
 
     public nonisolated static func frame(size: NSSize, under anchor: NSRect, in area: NSRect) -> NSRect {
         let x = min(max(anchor.midX - size.width / 2, area.minX + margin), area.maxX - margin - size.width)
         return NSRect(x: x.rounded(), y: (min(anchor.minY, area.maxY) - gap - size.height).rounded(), width: size.width, height: size.height)
+    }
+
+    /// Where the content is on the screen: the window without its clear room.
+    public var contentFrame: NSRect {
+        Self.grown(frame, by: NSEdgeInsets(top: -bleed.top, left: -bleed.left, bottom: -bleed.bottom, right: -bleed.right))
+    }
+
+    nonisolated static func grown(_ rect: NSRect, by edges: NSEdgeInsets) -> NSRect {
+        NSRect(x: rect.minX - edges.left, y: rect.minY - edges.bottom, width: rect.width + edges.left + edges.right, height: rect.height + edges.top + edges.bottom)
     }
 
     private func watchClicks() {
@@ -88,7 +103,8 @@ public final class PopupWindow: NSPanel {
             monitors.append(outside)
         }
         if let inside = NSEvent.addLocalMonitorForEvents(matching: clicks, handler: { [weak self] event in
-            if let self, event.window !== self { clickedElsewhere() }
+            // A click on the shadow around the content counts as a click outside.
+            if let self, event.window !== self || !contentFrame.contains(convertPoint(toScreen: event.locationInWindow)) { clickedElsewhere() }
             return event
         }) { monitors.append(inside) }
     }

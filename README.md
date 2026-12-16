@@ -5,9 +5,9 @@
 <h1 align="center">Bellboy</h1>
 
 <p align="center">
-  <b>Four small Mac tools in one menu bar icon.</b><br>
+  <b>Five small Mac tools in one menu bar icon.</b><br>
   Keep your Mac awake, even with the lid closed. Brightness for every screen.<br>
-  A mirror before a call. A tidy menu bar.
+  A mirror before a call. A tidy menu bar. Fans that do what you say.
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.jpg">
-    <img src=".github/readme/banner-light.jpg" alt="Bellboy, a small red bellboy, says hi and that he looks after four small jobs from one menu bar icon, next to his menu with Keep Awake, a brightness slider, Day, Evening and Night, Mirror and Hidden Icons" width="900">
+    <img src=".github/readme/banner-light.jpg" alt="Bellboy, a small red bellboy, says hi and that he looks after five small jobs from one menu bar icon, next to his open panel: awake until 10:41 with every length one click away, a brightness bar for each display, Day, Evening and Night, the hidden icons, the fans, Clean Screen and Mirror" width="900">
   </picture>
 </p>
 
@@ -39,7 +39,7 @@
 </p>
 
 <p align="center">
-  <a href="#four-parts-one-icon">Parts</a> ·
+  <a href="#five-parts-one-icon">Parts</a> ·
   <a href="#gallery">Gallery</a> ·
   <a href="#shortcuts-and-links">Shortcuts</a> ·
   <a href="#privacy">Privacy</a> ·
@@ -49,20 +49,24 @@
 
 I had Amphetamine, Hand Mirror, BetterDisplay and Hidden Bar in my menu bar, and I
 wanted each of them a little different. So I built my own, as one app. Bellboy is a
-single icon that opens a real macOS menu, the same kind as Wi-Fi and Bluetooth, and a
-Settings window built like System Settings.
+single icon that opens one panel, laid out like Control Center, and a Settings window
+built like System Settings.
 
-## Four parts, one icon
+The panel is made to be read at a glance: the bellboy at the top sleeps when your Mac
+may sleep and is wide awake when he keeps it up, with the time that's left beside him.
+Red always means he's at work. Everything you need often is one click, never a submenu.
+
+## Five parts, one icon
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/parts-dark.jpg">
-    <img src=".github/readme/parts-light.jpg" alt="The four parts: Sleepless keeps the Mac awake, Afterglow handles displays, Vanity is a camera mirror and Blink hides menu bar icons" width="900">
+    <img src=".github/readme/parts-light.jpg" alt="The five parts: Sleepless keeps the Mac awake, Afterglow handles displays, Vanity is a camera mirror, Blink hides menu bar icons and Breeze looks after the fans" width="900">
   </picture>
 </p>
 
 Each part can be switched on or off in **Settings › General**. A part that's off stays
-out of the menu and leaves your Mac alone.
+out of the panel and leaves your Mac alone. Breeze only shows up on a Mac with fans.
 
 ### First run
 
@@ -85,7 +89,8 @@ through all of it again.
 ### 🌙 Sleepless · Keep Awake
 
 - **For as long as you like:** 15 minutes to 8 hours, until a time, while an app is
-  open, while Claude is working, or with no limit. Add time from the menu.
+  open, while Claude is working, or with no limit. Every length is one click in the
+  panel, and ⋯ has the rest, like adding time.
 - **With the lid closed:** plugged in it just works. On battery, a one-time setup
   lets Bellboy run exactly `pmset -a disablesleep 1` and `0`, nothing else.
 - **And unlocked, if you want:** switch it on with Touch ID and closing the lid
@@ -95,7 +100,7 @@ through all of it again.
   display is connected, you're plugged in, or on a schedule.
 - **Off by itself:** at a battery level you pick, in Low Power Mode, when a closed
   Mac gets too hot, or while the screen is locked.
-- **Clean Screen:** the screens turn gray and the keyboard and trackpad lock, so you
+- **Clean Screen:** dark glass covers the screens and the keyboard and trackpad lock, so you
   can wipe them. One button in the middle ends it, and it ends by itself after five
   minutes. It needs Accessibility.
 - **Safe:** if Bellboy quits or crashes, a small helper switches sleep back on and a
@@ -108,7 +113,7 @@ through all of it again.
 
 ### 🌅 Afterglow · Displays
 
-- **A slider for every screen:** the MacBook and Apple displays like the keyboard
+- **A bar for every screen:** the MacBook and Apple displays like the keyboard
   keys, other monitors over the cable (DDC/CI), and a darker picture for monitors
   that don't answer.
 - **Day, Evening and Night:** scenes you set yourself, switched at sunrise and
@@ -123,7 +128,7 @@ through all of it again.
 
 ### 🪞 Vanity · Mirror
 
-Press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>M</kbd> or choose Mirror in the menu, and a small camera
+Press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>M</kbd> or click Mirror in the panel, and a small camera
 picture drops down under the menu bar, like Hand Mirror. No buttons on it, nothing
 recorded.
 
@@ -148,6 +153,7 @@ recorded.
 
 - **Drag to hide:** hold <kbd>⌘</kbd>, drag the icons you rarely need left of ‹ and
   click it. Click › to bring them back.
+- **In the panel:** your hidden icons stand in a row. Click one to open it.
 - **The Blink bar:** <kbd>⌃</kbd><kbd>⌥</kbd><kbd>B</kbd> drops down your hidden apps.
   Type a few letters and press Return to open that app's icon.
 - **Out of the way:** resting the pointer on the menu bar shows everything for a
@@ -155,6 +161,32 @@ recorded.
 - **On macOS 27** it uses the system's own way of hiding menu bar icons, so it works
   app by app and Apple's own icons always stay. It needs Accessibility, to see where
   your icons are.
+
+### 🍃 Breeze · Fans
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/breeze-dark.jpg">
+    <img src=".github/readme/breeze-light.jpg" alt="A fan curve with four dots to drag, from 25% at 60 degrees to full speed at 92, under the presets Auto, Quiet, Balanced, Cool and Full Speed. The bellboy says: pull a dot and the fans follow, if I ever leave, macOS takes them back" width="900">
+  </picture>
+</p>
+
+- **See them:** every fan's speed and the temperature of the CPU, GPU and battery, in
+  the panel, in Settings and, if you like, next to Bellboy's icon, also as a small fan
+  that spins along.
+- **Set them:** Auto, Quiet, Balanced, Cool or Full Speed with one click, a slider for a
+  fixed speed, or a curve of your own with dots you drag.
+- **By itself, if you want:** cool while Xcode builds or while a closed Mac stays awake,
+  quiet while Afterglow is on Night.
+- **Safe:** the fans go back to macOS when Bellboy quits, crashes or hangs, and when the
+  chip reaches 95° on anything less than full speed. No speed is ever below a fan's own minimum.
+- **Seeing needs no password, setting does, once.** macOS only lets an admin set fans,
+  so a tiny helper does that one thing and nothing else. Settings removes it again.
+
+<details>
+<summary>Breeze in Settings</summary>
+<p align="center"><img src=".github/readme/settings-breeze.png" alt="Breeze's page in Bellboy's Settings, with both fans, the temperatures and the fan curve" width="720"></p>
+</details>
 
 ## Gallery
 
@@ -170,9 +202,10 @@ recorded.
 | Shortcut | Does |
 | --- | --- |
 | <kbd>⌃</kbd><kbd>⌥</kbd><kbd>A</kbd> | Keep Awake on or off |
-| <kbd>⌃</kbd><kbd>⌥</kbd><kbd>S</kbd> | Clean Screen: gray screens, keyboard and trackpad locked |
+| <kbd>⌃</kbd><kbd>⌥</kbd><kbd>S</kbd> | Clean Screen: covered screens, keyboard and trackpad locked |
 | <kbd>⌃</kbd><kbd>⌥</kbd><kbd>M</kbd> | Open or close the mirror |
 | <kbd>⌃</kbd><kbd>⌥</kbd><kbd>B</kbd> | Open the Blink bar |
+| <kbd>⌃</kbd><kbd>⌥</kbd><kbd>F</kbd> | Fans at full speed, and back |
 
 Every shortcut can be changed in Settings. For Shortcuts, Raycast or a script:
 
@@ -183,10 +216,14 @@ Every shortcut can be changed in Settings. For Shortcuts, Raycast or a script:
 | `bellboy://keep-awake?until=18:30` | Keep Awake until 18:30 |
 | `bellboy://mirror` | Open or close the mirror |
 | `bellboy://clean-screen` | Lock the keyboard and trackpad to wipe the screen |
+| `bellboy://fans/auto`, `/max` | Give the fans to macOS, or run them at full speed |
+| `bellboy://fans/preset?name=quiet` | Pick `quiet`, `balanced`, `cool` or `my-curve` |
 
 ## Privacy
 
-Bellboy makes no network requests. Everything it looks at stays on your Mac:
+Everything Bellboy looks at stays on your Mac. It goes online for one thing only: once a
+day it asks GitHub whether there's a new version, and sends nothing about you or your Mac
+with it. Switch that off in **Settings › General** and it makes no network requests at all.
 
 - **Camera:** only while the mirror is open. Photos are taken only when you press
   Space, and go to the clipboard and, if you like, to Pictures.
@@ -207,8 +244,25 @@ macOS 26 or later, on Apple silicon and Intel.
 
 You only do step 3 once. Bellboy isn't notarized by Apple yet, because that needs a
 paid developer account. Every release is signed with the same certificate, so macOS
-keeps Bellboy's permissions when you update. Bellboy doesn't update itself yet: to
-update, download the new version and drag it over the old one.
+keeps Bellboy's permissions when you update.
+
+### Updates
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/update-dark.jpg">
+    <img src=".github/readme/update-light.jpg" alt="The card at the top of the panel when there is a new version: Bellboy 2.1 is here, a link to what's new, one Update button, and a switch to update by itself from now on" width="900">
+  </picture>
+</p>
+
+From 2.0 on, Bellboy updates itself. When there's a new version, it's at the top of the
+panel: click **Update**, and a moment later Bellboy is back, with Keep Awake carrying on
+where it was. Or let it do that by itself, while you're away from your Mac.
+
+Bellboy only installs what is signed with its own update key, and checks that before it
+opens the download. Never with the lid closed, so a Mac that's busy stays awake.
+
+Coming from 1.6 or older? Download 2.0 and drag it over the old one, one last time.
 
 ### Build it yourself
 
@@ -235,21 +289,30 @@ remove it.
 
 ```mermaid
 flowchart LR
-    App["Bellboy app<br/>icon · menu · Settings · shortcuts"]
+    App["Bellboy app<br/>icon · panel · Settings · shortcuts"]
     App --> Sleepless["🌙 Sleepless"]
     App --> Afterglow["🌅 Afterglow"]
     App --> Vanity["🪞 Vanity"]
     App --> Blink["👁 Blink"]
+    App --> Breeze["🍃 Breeze"]
     Sleepless --> Core["BellboyCore"]
     Afterglow --> Core
     Vanity --> Core
     Blink --> Core
+    Breeze --> Core
+    Breeze --> Fans["FanControl"]
+    Helper["Fan helper<br/>runs as root"] --> Fans
+    Breeze -. "asks it to set the fans" .-> Helper
 ```
 
 One app and one Swift package, `Packages/BellboyKit`, with a module per part. Each
-part brings its own settings, menu section, Settings page, shortcuts and tests, and
+part brings its own settings, card in the panel, Settings page, shortcuts and tests, and
 depends only on `BellboyCore`, never on another part. A new part is a new module that
 conforms to `BellboyModule`, plus one line in the app.
+
+The fan helper (`Helper/`) is the only code that ever runs as root. It understands two
+lines, `hold <speeds>` and `auto`, keeps every speed inside the fan's own range, and
+gives the fans back when the line to Bellboy closes or goes quiet.
 
 ```bash
 swift test --package-path Packages/BellboyKit
@@ -261,6 +324,9 @@ swift test --package-path Packages/BellboyKit
   private Apple frameworks, so Bellboy isn't sandboxed and isn't for the App Store.
   Each one is looked up while Bellboy runs: if a macOS update removes one, Bellboy
   turns that feature off instead of crashing.
+- Breeze reads and sets the fans through the Mac's SMC, which Apple doesn't document. It
+  was made on an M5 Pro; other Macs may name things differently. If a fan can't be set or
+  no temperature can be read, Breeze says so and leaves the fans to macOS.
 - Bellboy isn't notarized yet, so the first launch takes the extra step above. A
   release is made with `Tools/release.sh`.
 - Monitors on an M1's built-in HDMI port, and behind some hubs, don't answer over the
@@ -274,8 +340,8 @@ Bellboy borrows ideas from apps I love:
 [Hidden Bar](https://github.com/dwarvesf/hidden),
 [Ice](https://github.com/jordanbaird/Ice),
 [MonitorControl](https://github.com/MonitorControl/MonitorControl),
-[BetterDisplay](https://github.com/waydabber/BetterDisplay) and
-[Lunar](https://lunar.fyi). If you want one of these things done properly, use them.
+[BetterDisplay](https://github.com/waydabber/BetterDisplay),
+[Lunar](https://lunar.fyi) and [Stats](https://github.com/exelban/stats). If you want one of these things done properly, use them.
 
 The setup's look and several of its controls (buttons, tiles with live switches, the speech
 bubble, the step dots) follow the welcome tour of [Tabbit](https://github.com/platret/tabbit)

@@ -33,11 +33,19 @@ final class MenuBarHider {
     @ObservationIgnored let bar = BlinkBar()
     /// Where Bellboy's own icon is, for when the bar opens from the shortcut.
     @ObservationIgnored var anchor: () -> NSRect = { .zero }
-    /// What a click on Bellboy's own icon does (it opens the menu), for clicks macOS holds back while icons are hidden.
+    /// What a click on Bellboy's own icon does (it opens the panel), for clicks macOS holds back while icons are hidden.
     @ObservationIgnored var iconClicked: () -> Void = {}
 
-    init(settings: BlinkSettings) {
+    /// True in test runs: icons only seem to hide, and the hidden apps are made up.
+    @ObservationIgnored private let pretends: Bool
+
+    init(settings: BlinkSettings, pretends: Bool = false) {
         self.settings = settings
+        self.pretends = pretends
+        if pretends {
+            isShowing = false
+            settings.hiddenApps = BarApp.samples.map(\.id)
+        }
         bar.open = { [weak self] id in self?.reveal(id) }
         bar.showAll = { [weak self] in self?.show(all: true) }
     }
@@ -95,6 +103,7 @@ final class MenuBarHider {
 
     /// The hidden apps that are open right now, for the bar.
     var hiddenBarApps: [BarApp] {
+        guard !pretends else { return BarApp.samples }
         let hidden = Set(settings.hiddenApps)
         var seen = Set<String>()
         return NSWorkspace.shared.runningApplications.compactMap { app -> BarApp? in
@@ -107,7 +116,7 @@ final class MenuBarHider {
     /// Shows the icons and, with Accessibility allowed, opens this app's icon as if you clicked it.
     func reveal(_ id: String) {
         show()
-        guard MenuExtras.allowed, let app = NSRunningApplication.runningApplications(withBundleIdentifier: id).first else { return }
+        guard !pretends, MenuExtras.allowed, let app = NSRunningApplication.runningApplications(withBundleIdentifier: id).first else { return }
         let pid = app.processIdentifier
         // Give the menu bar a moment to put the icon back before pressing it.
         Task {
@@ -123,6 +132,7 @@ final class MenuBarHider {
     func show(all: Bool = false, timer: Bool = true) {
         isShowing = true
         isShowingAll = all || isShowingAll
+        guard !pretends else { return }
         if let assertion {
             AssessmentMode.invalidate(assertion)
             self.assertion = nil
@@ -136,6 +146,7 @@ final class MenuBarHider {
 
     /// `userAsked` is true when you clicked ‹ or pressed the shortcut, rather than a timer hiding things again.
     func hide(userAsked: Bool = false) {
+        guard !pretends else { isShowing = false; return }
         guard running else { return }
         hideTimer?.invalidate()
         guard usesAppList else {

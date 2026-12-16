@@ -4,12 +4,17 @@ import IOKit
 
 /// Small facts about the Mac that several parts need.
 public nonisolated enum Mac {
-    public static var lidClosed: Bool {
+    public static var lidClosed: Bool { lidState ?? false }
+
+    /// True for a MacBook, open or closed.
+    public static var hasLid: Bool { lidState != nil }
+
+    /// Nil on a Mac without a lid.
+    private static var lidState: Bool? {
         let root = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))
-        guard root != 0 else { return false }
+        guard root != 0 else { return nil }
         defer { IOObjectRelease(root) }
-        let value = IORegistryEntryCreateCFProperty(root, "AppleClamshellState" as CFString, kCFAllocatorDefault, 0)
-        return (value?.takeRetainedValue() as? Bool) ?? false
+        return IORegistryEntryCreateCFProperty(root, "AppleClamshellState" as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? Bool
     }
 
     /// A real screen besides the MacBook's own. Bellboy's invisible screen doesn't count.

@@ -28,7 +28,7 @@ struct SleeplessPage: View {
         } header: {
             Text("When you turn it on")
         } footer: {
-            Text("The length is what the switch in the menu uses. Keep Awake For in the menu also has Until a Time, While an App Is Open, and Add Time while one is running. Locking the screen pauses Keep Awake instead of ending it.").foregroundStyle(.secondary)
+            Text("The switch in the panel uses this length. The panel has the others next to it, and ⋯ has Until a Time, While an App Is Open, and adding time while one is running. Locking the screen pauses Keep Awake instead of ending it.").foregroundStyle(.secondary)
         }
 
         Section {

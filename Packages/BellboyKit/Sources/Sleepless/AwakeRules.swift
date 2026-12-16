@@ -2,7 +2,7 @@ import Foundation
 import BellboyCore
 
 /// How long a "Keep awake" session you start yourself runs.
-nonisolated enum AwakeLength: String, CaseIterable, Identifiable {
+nonisolated enum AwakeLength: String, CaseIterable, Identifiable, Codable {
     case quarterHour, halfHour, hour, twoHours, fourHours, eightHours, noLimit, whileClaudeWorks
 
     var id: String { rawValue }
@@ -40,6 +40,35 @@ nonisolated enum SessionKind: Equatable {
     case until(Date)
     /// Until this app quits.
     case app(id: String, name: String)
+}
+
+/// A session to carry on with after Bellboy restarts for an update.
+nonisolated struct AwakeResume: Codable, Equatable {
+    var length: AwakeLength?
+    var until: Date?
+    var app: String?
+    var appName: String?
+    var end: Date?
+    var saved: Date
+
+    init(_ kind: SessionKind, end: Date?, saved: Date) {
+        self.end = end
+        self.saved = saved
+        switch kind {
+        case .length(let length): self.length = length
+        case .until(let date): until = date
+        case .app(let id, let name): (app, appName) = (id, name)
+        }
+    }
+
+    /// Only right after it was saved. A session from before lunch is not what you want when you open Bellboy again.
+    func kind(now: Date) -> SessionKind? {
+        guard (0..<300).contains(now.timeIntervalSince(saved)), end.map({ $0 > now }) ?? true else { return nil }
+        if let length { return .length(length) }
+        if let until { return .until(until) }
+        if let app { return .app(id: app, name: appName ?? "the app") }
+        return nil
+    }
 }
 
 /// Things that can keep the Mac awake without you pressing the switch.
@@ -160,6 +189,20 @@ nonisolated enum AwakeRules {
     static func countdown(to end: Date, now: Date) -> String {
         let minutes = max(0, Int(((end.timeIntervalSince(now) - 0.5) / 60).rounded(.up)))
         return "\(minutes / 60):" + String(format: "%02d", minutes % 60)
+    }
+
+    /// "1 h 12 min left" for the panel, rounded up like the countdown, so the two never disagree.
+    static func timeLeft(to end: Date, now: Date) -> String {
+        let minutes = max(0, Int(((end.timeIntervalSince(now) - 0.5) / 60).rounded(.up)))
+        let hours = minutes / 60, rest = minutes % 60
+        if hours == 0 { return "\(minutes) min left" }
+        return rest == 0 ? "\(hours) h left" : "\(hours) h \(rest) min left"
+    }
+
+    /// The next full quarter hour at or after this time.
+    static func roundedUp(_ date: Date, to minutes: Int = 15) -> Date {
+        let step = TimeInterval(minutes * 60)
+        return Date(timeIntervalSinceReferenceDate: (date.timeIntervalSinceReferenceDate / step).rounded(.up) * step)
     }
 
     static func status(_ kind: SessionKind, end: Date?, formatter: (Date) -> String) -> String {

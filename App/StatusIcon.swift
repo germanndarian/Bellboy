@@ -6,9 +6,11 @@ import AppKit
 enum StatusIcon {
     nonisolated enum State { case off, awake, lidClosed }
 
-    static func image(_ state: State) -> NSImage {
-        let image = NSImage(size: NSSize(width: 22, height: 16), flipped: true) { _ in
+    /// With a `fan`, a small one stands next to the icon, turned by that many degrees.
+    static func image(_ state: State, fan: Double? = nil) -> NSImage {
+        let image = NSImage(size: NSSize(width: fan == nil ? 22 : 40, height: 16), flipped: true) { _ in
             draw(state, color: .black)
+            if let fan { drawFan(turned: fan, color: .black) }
             return true
         }
         // A template image lets macOS pick black or white to suit the menu bar.
@@ -82,5 +84,23 @@ enum StatusIcon {
 
     nonisolated private static func circle(_ center: NSPoint, _ radius: CGFloat) -> NSBezierPath {
         NSBezierPath(ovalIn: NSRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
+    }
+
+    /// Three blades around a hub, 14 points wide.
+    nonisolated static func drawFan(turned degrees: Double, color: NSColor) {
+        color.set()
+        let middle = NSPoint(x: 32, y: 8)
+        for blade in 0..<3 {
+            let path = NSBezierPath()
+            path.move(to: .zero)
+            path.curve(to: NSPoint(x: 3.4, y: -6.4), controlPoint1: NSPoint(x: -2.6, y: -3), controlPoint2: NSPoint(x: -1, y: -7.6))
+            path.curve(to: .zero, controlPoint1: NSPoint(x: 5.4, y: -4.6), controlPoint2: NSPoint(x: 2.8, y: -2))
+            path.close()
+            let turn = AffineTransform(translationByX: middle.x, byY: middle.y)
+            path.transform(using: AffineTransform(rotationByDegrees: degrees + Double(blade) * 120))
+            path.transform(using: turn)
+            path.fill()
+        }
+        NSBezierPath(ovalIn: NSRect(x: middle.x - 1.5, y: middle.y - 1.5, width: 3, height: 3)).fill()
     }
 }

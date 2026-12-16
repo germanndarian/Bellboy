@@ -3,7 +3,10 @@
 # same identity as Tools/install.sh, so macOS keeps Bellboy's permissions from one version to the next.
 #
 #   Tools/release.sh            builds dist/Bellboy-<version>.dmg and checks it
-#   Tools/release.sh --publish  also tags v<version> on GitHub and publishes the release with the disk image
+#   Tools/release.sh --publish  also tags v<version> on GitHub and publishes the release with the disk image and
+#                               appcast.xml, the signed list that tells installed Bellboys about it
+#
+# Every release needs its appcast.xml: installed Bellboys ask for the one next to the newest release.
 #
 # The version is MARKETING_VERSION in project.yml. Raise it (and CURRENT_PROJECT_VERSION) before a new release.
 #
@@ -13,6 +16,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 NAME="Bellboy Local Signing"
+UPDATE_KEY="Bellboy updates"
 KEYCHAIN="$HOME/Library/Keychains/bellboy-signing.keychain-db"
 REPO=germanndarian/Bellboy
 PUBLISH=false
@@ -22,6 +26,8 @@ VERSION=$(sed -n 's/^ *MARKETING_VERSION: *"\(.*\)"/\1/p' project.yml)
 BUILD=$(sed -n 's/^ *CURRENT_PROJECT_VERSION: *"\(.*\)"/\1/p' project.yml)
 [ -n "$VERSION" ] && [ -n "$BUILD" ] || { echo "No MARKETING_VERSION or CURRENT_PROJECT_VERSION in project.yml."; exit 1; }
 TAG="v$VERSION"
+# "See what's new" in the panel opens the release page, so it has to say something about this version.
+grep -q "^## New in $VERSION\$" Tools/whats-new.md || { echo "Tools/whats-new.md isn't about $VERSION yet."; exit 1; }
 DMG="dist/Bellboy-$VERSION.dmg"
 
 if ! { [ -f "$KEYCHAIN" ] && security find-identity -p codesigning "$KEYCHAIN" | grep -q "$NAME"; }; then
@@ -38,6 +44,10 @@ if $PUBLISH; then
     if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
         echo "$TAG is already released. Raise MARKETING_VERSION in project.yml first."
         exit 1
+    fi
+    # A draft left over from a run that failed halfway. Nobody has seen it.
+    if [ "$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft 2>/dev/null)" = "true" ]; then
+        gh release delete "$TAG" --repo "$REPO" --yes
     fi
 fi
 
@@ -56,11 +66,11 @@ xcodebuild -project Bellboy.xcodeproj -scheme Bellboy -configuration Release -de
 APP="$WORK/build/Build/Products/Release/Bellboy.app"
 [ -d "$APP" ] || { echo "The build failed."; exit 1; }
 ARCHS=$(lipo -archs "$APP/Contents/MacOS/Bellboy")
+FANS_ARCHS=$(lipo -archs "$APP/Contents/MacOS/BellboyFans")
+[ "$FANS_ARCHS" = "$ARCHS" ] || { echo "The fan helper is built for $FANS_ARCHS, not $ARCHS."; exit 1; }
 [[ "$ARCHS" == *arm64* && "$ARCHS" == *x86_64* ]] || { echo "Expected a universal app, got: $ARCHS"; exit 1; }
 
-security unlock-keychain -p "" "$KEYCHAIN"
-codesign --force --sign "$NAME" --keychain "$KEYCHAIN" "$APP" 2>/dev/null
-codesign --verify --strict --deep "$APP"
+Tools/sign.sh "$APP"
 # Every release must carry the same designated requirement, or users lose their permissions on update.
 REQUIREMENT=$(codesign -d -r- "$APP" 2>&1)
 [[ "$REQUIREMENT" == *'identifier "com.germanndarian.bellboy"'* && "$REQUIREMENT" == *"certificate leaf = H"* ]] \
@@ -111,11 +121,41 @@ SIZE=$(du -h "$DMG" | cut -f1 | tr -d ' ')
 echo "Made $DMG ($SIZE, $ARCHS)."
 echo "SHA-256: $SHA"
 
+# The list of versions installed Bellboys look at, with only this one in it. The download and the list are both signed
+# with the update key in the login keychain ("Bellboy updates"), and Bellboy installs nothing that isn't.
+SIGN_UPDATE="$WORK/build/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update"
+APPCAST=dist/appcast.xml
+SIGNATURE=$("$SIGN_UPDATE" --account "$UPDATE_KEY" "$DMG")
+[[ "$SIGNATURE" == *sparkle:edSignature=* ]] || { echo "Couldn't sign the update: $SIGNATURE"; exit 1; }
+cat > "$APPCAST" <<XML
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Bellboy</title>
+    <sparkle:bundleIdentifier>com.germanndarian.bellboy</sparkle:bundleIdentifier>
+    <item>
+      <title>Bellboy $VERSION</title>
+      <link>https://github.com/$REPO/releases/tag/$TAG</link>
+      <pubDate>$(LC_ALL=C date -u "+%a, %d %b %Y %H:%M:%S +0000")</pubDate>
+      <sparkle:version>$BUILD</sparkle:version>
+      <sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://github.com/$REPO/releases/download/$TAG/Bellboy-$VERSION.dmg" type="application/x-apple-diskimage" $SIGNATURE />
+    </item>
+  </channel>
+</rss>
+XML
+"$SIGN_UPDATE" --account "$UPDATE_KEY" "$APPCAST" >/dev/null
+"$SIGN_UPDATE" --account "$UPDATE_KEY" --verify "$APPCAST" >/dev/null || { echo "The list of versions isn't signed right."; exit 1; }
+echo "Made $APPCAST."
+
 $PUBLISH || { echo "Not published. Run with --publish to put it on GitHub."; exit 0; }
 
 NOTES="$WORK/notes.md"
 cat > "$NOTES" <<NOTES
-Bellboy $VERSION for macOS 26 or later, on Apple silicon and Intel.
+$(cat Tools/whats-new.md)
+
+For macOS 26 or later, on Apple silicon and Intel.
 
 ### Install
 
@@ -133,12 +173,29 @@ It also uses a few private macOS calls (for monitor brightness, the lock screen,
 invisible screen that keeps a closed Mac unlocked), so it can never be in the App Store. If a macOS update removes
 one of them, Bellboy turns that feature off instead of crashing.
 
-Bellboy doesn't update itself yet: to update, download the new version and drag it over the old one.
+From version 2.0 on, Bellboy updates itself: one click in its panel, or by itself if you switch that on in
+Settings › General. Coming from 1.6 or older, download this one and drag it over the old one, one last time.
 
 SHA-256 of the disk image: \`$SHA\`
 NOTES
 
-git tag -a "$TAG" -m "Bellboy $VERSION"
+# As a draft first: nobody sees it until the disk image and the list of versions are both there. A release without
+# appcast.xml would leave every installed Bellboy without updates.
+gh release create "$TAG" "$DMG" "$APPCAST" --repo "$REPO" --draft --title "Bellboy $VERSION" --notes-file "$NOTES" >/dev/null
+UPLOADED=$(gh release view "$TAG" --repo "$REPO" --json assets --jq '[.assets[] | select(.state == "uploaded") | .name] | sort | join(" ")')
+[ "$UPLOADED" = "Bellboy-$VERSION.dmg appcast.xml" ] \
+    || { echo "The draft has \"$UPLOADED\" instead of both files. Nothing is published. Run this again."; exit 1; }
+git tag -f -a "$TAG" -m "Bellboy $VERSION"
 git push -q origin "$TAG"
-gh release create "$TAG" "$DMG" --repo "$REPO" --title "Bellboy $VERSION" --notes-file "$NOTES"
+gh release edit "$TAG" --repo "$REPO" --draft=false --latest >/dev/null \
+    || { echo "The tag and the draft are there, but publishing failed. Finish with: gh release edit $TAG --repo $REPO --draft=false --latest"; exit 1; }
 echo "Published https://github.com/$REPO/releases/tag/$TAG"
+
+# What installed Bellboys will really get from now on.
+for TRY in 1 2 3 4 5 6; do
+    curl -fsSL "https://github.com/$REPO/releases/latest/download/appcast.xml" -o "$WORK/live.xml" && cmp -s "$WORK/live.xml" "$APPCAST" \
+        && { echo "Installed Bellboys can see $VERSION."; exit 0; }
+    sleep 5
+done
+echo "The list of versions on GitHub isn't the new one yet. Check https://github.com/$REPO/releases/latest/download/appcast.xml"
+exit 1

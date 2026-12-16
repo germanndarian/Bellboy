@@ -1,0 +1,14 @@
+## New in 2.0
+
+**A panel instead of a menu.** Laid out like Control Center, to be read at a glance. The bellboy sleeps while your Mac
+may sleep, and is wide awake while he keeps it up, with the time that's left beside him. Every length is one click,
+the brightness bars are big enough to grab anywhere, and your hidden icons stand there as icons.
+
+**Breeze, a fifth part, for your fans.** See how fast they spin and how warm your Mac is. Leave them to macOS, pick
+Quiet, Balanced, Cool or Full, set a speed, or draw your own curve. macOS takes them back when Bellboy quits or
+crashes. Only on Macs with fans. Setting them asks for your password once.
+
+**Bellboy updates itself.** One click at the top of the panel, or by itself while you're away. Keep Awake carries on
+afterwards. He looks once a day and sends nothing about you; Settings › General has the switches.
+
+**Clean Screen's new look** from 1.6 is in here too: dark glass, with the bellboy keeping watch.

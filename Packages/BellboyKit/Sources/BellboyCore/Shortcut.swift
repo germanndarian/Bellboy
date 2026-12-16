@@ -27,7 +27,4 @@ public nonisolated struct Shortcut: Codable, Equatable, Hashable, Sendable {
         if flags.contains(.command) { text += "⌘" }
         return text + label
     }
-
-    /// What NSMenuItem wants as its key: a lowercase letter, or a space.
-    public var menuKey: String { label == "Space" ? " " : label.lowercased() }
 }

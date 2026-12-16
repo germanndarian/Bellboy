@@ -144,7 +144,7 @@ struct SetupView: View {
         switch model.current {
         case .welcome:
             BubbleLine(title: "Welcome to Bellboy",
-                       text: "I'm your bellboy. I keep your Mac awake, mind your screens, hold up a mirror and tidy your menu bar.")
+                       text: "I'm your bellboy. I keep your Mac awake, mind your screens\(hasFans ? " and fans" : ""), hold up a mirror and tidy your menu bar.")
         case .parts:
             BubbleLine(title: "Pick your helpers", text: "Switch on the ones you'd like. You can change this any time in Settings.")
         case .grants:
@@ -155,6 +155,8 @@ struct SetupView: View {
             BubbleLine(title: nil, text: "I'm on duty up there now. Click my icon whenever you need me.")
         }
     }
+
+    private var hasFans: Bool { model.modules.contains { $0.info.id == "breeze" } }
 
     private var grantsLine: BubbleLine {
         if let step = model.waitingGrant {
@@ -179,12 +181,12 @@ struct SetupView: View {
             return pointer ?? .zero
         case .parts:
             let position = hovered.flatMap { id in model.modules.firstIndex { $0.info.id == id } }
-            return position.map(tileGaze) ?? CGSize(width: 0.5, height: 0.9)
+            return position.map { tileGaze($0, columns: partColumns) } ?? CGSize(width: 0.5, height: 0.9)
         case .grants:
             if model.waitingGrant != nil { return CGSize(width: 0.9, height: -0.7) }
             let id = hovered ?? model.nextGrant?.id
             let position = id.flatMap { id in model.grants.firstIndex { $0.id == id } }
-            return position.map(tileGaze) ?? .zero
+            return position.map { tileGaze($0) } ?? .zero
         case .step:
             return CGSize(width: 0.6, height: 0.9)
         case .finish:
@@ -192,10 +194,17 @@ struct SetupView: View {
         }
     }
 
-    /// Tiles stand in two columns under him: the left one is straight down, the right one down and across.
-    private func tileGaze(_ position: Int) -> CGSize {
-        position % 2 == 0 ? CGSize(width: 0.15, height: 1) : CGSize(width: 0.95, height: 0.75)
+    /// Tiles stand in columns under him: the left one is straight down, the others down and across.
+    private func tileGaze(_ position: Int, columns: Int = 2) -> CGSize {
+        switch position % columns {
+        case 0: CGSize(width: 0.15, height: 1)
+        case columns - 1: CGSize(width: 0.95, height: 0.75)
+        default: CGSize(width: 0.6, height: 0.9)
+        }
     }
+
+    /// Up to four parts stand in two columns. A fifth needs a third one.
+    private var partColumns: Int { model.modules.count > 4 ? 3 : 2 }
 
     /// He tips his cap, hops and smiles for a moment.
     private func cheer(after delay: Double = 0) {
@@ -251,9 +260,9 @@ struct SetupView: View {
 
     private var parts: some View {
         StageColumn(top: 186) {
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 14) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: partColumns), spacing: 14) {
                 ForEach(Array(model.modules.enumerated()), id: \.element.info.id) { position, module in
-                    PartTile(info: module.info, isOn: model.isOn(module)) {
+                    PartTile(info: module.info, isOn: model.isOn(module), height: partColumns == 2 ? 120 : 130) {
                         model.set(module, on: !model.isOn(module))
                         hop += 1
                     }
@@ -265,16 +274,16 @@ struct SetupView: View {
     }
 
     /// Everything the parts need, as tiles. Up to two stand side by side at full height; more share the
-    /// room in two rows.
+    /// room in two rows, and more than four in three low ones.
     private var grants: some View {
         let steps = model.grants
-        let compact = steps.count > 2
-        return StageColumn(top: 186) {
+        let compact = steps.count > 2, low = steps.count > 4
+        return StageColumn(top: low ? 182 : 186) {
             VStack(alignment: .leading, spacing: 16) {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 14) {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: low ? 10 : 14) {
                     ForEach(Array(steps.enumerated()), id: \.element.id) { position, step in
                         GrantTile(step: step, done: model.isDone(step), waiting: model.isWaiting(step),
-                                  isNext: model.nextGrant?.id == step.id, compact: compact,
+                                  isNext: model.nextGrant?.id == step.id, compact: compact, low: low,
                                   isLooking: looking == step.id,
                                   press: { model.press(step) },
                                   look: { looking = looking == step.id ? nil : step.id })
@@ -431,6 +440,7 @@ private struct StageColumn<Content: View>: View {
 private struct PartTile: View {
     let info: ModuleInfo
     let isOn: Bool
+    let height: CGFloat
     let flip: () -> Void
 
     var body: some View {
@@ -456,7 +466,7 @@ private struct PartTile: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .topLeading)
-            .frame(height: 120)
+            .frame(height: height)
             .setupSheet(isOn: isOn)
             .animation(.spring(response: 0.35, dampingFraction: 0.8), value: isOn)
         }
@@ -477,6 +487,8 @@ private struct GrantTile: View {
     let waiting: Bool
     let isNext: Bool
     let compact: Bool
+    /// The smallest of the three sizes: the symbol stands next to the title, and the action is only words.
+    let low: Bool
     /// True while this step's live look is showing.
     let isLooking: Bool
     let press: () -> Void
@@ -489,7 +501,7 @@ private struct GrantTile: View {
     @State private var checkBounce = 0
 
     var body: some View {
-        Button { done ? look() : press() } label: { tile }
+        Button { done ? look() : press() } label: { if low { lowTile } else { tile } }
             .buttonStyle(SetupTileButtonStyle())
             .background {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -510,6 +522,54 @@ private struct GrantTile: View {
             .accessibilityLabel("\(step.title), \(done ? "on" : "off")")
             .accessibilityHint(done ? "" : step.button ?? "")
             .accessibilityAddTraits(.isButton)
+    }
+
+    private var lowTile: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 8) {
+                Image(systemName: done ? step.doneSymbol ?? step.symbol : step.symbol)
+                    .font(.system(size: 14))
+                    .foregroundStyle(done ? AnyShapeStyle(SetupPalette.positive) : AnyShapeStyle(.primary))
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: 22)
+                Text(step.title)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                Spacer(minLength: 4)
+                LiveSwitch(isOn: done)
+            }
+            Text(step.summary)
+                .font(.system(size: 11.5))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.leading)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.top, 3)
+            Spacer(minLength: 4)
+            HStack(spacing: 6) {
+                if done {
+                    Image(systemName: "checkmark.circle.fill").symbolEffect(.bounce, value: checkBounce)
+                    Text(step.doneView == nil ? "Switched on." : isLooking ? "Hide" : "Switched on. Take a look")
+                } else if waiting {
+                    ProgressView().controlSize(.mini)
+                    Text("Waiting for you.")
+                } else {
+                    Text(step.button ?? "Allow")
+                    Image(systemName: "chevron.right").font(.system(size: 9, weight: .bold))
+                }
+            }
+            .font(.system(size: 12.5, weight: .semibold))
+            .foregroundStyle(done ? AnyShapeStyle(SetupPalette.positive) : isNext && !waiting ? AnyShapeStyle(SetupPalette.uniformText) : AnyShapeStyle(.secondary))
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .frame(height: 94)
+        .setupSheet(isOn: done)
+        .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.62), value: done)
+        .animation(.easeOut(duration: 0.15), value: waiting)
     }
 
     private var tile: some View {
