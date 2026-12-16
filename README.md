@@ -27,7 +27,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.jpg">
-    <img src=".github/readme/banner-light.jpg" alt="Bellboy, a small red bellboy, says hi and that he looks after four small jobs from one menu bar icon, next to his menu with Keep Awake, a brightness slider, Mirror and Hidden Icons" width="900">
+    <img src=".github/readme/banner-light.jpg" alt="Bellboy, a small red bellboy, says hi and that he looks after four small jobs from one menu bar icon, next to his menu with Keep Awake, a brightness slider, Day, Evening and Night, Mirror and Hidden Icons" width="900">
   </picture>
 </p>
 
