@@ -95,6 +95,9 @@ swift test --package-path Packages/BellboyKit
   it back on if Bellboy quits or crashes.
 - The lid-closed setup only ever allows `pmset -a disablesleep 1` and `0`.
   Don't widen that sudo rule.
+- Clean Screen must never leave the keyboard or trackpad locked: its lock is an
+  event tap macOS drops when the process dies, and it ends by itself after five
+  minutes and when the screen locks, sleeps or changes. Keep all of that.
 - "Stay unlocked with the lid closed" only switches on after Touch ID (or the
   Mac's password where Touch ID isn't set up). Its invisible screen exists
   only while Sleepless covers the lid, and goes away when Bellboy ends.

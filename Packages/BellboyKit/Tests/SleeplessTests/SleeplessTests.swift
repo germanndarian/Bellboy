@@ -1,4 +1,5 @@
 import AppKit
+import CoreGraphics
 import Testing
 import BellboyCore
 @testable import Sleepless
@@ -44,14 +45,26 @@ struct AwakeRulesTests {
         #expect(AwakeRules.mayHoldLid(power: plugged, limits: AwakeLimits(lidOnlyPluggedIn: true)))
     }
 
+    @Test func cleaningLocksKeysButLetsYouReachTheButton() {
+        func swallows(_ type: CGEventType, _ flags: CGEventFlags = []) -> Bool { CleaningMode.swallows(type.rawValue, flags: flags) }
+        #expect(swallows(.keyDown))
+        #expect(swallows(.scrollWheel))
+        #expect(swallows(.rightMouseDown))
+        #expect(!swallows(.mouseMoved))
+        #expect(!swallows(.leftMouseDown))
+        #expect(!swallows(.leftMouseUp))
+        // Pressing ⌘ is swallowed. Letting go of the shortcut's keys is not, so none stays stuck.
+        #expect(swallows(.flagsChanged, .maskCommand))
+        #expect(!swallows(.flagsChanged))
+    }
+
     @Test func screensStayOnOnlyWhenTheyAreUseful() {
-        func holds(manual: Bool = true, wanted: Bool = true, off: Bool = false, shut: Bool = false, external: Bool = false) -> Bool {
-            AwakeRules.holdsScreens(manual: manual, wanted: wanted, screensOff: off, power: PowerState(lidClosed: shut), hasExternalDisplay: external)
+        func holds(manual: Bool = true, wanted: Bool = true, shut: Bool = false, external: Bool = false) -> Bool {
+            AwakeRules.holdsScreens(manual: manual, wanted: wanted, power: PowerState(lidClosed: shut), hasExternalDisplay: external)
         }
         #expect(holds())
         #expect(!holds(manual: false))
         #expect(!holds(wanted: false))
-        #expect(!holds(off: true))
         #expect(!holds(shut: true))
         #expect(holds(shut: true, external: true))
     }

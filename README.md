@@ -95,6 +95,9 @@ through all of it again.
   display is connected, you're plugged in, or on a schedule.
 - **Off by itself:** at a battery level you pick, in Low Power Mode, when a closed
   Mac gets too hot, or while the screen is locked.
+- **Clean Screen:** the screens turn gray and the keyboard and trackpad lock, so you
+  can wipe them. One button in the middle ends it, and it ends by itself after five
+  minutes. It needs Accessibility.
 - **Safe:** if Bellboy quits or crashes, a small helper switches sleep back on and a
   closed Mac goes to sleep.
 
@@ -167,7 +170,7 @@ recorded.
 | Shortcut | Does |
 | --- | --- |
 | <kbd>⌃</kbd><kbd>⌥</kbd><kbd>A</kbd> | Keep Awake on or off |
-| <kbd>⌃</kbd><kbd>⌥</kbd><kbd>S</kbd> | Turn the screens off while the Mac keeps running |
+| <kbd>⌃</kbd><kbd>⌥</kbd><kbd>S</kbd> | Clean Screen: gray screens, keyboard and trackpad locked |
 | <kbd>⌃</kbd><kbd>⌥</kbd><kbd>M</kbd> | Open or close the mirror |
 | <kbd>⌃</kbd><kbd>⌥</kbd><kbd>B</kbd> | Open the Blink bar |
 
@@ -179,7 +182,7 @@ Every shortcut can be changed in Settings. For Shortcuts, Raycast or a script:
 | `bellboy://keep-awake?minutes=90` | Keep Awake for 90 minutes |
 | `bellboy://keep-awake?until=18:30` | Keep Awake until 18:30 |
 | `bellboy://mirror` | Open or close the mirror |
-| `bellboy://screens-off` | Turn the screens off |
+| `bellboy://clean-screen` | Lock the keyboard and trackpad to wipe the screen |
 
 ## Privacy
 

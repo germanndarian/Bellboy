@@ -124,7 +124,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .awakeFor(let minutes): if general.isOn(sleepless.info) { sleepless.keepAwake(minutes: minutes) }
             case .awakeUntil(let hour, let minute): if general.isOn(sleepless.info) { sleepless.keepAwake(hour: hour, minute: minute) }
             case .mirror: if general.isOn(vanity.info) { vanity.toggle() }
-            case .screensOff: if general.isOn(sleepless.info) { sleepless.turnScreensOff() }
+            case .cleanScreen: if general.isOn(sleepless.info) { sleepless.cleanScreen() }
             case .settings: showSettings(nil)
             }
         }
