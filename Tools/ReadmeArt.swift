@@ -153,8 +153,8 @@ struct MenuBarStrip<Leading: View>: View {
 
 /// The bellboy introduces himself; his menu stands open beside him.
 struct Banner: View {
-    static let size = CGSize(width: 900, height: 470)
-    private let bellhop = CGPoint(x: 130, y: 221)
+    static let size = CGSize(width: 900, height: 420)
+    private let bellhop = CGPoint(x: 130, y: 196)
     private let side: CGFloat = 156
 
     var body: some View {
@@ -164,7 +164,7 @@ struct Banner: View {
             SpeechBubble(line: BubbleLine(title: "Hi, I'm Bellboy.", text: "I look after four small jobs on your Mac, all from one menu bar icon."),
                          tail: .leading, tailOffset: 88, titleSize: 32)
                 .frame(width: 292, alignment: .topLeading)
-                .offset(x: 232, y: 137)
+                .offset(x: 232, y: 112)
             HStack(spacing: 8) {
                 ForEach(Part.all, id: \.name) { part in
                     HStack(spacing: 6) {
@@ -179,7 +179,7 @@ struct Banner: View {
                     .overlay { Capsule().strokeBorder(SetupPalette.sheetStroke, lineWidth: 1) }
                 }
             }
-            .offset(x: 50, y: 341)
+            .offset(x: 50, y: 316)
             MenuMock()
                 .offset(x: Self.size.width - 48 - 300, y: 40)
         }
@@ -212,12 +212,14 @@ struct MenuMock: View {
                     Slider(value: 0.62)
                 }
                 .padding(.vertical, 5)
-                row("sun.max", "Day")
-                row("sunset", "Evening")
-                    .overlay(alignment: .leading) {
-                        Image(systemName: "checkmark").font(.system(size: 9, weight: .bold)).offset(x: -11)
+                HStack(spacing: 0) {
+                    ForEach([("sun.max", "Day"), ("sunset", "Evening"), ("moon", "Night")], id: \.1) { symbol, title in
+                        Label(title, systemImage: symbol).font(.system(size: 13)).frame(maxWidth: .infinity, minHeight: 24)
+                            .background(title == "Evening" ? Color.primary.opacity(0.11) : .clear, in: .rect(cornerRadius: 6, style: .continuous))
                     }
-                row("moon", "Night")
+                }
+                .background(Color.primary.opacity(0.07), in: .rect(cornerRadius: 6, style: .continuous))
+                .padding(.vertical, 4)
                 Hairline()
                 row("person.crop.square", "Mirror", keys: "⌃⌥M")
                 row("eye", "Hidden Icons", trailing: "chevron.right")

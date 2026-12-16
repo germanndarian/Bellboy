@@ -13,7 +13,7 @@ public final class AfterglowModule: NSObject, BellboyModule {
     let settings: AfterglowSettings
     let displays: DisplayController
     private var sliders: [(MenuSliderRow, CGDirectDisplayID, SliderKind)] = []
-    private var scenes: [DisplayScene: NSMenuItem] = [:]
+    private var scenes: MenuButtonRow?
 
     enum SliderKind { case brightness, contrast, volume }
 
@@ -39,7 +39,7 @@ public final class AfterglowModule: NSObject, BellboyModule {
     public func menuItems() -> [NSMenuItem] {
         displays.refreshLevels()
         sliders = []
-        scenes = [:]
+        scenes = nil
         guard !displays.items.isEmpty else { return [] }
         var items: [NSMenuItem] = [.sectionHeader(title: displays.items.count == 1 ? "Display" : "Displays")]
         for display in displays.items {
@@ -47,7 +47,7 @@ public final class AfterglowModule: NSObject, BellboyModule {
             if settings.showContrast, display.contrast != nil { items.append(slider(.symbol("circle.lefthalf.filled"), "\(display.name) contrast", display.id, .contrast)) }
             if settings.showVolume, display.volume != nil { items.append(slider(.symbol("speaker.wave.2.fill"), "\(display.name) volume", display.id, .volume)) }
         }
-        items += sceneItems()
+        items.append(sceneButtons())
         if let resolution = modeItem("Resolution", symbol: "rectangle.expand.diagonal", list: DisplayModes.sizes, title: \.sizeTitle) { items.append(resolution) }
         if let refresh = modeItem("Refresh Rate", symbol: "gauge.with.needle", list: DisplayModes.refreshRates, title: \.refreshTitle) { items.append(refresh) }
         refreshMenu()
@@ -63,7 +63,7 @@ public final class AfterglowModule: NSObject, BellboyModule {
             case .volume: row.update(display.volume ?? 0)
             }
         }
-        for (scene, item) in scenes { item.state = displays.isCurrent(scene) ? .on : .off }
+        scenes?.select(DisplayScene.allCases.firstIndex(where: displays.isCurrent))
     }
 
     private func slider(_ label: MenuSliderRow.Label, _ name: String, _ id: CGDirectDisplayID, _ kind: SliderKind) -> NSMenuItem {
@@ -83,14 +83,18 @@ public final class AfterglowModule: NSObject, BellboyModule {
         return item
     }
 
-    /// Day, Evening and Night, one row each, with a tick on the one the screens are at now.
-    private func sceneItems() -> [NSMenuItem] {
-        DisplayScene.allCases.map { scene in
-            let item = NSMenuItem(scene.title, symbol: scene.symbol, target: self, action: #selector(pickScene))
-            item.representedObject = scene.rawValue
-            scenes[scene] = item
-            return item
+    /// Day, Evening and Night as three buttons, the one the screens are at now pressed.
+    private func sceneButtons() -> NSMenuItem {
+        let row = MenuButtonRow(DisplayScene.allCases.map { ($0.title, $0.symbol) }, accessibilityLabel: "Scene")
+        row.onPick = { [weak self] index in
+            guard let self else { return }
+            displays.apply(DisplayScene.allCases[index])
+            refreshMenu()
         }
+        scenes = row
+        let item = NSMenuItem()
+        item.view = row
+        return item
     }
 
     /// A Resolution or Refresh Rate submenu, with one section per display when there are several.
@@ -112,12 +116,6 @@ public final class AfterglowModule: NSObject, BellboyModule {
         let item = NSMenuItem(title, symbol: symbol, target: nil, action: nil)
         item.submenu = submenu
         return item
-    }
-
-    @objc private func pickScene(_ sender: NSMenuItem) {
-        guard let raw = sender.representedObject as? String, let scene = DisplayScene(rawValue: raw) else { return }
-        displays.apply(scene)
-        refreshMenu()
     }
 
     @objc private func pickMode(_ sender: NSMenuItem) {
