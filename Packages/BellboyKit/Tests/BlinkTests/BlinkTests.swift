@@ -16,13 +16,13 @@ import Testing
         // The arrow as Accessibility reports it on a 993 point high screen: x 1114 to 1140, top of the screen.
         let arrow = CGRect(x: 1114, y: 0, width: 26, height: 45)
         // AppKit counts from the bottom, so the menu bar is near y 993.
-        #expect(MenuBarHider.isOnArrow(NSPoint(x: 1127, y: 975), arrow: arrow, primaryHeight: 993))
-        #expect(MenuBarHider.isOnArrow(NSPoint(x: 1112, y: 990), arrow: arrow, primaryHeight: 993))
+        #expect(MenuBarHider.isOver(arrow, NSPoint(x: 1127, y: 975), primaryHeight: 993))
+        #expect(MenuBarHider.isOver(arrow, NSPoint(x: 1112, y: 990), primaryHeight: 993))
         // The Wi-Fi icon further right, and the app icons to its left, are not the arrow.
-        #expect(!MenuBarHider.isOnArrow(NSPoint(x: 1300, y: 975), arrow: arrow, primaryHeight: 993))
-        #expect(!MenuBarHider.isOnArrow(NSPoint(x: 1000, y: 975), arrow: arrow, primaryHeight: 993))
+        #expect(!MenuBarHider.isOver(arrow, NSPoint(x: 1300, y: 975), primaryHeight: 993))
+        #expect(!MenuBarHider.isOver(arrow, NSPoint(x: 1000, y: 975), primaryHeight: 993))
         // Below the menu bar is never the arrow.
-        #expect(!MenuBarHider.isOnArrow(NSPoint(x: 1127, y: 500), arrow: arrow, primaryHeight: 993))
+        #expect(!MenuBarHider.isOver(arrow, NSPoint(x: 1127, y: 500), primaryHeight: 993))
     }
 
     @Test func aMissingArrowIsLookedForAgain() async {
@@ -80,6 +80,31 @@ import Testing
         #expect(MenuBarLayout.findArrow(among: [main]) == nil)
         #expect(MenuBarLayout.findArrow(among: [own(1), own(2)]) == nil)
         #expect(MenuBarLayout.findArrow(among: []) == nil)
+    }
+
+    @Test func findsBellboysOwnIcon() {
+        func own(_ x: CGFloat, id: String? = nil, label: String? = nil) -> MenuBarLayout.OwnIcon {
+            MenuBarLayout.OwnIcon(frame: CGRect(x: x, y: 0, width: 24, height: 24), identifier: id, label: label)
+        }
+        let main = own(1100, label: "Bellboy, keep awake: 1:30"), arrow = own(1066, id: MenuBarLayout.arrowID)
+        // By its label, whatever Keep Awake says, and never the arrow.
+        #expect(MenuBarLayout.findIcon(among: [arrow, main], arrow: arrow.frame)?.minX == 1100)
+        #expect(MenuBarLayout.findIcon(among: [own(1066, label: "Blink: show hidden icons"), own(1100, label: "Bellboy")], arrow: nil)?.minX == 1100)
+        // Without labels, the one that isn't the arrow.
+        #expect(MenuBarLayout.findIcon(among: [arrow, own(1100)], arrow: arrow.frame)?.minX == 1100)
+        // Never guess when it could be wrong.
+        #expect(MenuBarLayout.findIcon(among: [own(1), own(2)], arrow: nil) == nil)
+        #expect(MenuBarLayout.findIcon(among: [arrow], arrow: arrow.frame) == nil)
+        #expect(MenuBarLayout.findIcon(among: [], arrow: nil) == nil)
+    }
+
+    @Test func aClickOnBellboysIconIsNotOnTheArrow() {
+        // Side by side as Accessibility reports them on a 993 point high screen: › at x 1066, Bellboy's icon right of it.
+        let arrow = CGRect(x: 1066, y: 0, width: 26, height: 24), icon = CGRect(x: 1100, y: 0, width: 30, height: 24)
+        let onIcon = NSPoint(x: 1115, y: 980)
+        #expect(MenuBarHider.isOver(icon, onIcon, primaryHeight: 993))
+        #expect(!MenuBarHider.isOver(arrow, onIcon, primaryHeight: 993))
+        #expect(!MenuBarHider.isOver(icon, NSPoint(x: 1079, y: 980), primaryHeight: 993))
     }
 
     @Test func searchPutsNamesThatStartWithTheQueryFirst() {

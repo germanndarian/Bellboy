@@ -5,7 +5,7 @@ import SwiftUI
 /// actions and shortcuts, and the Bellboy app bundles whichever ones are switched on.
 public protocol BellboyModule: AnyObject {
     var info: ModuleInfo { get }
-    /// What the menu bar icon's clicks, global shortcuts and links can ask this part to do.
+    /// What global shortcuts and links can ask this part to do.
     var actions: [ModuleAction] { get }
 
     /// Called when the part is switched on, including when Bellboy opens.
@@ -59,9 +59,9 @@ public struct ModuleInfo: Identifiable, Sendable {
     }
 }
 
-/// Something a part can do on request: from a click on the icon, a shortcut or a link.
+/// Something a part can do on request: from a shortcut or a link.
 public struct ModuleAction: Identifiable {
-    /// Stable, because it is saved for clicks on the icon. "awake", "mirror", "screensOff", "hiddenIcons".
+    /// Stable, so tours and older settings can name it. "awake", "mirror", "screensOff", "hiddenIcons".
     public let id: String
     public let title: String
     /// Read inside an observation, so a changed shortcut is picked up at once. Nil for no shortcut.
@@ -84,6 +84,8 @@ public struct ModuleContext {
     public var openSettings: (String?) -> Void
     /// Opens the setup for one part, by its id, to finish what it still needs.
     public var openSetup: (String) -> Void
+    /// Does what a click on the menu bar icon does. For a click macOS held back while Blink hides icons.
+    public var clickIcon: () -> Void
     /// Brings Bellboy's window back to the front after a password, Touch ID or permission prompt.
     /// Those prompts belong to macOS, and when they close macOS hands the focus to another app.
     public var returnFocus: () -> Void
@@ -91,11 +93,12 @@ public struct ModuleContext {
     public var defaults: UserDefaults
 
     public init(anchor: @escaping () -> NSRect = { .zero }, openSettings: @escaping (String?) -> Void = { _ in },
-                openSetup: @escaping (String) -> Void = { _ in }, returnFocus: @escaping () -> Void = {},
-                defaults: UserDefaults = .standard) {
+                openSetup: @escaping (String) -> Void = { _ in }, clickIcon: @escaping () -> Void = {},
+                returnFocus: @escaping () -> Void = {}, defaults: UserDefaults = .standard) {
         self.anchor = anchor
         self.openSettings = openSettings
         self.openSetup = openSetup
+        self.clickIcon = clickIcon
         self.returnFocus = returnFocus
         self.defaults = defaults
     }

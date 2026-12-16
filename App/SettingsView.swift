@@ -86,16 +86,6 @@ struct SettingsView: View {
         }
 
         Section {
-            Picker("Click", selection: $general.click) { clickChoices }
-            Picker("Right-click", selection: $general.rightClick) { clickChoices }
-            Picker("Option-click", selection: $general.optionClick) { clickChoices }
-        } header: {
-            Text("Clicking the icon")
-        } footer: {
-            Text("Everything you don't put on a click is still in the menu. Control-click counts as a right-click. Each part's page has its shortcuts.").foregroundStyle(.secondary)
-        }
-
-        Section {
             LabeledContent("Keep Awake") { Text("bellboy://keep-awake/on, /off or /toggle").textSelection(.enabled).foregroundStyle(.secondary) }
             LabeledContent("For a while") { Text("bellboy://keep-awake?minutes=90 or ?until=18:30").textSelection(.enabled).foregroundStyle(.secondary) }
             LabeledContent("Mirror and screens") { Text("bellboy://mirror, bellboy://screens-off").textSelection(.enabled).foregroundStyle(.secondary) }
@@ -132,11 +122,6 @@ struct SettingsView: View {
                 }
             }
         }
-    }
-
-    @ViewBuilder private var clickChoices: some View {
-        Text("Open the menu").tag(openMenuAction)
-        ForEach(app.actions) { Text($0.title).tag($0.id) }
     }
 }
 

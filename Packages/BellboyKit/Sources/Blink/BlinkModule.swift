@@ -18,6 +18,7 @@ public final class BlinkModule: NSObject, BellboyModule {
         settings = BlinkSettings(defaults: context.defaults)
         hider = MenuBarHider(settings: settings)
         hider.anchor = context.anchor
+        hider.iconClicked = context.clickIcon
         hider.bar.openSettings = { context.openSettings("blink") }
         // Clicking ‹ before Blink may look at the menu bar opens the setup, which walks you through allowing it.
         hider.needsSetup = { context.openSetup("blink") }

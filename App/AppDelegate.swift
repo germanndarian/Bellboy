@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         anchor: { [weak self] in self?.status?.anchor ?? .zero },
         openSettings: { [weak self] id in self?.showSettings(id) },
         openSetup: { [weak self] id in self?.showSetup(part: id) },
+        clickIcon: { [weak self] in self?.status?.clickedWhileHidden() },
         returnFocus: { [weak self] in self?.returnFocus() },
         defaults: defaults
     )
@@ -85,7 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if on { module.start() } else { module.stop() }
     }
 
-    /// Every action of every part that is on, for clicks on the icon.
+    /// Every action of every part that is on, for shortcuts.
     var actions: [ModuleAction] { activeModules.flatMap(\.actions) }
 
     /// Registers the parts' shortcuts, and again whenever one changes or a part is switched on or off.
