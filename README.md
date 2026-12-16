@@ -222,8 +222,9 @@ Every shortcut can be changed in Settings. For Shortcuts, Raycast or a script:
 ## Privacy
 
 Everything Bellboy looks at stays on your Mac. It goes online for one thing only: once a
-day it asks GitHub whether there's a new version, and sends nothing about you or your Mac
-with it. Switch that off in **Settings › General** and it makes no network requests at all.
+day it asks GitHub whether there's a new version. GitHub sees what any request shows, your
+IP address and Bellboy's version, and nothing else. Switch that off in **Settings ›
+General** and it makes no network requests at all.
 
 - **Camera:** only while the mirror is open. Photos are taken only when you press
   Space, and go to the clipboard and, if you like, to Pictures.

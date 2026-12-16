@@ -111,7 +111,7 @@ struct UpdateSettings: View {
         } header: {
             Text("Updates")
         } footer: {
-            Text("Bellboy asks GitHub for the newest version and sends nothing about you or your Mac. By itself, it waits until you're away, and Keep Awake carries on afterwards.").foregroundStyle(.secondary)
+            Text("Bellboy asks GitHub for the newest version. GitHub sees your IP address and Bellboy's version, nothing else. By itself, it waits until you're away, and Keep Awake carries on afterwards.").foregroundStyle(.secondary)
         }
     }
 
