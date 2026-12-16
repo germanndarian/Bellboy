@@ -47,7 +47,7 @@ public final class AfterglowModule: NSObject, BellboyModule {
             if settings.showContrast, display.contrast != nil { items.append(slider(.symbol("circle.lefthalf.filled"), "\(display.name) contrast", display.id, .contrast)) }
             if settings.showVolume, display.volume != nil { items.append(slider(.symbol("speaker.wave.2.fill"), "\(display.name) volume", display.id, .volume)) }
         }
-        items.append(scenePalette())
+        items += sceneItems()
         if let resolution = modeItem("Resolution", symbol: "rectangle.expand.diagonal", list: DisplayModes.sizes, title: \.sizeTitle) { items.append(resolution) }
         if let refresh = modeItem("Refresh Rate", symbol: "gauge.with.needle", list: DisplayModes.refreshRates, title: \.refreshTitle) { items.append(refresh) }
         refreshMenu()
@@ -83,22 +83,14 @@ public final class AfterglowModule: NSObject, BellboyModule {
         return item
     }
 
-    /// Day, Evening and Night as one row of symbols, the way Finder shows its tag colours.
-    private func scenePalette() -> NSMenuItem {
-        let palette = NSMenu()
-        palette.presentationStyle = .palette
-        palette.selectionMode = .selectOne
-        for scene in DisplayScene.allCases {
-            let item = NSMenuItem(scene.title, target: self, action: #selector(pickScene))
+    /// Day, Evening and Night, one row each, with a tick on the one the screens are at now.
+    private func sceneItems() -> [NSMenuItem] {
+        DisplayScene.allCases.map { scene in
+            let item = NSMenuItem(scene.title, symbol: scene.symbol, target: self, action: #selector(pickScene))
             item.representedObject = scene.rawValue
-            item.image = NSImage(systemSymbolName: scene.symbol, accessibilityDescription: scene.title)
-            item.toolTip = scene.title
-            palette.addItem(item)
             scenes[scene] = item
+            return item
         }
-        let holder = NSMenuItem("Brightness", target: nil, action: nil)
-        holder.submenu = palette
-        return holder
     }
 
     /// A Resolution or Refresh Rate submenu, with one section per display when there are several.
