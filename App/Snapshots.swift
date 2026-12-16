@@ -253,6 +253,8 @@ enum Tour {
             view.cacheDisplay(in: view.bounds, to: picture)
             try? picture.representation(using: .png, properties: [:])?.write(to: folder.appending(path: words[1] + ".png"))
             print("\(words[1]): \(window.frame), key \(window.isKeyWindow)")
+        case "busy":
+            WindowPictures.isBusy = words[1] == "on"
         case "look":
             NSApp.appearance = NSAppearance(named: words[1] == "dark" ? .darkAqua : .aqua)
             if let panel = app.panelPreview { WindowPictures.showBackdrop(behind: panel.frame) }

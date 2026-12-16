@@ -7,14 +7,16 @@ import SwiftUI
 // ever means that he is keeping your Mac awake.
 
 public enum PanelLook {
-    public static let width: CGFloat = 352
+    public static let width: CGFloat = 296
     /// Between the panel's edge and its cards, and how round each is, so their corners run parallel.
-    public static let margin: CGFloat = 10
-    public static let radius: CGFloat = 28
-    public static let cardRadius: CGFloat = 18
+    public static let margin: CGFloat = 7
+    public static let radius: CGFloat = 21
+    public static let cardRadius: CGFloat = 14
     /// The red of his uniform, a little deeper, so white labels on it stay easy to read. `SetupPalette` in the app has the same one.
     public static let red = Color(red: 0.80, green: 0.22, blue: 0.18)
 
+    /// Under the glass, to calm what is behind it.
+    public static let ground = adaptive(light: NSColor(white: 1, alpha: 0.35), dark: NSColor(white: 0.1, alpha: 0.5))
     /// A card lifts off the glass: whiter in the light look, a touch brighter in the dark one.
     static let card = adaptive(light: NSColor(white: 1, alpha: 0.42), dark: NSColor(white: 1, alpha: 0.07))
     /// What bars and rows of choices are cut into.
@@ -30,6 +32,12 @@ public enum PanelLook {
     private static func adaptive(light: NSColor, dark: NSColor) -> Color {
         Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light })
     }
+
+    /// Between cards, and between the rows inside one.
+    public static let gap: CGFloat = 6
+    /// How tall bars and rows of choices are.
+    static let bar: CGFloat = 27
+    static let choice: CGFloat = 21
 
     static let press = Animation.spring(response: 0.2, dampingFraction: 0.7)
     static let slide = Animation.spring(response: 0.32, dampingFraction: 0.82)
@@ -82,7 +90,7 @@ public extension EnvironmentValues {
 
 public extension View {
     /// One part's card: a quiet lighter ground with a hairline.
-    func panelCard(padding: CGFloat = 12) -> some View {
+    func panelCard(padding: CGFloat = 10) -> some View {
         self
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -103,12 +111,12 @@ public struct PanelHeading<Trailing: View>: View {
 
     public var body: some View {
         HStack(spacing: 6) {
-            Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(PanelLook.quiet)
+            Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(PanelLook.quiet)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
             trailing
         }
-        .frame(height: 20)
+        .frame(height: 15)
     }
 }
 
@@ -128,10 +136,10 @@ public struct PanelQuietButtonStyle: ButtonStyle {
 
         var body: some View {
             configuration.label
-                .font(.system(size: 12, weight: .medium))
+                .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(hovered || filled ? .primary : PanelLook.quiet)
-                .padding(.horizontal, 9)
-                .frame(minHeight: 22)
+                .padding(.horizontal, 7)
+                .frame(minHeight: 19)
                 .background(.primary.opacity(configuration.isPressed ? 0.16 : hovered ? 0.11 : filled ? 0.07 : 0), in: .capsule)
                 .contentShape(.capsule)
                 .animation(.easeOut(duration: 0.12), value: hovered)
@@ -152,10 +160,10 @@ public struct PanelStrongButtonStyle: ButtonStyle {
 
         var body: some View {
             configuration.label
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(PanelLook.onStrong)
-                .padding(.horizontal, 12)
-                .frame(minHeight: 26)
+                .padding(.horizontal, 10)
+                .frame(minHeight: 22)
                 .lineLimit(1).fixedSize()
                 // The colour itself: plain `.primary` would mean the label's colour here.
                 .background(Color.primary.opacity(configuration.isPressed ? 0.6 : hovered ? 0.78 : 0.88), in: .capsule)
@@ -210,7 +218,7 @@ public struct PanelSwitchStyle: ToggleStyle {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
-            let size = small ? CGSize(width: 36, height: 17) : CGSize(width: 52, height: 25)
+            let size = small ? CGSize(width: 30, height: 14) : CGSize(width: 42, height: 20)
             Button { configuration.isOn.toggle() } label: {
                 Capsule()
                     .fill(configuration.isOn ? AnyShapeStyle(tint) : AnyShapeStyle(PanelLook.track))
@@ -306,13 +314,16 @@ private struct PanelChoiceLabel<Value: Hashable>: View {
     let tint: Color?
 
     var body: some View {
-        HStack(spacing: 5) {
-            if let symbol = choice.symbol { Image(systemName: symbol).font(.system(size: 11, weight: .medium)) }
-            if !choice.title.isEmpty { Text(choice.title).lineLimit(1).minimumScaleFactor(0.8) }
+        HStack(spacing: 4) {
+            if let symbol = choice.symbol { Image(systemName: symbol).font(.system(size: 10, weight: .medium)) }
+            if !choice.title.isEmpty { Text(choice.title).lineLimit(1) }
         }
-        .font(.system(size: 12, weight: isOn ? .semibold : .medium))
+        .font(.system(size: 11, weight: isOn ? .semibold : .medium))
         .foregroundStyle(isOn && tint != nil ? AnyShapeStyle(.white) : AnyShapeStyle(.primary.opacity(isOn ? 1 : 0.8)))
-        .frame(maxWidth: .infinity, minHeight: 26)
+        // A long name takes its room from the shorter ones next to it.
+        .fixedSize()
+        .padding(.horizontal, 5)
+        .frame(maxWidth: .infinity, minHeight: PanelLook.choice)
     }
 }
 
@@ -357,14 +368,14 @@ public struct PanelSlider: View {
                 RoundedRectangle(cornerRadius: Self.radius, style: .continuous).fill(PanelLook.fill)
                     .frame(width: Self.stub + (space.size.width - Self.stub) * min(max(value, 0), 1))
                     .shadow(color: .black.opacity(0.14), radius: 1.5)
-                HStack(spacing: 8) {
-                    Image(systemName: symbol).font(.system(size: 13, weight: .medium)).frame(width: 18)
-                    Text(name).font(.system(size: 13, weight: .medium)).lineLimit(1)
+                HStack(spacing: 6) {
+                    Image(systemName: symbol).font(.system(size: 11, weight: .medium)).frame(width: 15)
+                    Text(name).font(.system(size: 12, weight: .medium)).lineLimit(1)
                     Spacer(minLength: 8)
                     Text(reading ?? value.formatted(.percent.precision(.fractionLength(0))))
-                        .font(.system(size: 12, weight: .medium)).monospacedDigit().foregroundStyle(PanelLook.quiet)
+                        .font(.system(size: 11, weight: .medium)).monospacedDigit().foregroundStyle(PanelLook.quiet)
                 }
-                .padding(.horizontal, 11)
+                .padding(.horizontal, 9)
             }
             .contentShape(.rect)
             .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
@@ -372,7 +383,7 @@ public struct PanelSlider: View {
                 change(Self.level(at: drag.location.x, width: space.size.width))
             })
         }
-        .frame(height: 34)
+        .frame(height: PanelLook.bar)
         .clipShape(.rect(cornerRadius: Self.radius, style: .continuous))
         .onHover { hovered = $0 }
         .focusable(interactions: .activate)
@@ -388,8 +399,8 @@ public struct PanelSlider: View {
         }
     }
 
-    nonisolated private static let radius: CGFloat = 12
-    nonisolated private static let stub: CGFloat = 24
+    nonisolated private static let radius: CGFloat = 9
+    nonisolated private static let stub: CGFloat = 18
 
     /// Where along the bar the pointer is, from 0 to 1. The ends reach a little inwards, so nothing and full are easy to hit.
     public nonisolated static func level(at x: CGFloat, width: CGFloat) -> Double {

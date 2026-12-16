@@ -17,12 +17,12 @@ struct UpdateCard: View {
 
     var body: some View {
         if Self.shows(updates.phase) {
-            VStack(spacing: 10) {
-                HStack(spacing: 10) {
-                    Image(systemName: symbol).font(.system(size: 20, weight: .medium)).foregroundStyle(PanelLook.quiet).frame(width: 26)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                        detail.font(.system(size: 12)).foregroundStyle(PanelLook.quiet)
+            VStack(spacing: 8) {
+                HStack(spacing: 8) {
+                    Image(systemName: symbol).font(.system(size: 16, weight: .medium)).foregroundStyle(PanelLook.quiet).frame(width: 20)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(title).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                        detail.font(.system(size: 11)).foregroundStyle(PanelLook.quiet)
                     }
                     Spacer(minLength: 4)
                     action
@@ -30,7 +30,7 @@ struct UpdateCard: View {
                 if case .available = updates.phase {
                     Rectangle().fill(.primary.opacity(0.08)).frame(height: 1)
                     HStack {
-                        Text("Update by itself from now on").font(.system(size: 12)).foregroundStyle(PanelLook.quiet)
+                        Text("Update by itself from now on").font(.system(size: 11)).foregroundStyle(PanelLook.quiet)
                         Spacer(minLength: 4)
                         Toggle("Update by itself from now on", isOn: $updates.installsItself)
                             .toggleStyle(PanelSwitchStyle(tint: PanelLook.quiet.opacity(0.6), small: true))
@@ -74,7 +74,7 @@ struct UpdateCard: View {
     }
 
     private func progress(_ share: Double?) -> some View {
-        ProgressView(value: share).progressViewStyle(.linear).controlSize(.small).tint(.primary).frame(maxWidth: 150)
+        ProgressView(value: share).progressViewStyle(.linear).controlSize(.small).tint(.primary).frame(maxWidth: 120)
     }
 
     @ViewBuilder private var action: some View {

@@ -9,7 +9,7 @@ struct DisplaysCard: View {
     var body: some View {
         // While nothing is connected (a closed lid, or right after Bellboy opens) there is nothing to set.
         if !displays.items.isEmpty {
-            VStack(spacing: 8) {
+            VStack(spacing: PanelLook.gap) {
                 PanelHeading(displays.items.count == 1 ? "Display" : "Displays") { modes }
                 ForEach(displays.items) { display in
                     PanelSlider(display.name, symbol: "sun.max.fill", value: display.level, accessibilityName: "\(display.name) brightness") {
@@ -47,7 +47,7 @@ struct DisplaysCard: View {
             } label: {
                 HStack(spacing: 4) {
                     Text("Resolution")
-                    Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold))
+                    Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold))
                 }
             }
             .menuStyle(.button)

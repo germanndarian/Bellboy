@@ -18,7 +18,7 @@ struct AwakeCard: View {
     private var isOn: Binding<Bool> { Binding(get: { awake.isOn }, set: { awake.setOn($0) }) }
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 8) {
             status
             PanelChoices(Self.lengths, selected: length, tint: PanelLook.red) { pick in
                 picksTime = false
@@ -37,14 +37,14 @@ struct AwakeCard: View {
     // MARK: What he is doing
 
     private var status: some View {
-        HStack(spacing: 10) {
-            figure(awake.isOn ? .awake : .asleep, 74)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 16, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+        HStack(spacing: 8) {
+            figure(awake.isOn ? .awake : .asleep, 52)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.system(size: 14, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                     .contentTransition(.opacity)
                 // Counts down by itself while the panel stays open.
                 TimelineView(.periodic(from: .now, by: 5)) { now in
-                    Text(detail(now.date)).font(.system(size: 12)).foregroundStyle(PanelLook.quiet).lineLimit(2)
+                    Text(detail(now.date)).font(.system(size: 11)).foregroundStyle(PanelLook.quiet).lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -104,9 +104,9 @@ struct AwakeCard: View {
             Button(AwakeLength.whileClaudeWorks.menuTitle, systemImage: "sparkle") { awake.setLength(.whileClaudeWorks) }
         } label: {
             Image(systemName: "ellipsis")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(runsFromMenu ? AnyShapeStyle(.white) : AnyShapeStyle(.primary.opacity(0.8)))
-                .frame(maxWidth: .infinity, minHeight: 26)
+                .frame(maxWidth: .infinity, minHeight: 21)
                 .background { if runsFromMenu { PanelPill(tint: PanelLook.red) } }
                 .contentShape(.rect)
         }
@@ -118,11 +118,11 @@ struct AwakeCard: View {
     }
 
     private var clock: some View {
-        HStack(spacing: 8) {
-            Text("Until").font(.system(size: 13, weight: .medium))
+        HStack(spacing: 4) {
+            Text("Until").font(.system(size: 12, weight: .medium))
             DatePicker("Until", selection: $time, displayedComponents: .hourAndMinute)
-                .labelsHidden().datePickerStyle(.stepperField)
-            Spacer(minLength: 8)
+                .labelsHidden().datePickerStyle(.stepperField).controlSize(.small)
+            Spacer(minLength: 2)
             Button("Cancel") { picksTime = false }.buttonStyle(PanelQuietButtonStyle())
             Button("Keep Awake") {
                 let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
@@ -138,12 +138,12 @@ struct AwakeCard: View {
     // MARK: The lid
 
     private var lid: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "laptopcomputer").font(.system(size: 14)).foregroundStyle(PanelLook.quiet).frame(width: 22)
+        HStack(spacing: 7) {
+            Image(systemName: "laptopcomputer").font(.system(size: 12)).foregroundStyle(PanelLook.quiet).frame(width: 18)
             VStack(alignment: .leading, spacing: 1) {
-                Text("Also with the lid closed").font(.system(size: 13))
+                Text("Also with the lid closed").font(.system(size: 12))
                 if let note = awake.lidNote {
-                    Text(note).font(.system(size: 11)).foregroundStyle(PanelLook.quiet).fixedSize(horizontal: false, vertical: true)
+                    Text(note).font(.system(size: 10)).foregroundStyle(PanelLook.quiet).fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 4)

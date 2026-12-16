@@ -143,13 +143,15 @@ struct PanelView: View {
     /// What a card may still grow by while the panel is open, like the row for a time.
     static let spare: CGFloat = 40
     /// The footer with the margins around it.
-    static let footerHeight: CGFloat = 52
+    static let footerHeight: CGFloat = 39
     /// Where the pointer is, for the bellboy's eyes.
     @State private var pointer: CGPoint?
 
     var body: some View {
         if onGlass {
             content
+                // A thin ground of its own under the glass, so the words stay readable over a bright or busy window.
+                .background(PanelLook.ground, in: .rect(cornerRadius: PanelLook.radius, style: .continuous))
                 .glassEffect(.regular, in: .rect(cornerRadius: PanelLook.radius))
                 .onGeometryChange(for: CGSize.self, of: \.size, action: resize)
                 .shadow(color: .black.opacity(0.14), radius: 16, y: 6)
@@ -160,7 +162,7 @@ struct PanelView: View {
     }
 
     private var content: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: PanelLook.gap) {
             if let cardRoom {
                 ScrollView { stack }
                     .scrollIndicators(.never)
@@ -187,11 +189,11 @@ struct PanelView: View {
     static let bleed = NSEdgeInsets(top: PopupWindow.gap, left: 40, bottom: 48, right: 40)
 
     private var stack: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: PanelLook.gap) {
             if let updates { UpdateCard(updates: updates) }
             ForEach(cards) { $0.view }
             if !tiles.isEmpty {
-                HStack(spacing: 8) {
+                HStack(spacing: PanelLook.gap) {
                     ForEach(tiles) { TileButton(tile: $0, close: close) }
                 }
             }
@@ -201,10 +203,10 @@ struct PanelView: View {
 
     private var allOff: some View {
         HStack(spacing: 10) {
-            PanelBellhop(mood: .asleep, size: 74, pointer: pointer)
+            PanelBellhop(mood: .asleep, size: 52, pointer: pointer)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Nothing to do").font(.system(size: 16, weight: .semibold))
-                Text("All my parts are off. Switch one on in Settings.").font(.system(size: 12)).foregroundStyle(PanelLook.quiet)
+                Text("Nothing to do").font(.system(size: 14, weight: .semibold))
+                Text("All my parts are off. Switch one on in Settings.").font(.system(size: 11)).foregroundStyle(PanelLook.quiet)
             }
             Spacer(minLength: 0)
         }
@@ -236,19 +238,15 @@ private struct TileButton: View {
 
     var body: some View {
         Button { close(); tile.perform() } label: {
-            HStack(spacing: 9) {
-                Image(systemName: tile.symbol)
-                    .font(.system(size: 14, weight: .medium))
-                    .frame(width: 32, height: 32)
-                    .background(.primary.opacity(0.08), in: .circle)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(tile.title).font(.system(size: 13, weight: .medium)).lineLimit(1)
-                    if let shortcut = tile.shortcut { Text(shortcut.display).font(.system(size: 11)).foregroundStyle(PanelLook.quiet) }
-                }
+            HStack(spacing: 6) {
+                Image(systemName: tile.symbol).font(.system(size: 12, weight: .medium)).frame(width: 15)
+                Text(tile.title).font(.system(size: 12, weight: .medium)).lineLimit(1)
             }
+            .frame(maxWidth: .infinity, minHeight: 13, maxHeight: 13)
             .panelCard(padding: 9)
         }
         .buttonStyle(PanelSurfaceButtonStyle())
+        .help(tile.shortcut.map { "\(tile.title), or press \($0.display)" } ?? tile.title)
         .accessibilityLabel(tile.title)
     }
 }

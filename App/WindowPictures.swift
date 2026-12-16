@@ -7,6 +7,8 @@ import SwiftUI
 enum WindowPictures {
     private typealias Capture = @convention(c) (CGRect, CFArray, UInt32) -> Unmanaged<CGImage>?
     private static var backdrop: NSWindow?
+    /// Bright blocks with dark bars, like a busy window, to see whether the words stay readable over one.
+    static var isBusy = false
 
     /// Puts a calm ground behind `frame`, so the glass has something to show and nothing private shows through.
     static func showBackdrop(behind frame: NSRect, margin: CGFloat = 60) {
@@ -47,12 +49,22 @@ enum WindowPictures {
         @Environment(\.colorScheme) private var scheme
         var body: some View {
             let dark = scheme == .dark
+            if WindowPictures.isBusy {
+                VStack(spacing: 14) {
+                    ForEach(0..<9, id: \.self) { row in
+                        RoundedRectangle(cornerRadius: 16).fill(Color(red: 0.93, green: 0.91, blue: 0.86))
+                            .overlay { Capsule().fill(.black).frame(width: 130, height: 34).offset(x: row % 2 == 0 ? 40 : -60) }
+                    }
+                }
+                .background(.black)
+            } else {
             ZStack {
                 Color(white: dark ? 0.16 : 0.86)
                 Circle().fill(Color(white: dark ? 0.24 : 0.96)).frame(width: 420).offset(x: -160, y: -140)
                 Circle().fill(Color(white: dark ? 0.10 : 0.76)).frame(width: 360).offset(x: 170, y: 190)
             }
             .clipped()
+            }
         }
     }
 }

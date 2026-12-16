@@ -5,9 +5,9 @@ import Testing
 struct BellboyCoreTests {
     @Test func panelSliderReachesBothEnds() {
         #expect(PanelSlider.level(at: 0, width: 300) == 0)
-        #expect(PanelSlider.level(at: 10, width: 300) == 0)
+        #expect(PanelSlider.level(at: 8, width: 300) == 0)
         #expect(PanelSlider.level(at: 150, width: 300) == 0.5)
-        #expect(PanelSlider.level(at: 290, width: 300) == 1)
+        #expect(PanelSlider.level(at: 292, width: 300) == 1)
         #expect(PanelSlider.level(at: 900, width: 300) == 1)
         #expect(PanelSlider.level(at: 5, width: 0) == 0)
     }

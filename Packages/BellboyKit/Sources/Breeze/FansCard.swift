@@ -10,7 +10,7 @@ struct FansCard: View {
     @Environment(\.closePanel) private var close
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: PanelLook.gap) {
             PanelHeading("Fans") { details }
             switch fans.setup.state {
             case .ready:
@@ -23,13 +23,13 @@ struct FansCard: View {
             case .missing, .outdated:
                 // Without the helper Breeze can only look, so offer the one step that changes that.
                 Button { close(); openSetup() } label: {
-                    Text(fans.setup.state == .missing ? "Set the Fans Yourself…" : "Update the Fan Helper…").frame(maxWidth: .infinity, minHeight: 28)
+                    Text(fans.setup.state == .missing ? "Set the Fans Yourself…" : "Update the Fan Helper…").frame(maxWidth: .infinity, minHeight: 22)
                 }
                 .buttonStyle(PanelQuietButtonStyle(filled: true))
             case .checking: EmptyView()
             }
             if let remark = fans.remark {
-                Text(remark).font(.system(size: 11)).foregroundStyle(PanelLook.quiet).frame(maxWidth: .infinity, alignment: .leading)
+                Text(remark).font(.system(size: 10)).foregroundStyle(PanelLook.quiet).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .panelCard()
@@ -73,9 +73,9 @@ struct FansCard: View {
             }
         } label: {
             HStack(spacing: 4) {
-                Image(systemName: "thermometer.medium").font(.system(size: 11))
+                Image(systemName: "thermometer.medium").font(.system(size: 10))
                 Text(fans.heat.chip.map(FanController.degrees) ?? "Details").monospacedDigit()
-                Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold))
+                Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold))
             }
         }
         .menuStyle(.button)
