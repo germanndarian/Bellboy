@@ -642,6 +642,6 @@ struct MiniMenuBar: View {
         }
         .overlay { Capsule().strokeBorder(SetupPalette.sheetStroke, lineWidth: 1) }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Bellboy's icon is a small laptop in the menu bar.")
+        .accessibilityLabel("Bellboy's icon is a small bellboy in the menu bar.")
     }
 }
