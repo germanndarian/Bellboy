@@ -2,9 +2,29 @@ import AppKit
 import ApplicationServices
 import Carbon.HIToolbox
 import IOKit.pwr_mgt
+import Observation
 import BellboyCore
 
-/// Clean Screen: a gray cover on every screen while you wipe it, with the keyboard and trackpad locked so nothing
+/// What a Clean Screen cover shows, kept current while it is up.
+@Observable public final class CleaningState {
+    /// When the lock lets go by itself.
+    public internal(set) var ends: Date
+    /// True while another app (a password field) holds the keyboard, so the lock can't reach it.
+    public internal(set) var keyboardHeld: Bool
+    public let limit: TimeInterval = CleaningMode.limit
+    @ObservationIgnored private let onFinish: () -> Void
+
+    public init(ends: Date, keyboardHeld: Bool = false, finish: @escaping () -> Void = {}) {
+        self.ends = ends
+        self.keyboardHeld = keyboardHeld
+        onFinish = finish
+    }
+
+    /// What the cover's button calls.
+    public func finish() { onFinish() }
+}
+
+/// Clean Screen: a dark cover on every screen while you wipe it, with the keyboard and trackpad locked so nothing
 /// gets typed or clicked by accident. The button in the middle ends it.
 ///
 /// It must never leave the Mac locked. The lock is an event tap, which macOS drops when Bellboy ends, and it also
@@ -20,6 +40,10 @@ final class CleaningMode {
     private var observers: [(NotificationCenter, any NSObjectProtocol)] = []
     private var presentation: NSApplication.PresentationOptions = []
     private let screenAwake = SleepAssertion(type: kIOPMAssertPreventUserIdleDisplaySleep)
+    private var state: CleaningState?
+    /// The Bellboy app draws the cover in the setup's look. Without it, a plain cover of this part's own.
+    var makeCover: ((CleaningState) -> NSView)?
+    private var fades: Bool { !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
     var isOn: Bool { tap != nil }
 
@@ -31,6 +55,7 @@ final class CleaningMode {
 
         screenAwake.set(true)
         ends = .now.addingTimeInterval(Self.limit)
+        state = CleaningState(ends: ends) { [weak self] in self?.end() }
         presentation = NSApp.presentationOptions
         NSApp.activate(ignoringOtherApps: true)
         NSApp.presentationOptions = [.hideDock, .hideMenuBar, .disableProcessSwitching]
@@ -58,8 +83,18 @@ final class CleaningMode {
         timer = nil
         observers.forEach { $0.0.removeObserver($0.1) }
         observers = []
-        covers.forEach { $0.orderOut(nil) }
+        // Input is already back, so fading the covers away holds nothing up.
+        let leaving = covers
         covers = []
+        state = nil
+        if fades {
+            NSAnimationContext.runAnimationGroup({ context in
+                context.duration = 0.22
+                leaving.forEach { $0.animator().alphaValue = 0 }
+            }, completionHandler: { MainActor.assumeIsolated { leaving.forEach { $0.orderOut(nil) } } })
+        } else {
+            leaving.forEach { $0.orderOut(nil) }
+        }
         NSApp.presentationOptions = presentation
         screenAwake.set(false)
     }
@@ -114,10 +149,21 @@ final class CleaningMode {
         window.isOpaque = false
         window.backgroundColor = .clear
         window.isReleasedWhenClosed = false
-        window.contentView = CleaningCover { [weak self] in self?.end() }
+        if let state, let makeCover {
+            window.contentView = makeCover(state)
+        } else {
+            window.contentView = CleaningCover { [weak self] in self?.end() }
+        }
         window.setFrame(screen.frame, display: true)
+        window.alphaValue = fades ? 0 : 1
         window.makeKeyAndOrderFront(nil)
         window.orderFrontRegardless()
+        if fades {
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.3
+                window.animator().alphaValue = 1
+            }
+        }
         return window
     }
 
@@ -126,6 +172,7 @@ final class CleaningMode {
         guard left > 0 else { return end() }
         // A password field elsewhere can hold the keyboard where no lock reaches it. Say so instead of pretending.
         let held = IsSecureEventInputEnabled()
+        if state?.keyboardHeld != held { state?.keyboardHeld = held }
         covers.forEach { ($0.contentView as? CleaningCover)?.show(left: left, keyboardHeld: held) }
     }
 
@@ -170,7 +217,7 @@ private final class DoneButton: NSButton {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
-/// The gray sheet over one screen, with the way out in its middle.
+/// The plain cover over one screen, for when the app draws none of its own, with the way out in its middle.
 final class CleaningCover: NSView {
     private let done: () -> Void
     private let note = NSTextField(labelWithString: "")
@@ -222,7 +269,7 @@ final class CleaningCover: NSView {
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        NSColor(white: 0.4, alpha: 0.94).setFill()
+        NSColor(white: 0.04, alpha: 0.78).setFill()
         dirtyRect.fill()
     }
 

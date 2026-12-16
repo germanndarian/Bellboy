@@ -41,6 +41,11 @@ public final class SleeplessModule: NSObject, BellboyModule {
     public func keepAwake(minutes: Int) { awake.keepAwake(until: .now.addingTimeInterval(TimeInterval(minutes * 60))) }
     public func keepAwake(hour: Int, minute: Int) { awake.keepAwake(until: AwakeRules.next(hour: hour, minute: minute, after: .now)) }
     public func cleanScreen() { cleaning.start() }
+    /// Draws Clean Screen's cover over each screen. The app sets it, so the cover can have the setup's look.
+    public var cleaningCover: ((CleaningState) -> NSView)? {
+        get { cleaning.makeCover }
+        set { cleaning.makeCover = newValue }
+    }
 
     /// The helper copy of Bellboy (`Bellboy --guard`) runs this: it waits for Bellboy to end, then lets the Mac sleep again.
     public nonisolated static func guardMain() { LidGuard.waitForWinkToEnd() }

@@ -52,6 +52,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         launched = true
         if !isSandbox { Migration.replaceWink() }
         NSApp.mainMenu = makeMenu()
+        sleepless.cleaningCover = { CleaningCoverHost(rootView: CleaningCoverView(state: $0)) }
         // A test run starts no part, registers no shortcut and, as a preview, shows no icon: nothing reaches the real Mac.
         if !isSandbox {
             activeModules.forEach { $0.start() }
