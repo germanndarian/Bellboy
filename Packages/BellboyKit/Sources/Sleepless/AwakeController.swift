@@ -110,7 +110,7 @@ final class AwakeController {
         let center = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.screensDidWakeNotification, NSWorkspace.didWakeNotification] {
             center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.screensWoke() }
+                MainActor.assumeIsolated { self?.update() }
             }
         }
         // Apps opening and quitting change "while an app is open" at once, not at the next check.
@@ -203,13 +203,6 @@ final class AwakeController {
         start(.app(id: id, name: app.localizedName ?? "the app"))
     }
 
-    func turnScreensOff() {
-        reasons.insert(.screensOff)
-        ignored.remove(.screensOff)
-        update()
-        SystemPower.sleepDisplays()
-    }
-
     private func start(_ kind: SessionKind) {
         stopped = nil
         ignored = []
@@ -234,11 +227,6 @@ final class AwakeController {
             lidReport?.slept = true
         }
         lidWasClosed = true
-    }
-
-    private func screensWoke() {
-        reasons.remove(.screensOff)
-        update()
     }
 
     // MARK: Keeping macOS in step
@@ -273,10 +261,10 @@ final class AwakeController {
         lid.set(hold && AwakeRules.mayHoldLid(power: power, limits: limits), pluggedIn: power.pluggedIn)
         if holdsLid != lid.isHolding { holdsLid = lid.isHolding }
         // Staying unlocked: the invisible screen goes up while the lid is covered, before it closes.
-        screen.set(lid.isHolding && preferences.stayUnlocked && !reasons.contains(.screensOff) && !Mac.hasExternalDisplay)
+        screen.set(lid.isHolding && preferences.stayUnlocked && !Mac.hasExternalDisplay)
         if unlockedLid != screen.isOn { unlockedLid = screen.isOn }
         screens.set(hold && (AwakeRules.holdsScreens(
-            manual: isManual, wanted: preferences.screensToo, screensOff: reasons.contains(.screensOff),
+            manual: isManual, wanted: preferences.screensToo,
             power: power, hasExternalDisplay: Mac.hasExternalDisplay
         ) || (screen.isOn && power.lidClosed)))
         if onBattery == power.pluggedIn { onBattery = !power.pluggedIn }
@@ -307,7 +295,7 @@ final class AwakeController {
         let claudeWorks = needsClaude && claude.isWorking
         if claudeWorks, session?.kind == .length(.whileClaudeWorks), session?.sawClaude == false { session?.sawClaude = true }
 
-        var next: Set<AwakeReason> = reasons.intersection([.screensOff])
+        var next: Set<AwakeReason> = []
         if preferences.autoClaude, claudeWorks { next.insert(.claude) }
         if preferences.autoXcode, xcode.check() { next.insert(.xcode) }
         if runningAutoApp != nil { next.insert(.apps) }
@@ -344,7 +332,7 @@ final class AwakeController {
     /// Runs the "when time runs out" action you picked.
     private func timeRanOut() {
         notify("Keep Awake ended", "Your Mac can sleep again.")
-        guard !isOn || activeReasons == [.screensOff] else { return }
+        guard !isOn else { return }
         switch preferences.endAction {
         case .nothing: break
         case .screensOff: SystemPower.sleepDisplays()

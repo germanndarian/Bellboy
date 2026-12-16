@@ -120,11 +120,11 @@ struct SleeplessPage: View {
     private var shortcuts: some View {
         Section {
             LabeledContent("Keep Awake on or off") { ShortcutField(label: "Keep Awake", shortcut: $settings.awakeShortcut) }
-            LabeledContent("Turn screens off") { ShortcutField(label: "Turn screens off", shortcut: $settings.screensOffShortcut) }
+            LabeledContent("Clean Screen") { ShortcutField(label: "Clean Screen", shortcut: $settings.cleanShortcut) }
         } header: {
             Text("Shortcuts")
         } footer: {
-            Text("They work in every app. Turning the screens off keeps the Mac running until you move the mouse or press a key.").foregroundStyle(.secondary)
+            Text("They work in every app. Clean Screen covers the screens in gray and locks the keyboard and trackpad until you click Done Cleaning, or for five minutes at most.").foregroundStyle(.secondary)
         }
     }
 

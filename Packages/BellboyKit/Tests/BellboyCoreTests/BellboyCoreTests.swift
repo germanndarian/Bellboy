@@ -22,7 +22,8 @@ struct BellboyCoreTests {
         #expect(command("bellboy://keep-awake?until=25:00") == nil)
         #expect(command("bellboy://mirror") == .mirror)
         #expect(command("wink://keep-awake/on") == .awake(true), "links from before the rename still work")
-        #expect(command("bellboy://screens-off") == .screensOff)
+        #expect(command("bellboy://clean-screen") == .cleanScreen)
+        #expect(command("bellboy://screens-off") == .cleanScreen)
         #expect(command("bellboy://nope") == nil)
         #expect(command("https://keep-awake/on") == nil)
     }

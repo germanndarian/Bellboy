@@ -4,13 +4,13 @@ import Foundation
 ///
 ///     bellboy://keep-awake/on        bellboy://keep-awake/off      bellboy://keep-awake/toggle
 ///     bellboy://keep-awake?minutes=90                           bellboy://keep-awake?until=18:30
-///     bellboy://mirror               bellboy://screens-off         bellboy://settings
+///     bellboy://mirror               bellboy://clean-screen        bellboy://settings
 public nonisolated enum LinkCommand: Equatable, Sendable {
     case awake(Bool?)
     case awakeFor(minutes: Int)
     case awakeUntil(hour: Int, minute: Int)
     case mirror
-    case screensOff
+    case cleanScreen
     case settings
 
     public init?(_ url: URL) {
@@ -36,7 +36,8 @@ public nonisolated enum LinkCommand: Equatable, Sendable {
                 }
             }
         case "mirror": self = .mirror
-        case "screens-off": self = .screensOff
+        // screens-off is what this was before Clean Screen took its place.
+        case "clean-screen", "screens-off": self = .cleanScreen
         case "settings": self = .settings
         default: return nil
         }

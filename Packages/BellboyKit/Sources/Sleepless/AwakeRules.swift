@@ -44,7 +44,7 @@ nonisolated enum SessionKind: Equatable {
 
 /// Things that can keep the Mac awake without you pressing the switch.
 nonisolated enum AwakeReason: String, CaseIterable {
-    case claude, xcode, apps, downloads, externalDisplay, power, schedule, screensOff
+    case claude, xcode, apps, downloads, externalDisplay, power, schedule
 
     var status: String {
         switch self {
@@ -55,7 +55,6 @@ nonisolated enum AwakeReason: String, CaseIterable {
         case .externalDisplay: "On while a display is connected"
         case .power: "On while plugged in"
         case .schedule: "On for your schedule"
-        case .screensOff: "On until the screens wake up"
         }
     }
 }
@@ -153,8 +152,8 @@ nonisolated enum AwakeRules {
     }
 
     /// Screens stay on only for sessions you started, and never for a shut Mac with nothing else to show.
-    static func holdsScreens(manual: Bool, wanted: Bool, screensOff: Bool, power: PowerState, hasExternalDisplay: Bool) -> Bool {
-        manual && wanted && !screensOff && (!power.lidClosed || hasExternalDisplay)
+    static func holdsScreens(manual: Bool, wanted: Bool, power: PowerState, hasExternalDisplay: Bool) -> Bool {
+        manual && wanted && (!power.lidClosed || hasExternalDisplay)
     }
 
     /// "1:05" for the menu bar. Rounds up, so a fresh hour reads 1:00 and the last minute reads 0:01.

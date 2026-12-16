@@ -12,6 +12,7 @@ public final class SleeplessModule: NSObject, BellboyModule {
     )
     let settings: SleeplessSettings
     let awake: AwakeController
+    private let cleaning = CleaningMode()
 
     private let header = MenuSwitchRow(title: "Keep Awake", prominent: true)
     private let lid = MenuSwitchRow(title: "Also with the Lid Closed", prominent: false)
@@ -39,7 +40,7 @@ public final class SleeplessModule: NSObject, BellboyModule {
     public func keepAwake(until date: Date) { awake.keepAwake(until: date) }
     public func keepAwake(minutes: Int) { awake.keepAwake(until: .now.addingTimeInterval(TimeInterval(minutes * 60))) }
     public func keepAwake(hour: Int, minute: Int) { awake.keepAwake(until: AwakeRules.next(hour: hour, minute: minute, after: .now)) }
-    public func turnScreensOff() { awake.turnScreensOff() }
+    public func cleanScreen() { cleaning.start() }
 
     /// The helper copy of Bellboy (`Bellboy --guard`) runs this: it waits for Bellboy to end, then lets the Mac sleep again.
     public nonisolated static func guardMain() { LidGuard.waitForWinkToEnd() }
@@ -47,12 +48,15 @@ public final class SleeplessModule: NSObject, BellboyModule {
     public var actions: [ModuleAction] {
         [
             ModuleAction(id: "awake", title: "Keep awake on or off", shortcut: { [settings] in settings.awakeShortcut }) { [awake] in awake.toggle() },
-            ModuleAction(id: "screensOff", title: "Turn screens off", shortcut: { [settings] in settings.screensOffShortcut }) { [awake] in awake.turnScreensOff() },
+            ModuleAction(id: "screensOff", title: "Clean the screen", shortcut: { [settings] in settings.cleanShortcut }) { [cleaning] in cleaning.start() },
         ]
     }
 
     public func start() { awake.start() }
-    public func stop() { awake.shutDown() }
+    public func stop() {
+        cleaning.end()
+        awake.shutDown()
+    }
 
     public func settingsPage() -> AnyView { AnyView(SleeplessPage(settings: settings, awake: awake)) }
 
@@ -104,7 +108,7 @@ public final class SleeplessModule: NSObject, BellboyModule {
         menu.addItem(lengthItem())
         menu.addItem(holding: lid)
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem("Turn Screens Off", symbol: "moon.zzz", shortcut: settings.screensOffShortcut, target: self, action: #selector(turnScreensOffFromMenu)))
+        menu.addItem(NSMenuItem("Clean Screen", symbol: "sparkles", shortcut: settings.cleanShortcut, target: self, action: #selector(cleanScreenFromMenu)))
         let items = menu.items
         menu.removeAllItems()
         refreshMenu()
@@ -182,7 +186,7 @@ public final class SleeplessModule: NSObject, BellboyModule {
         awake.keepAwake(whileOpen: app)
     }
 
-    @objc private func turnScreensOffFromMenu() { awake.turnScreensOff() }
+    @objc private func cleanScreenFromMenu() { cleaning.start() }
 
     /// Asks for a time with the standard clock control.
     @objc private func pickUntil() {

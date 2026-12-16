@@ -32,7 +32,7 @@ final class SleeplessSettings {
     /// Keeps a closed Mac running and unlocked. Only ever switched on after Touch ID.
     var stayUnlocked: Bool { didSet { store.set(stayUnlocked, "stayUnlocked") } }
     var awakeShortcut: Shortcut { didSet { store.encode(awakeShortcut, "awakeShortcut") } }
-    var screensOffShortcut: Shortcut { didSet { store.encode(screensOffShortcut, "screensOffShortcut") } }
+    var cleanShortcut: Shortcut { didSet { store.encode(cleanShortcut, "screensOffShortcut") } }
 
     init(defaults: UserDefaults = .standard) {
         store = SettingsStore(defaults)
@@ -57,7 +57,7 @@ final class SleeplessSettings {
         stopInLowPower = store.bool("stopInLowPower", true)
         stayUnlocked = store.bool("stayUnlocked", false)
         awakeShortcut = store.decoded("awakeShortcut", Shortcut.controlOption(0, "A"))
-        screensOffShortcut = store.decoded("screensOffShortcut", Shortcut.controlOption(1, "S"))
+        cleanShortcut = store.decoded("screensOffShortcut", Shortcut.controlOption(1, "S"))
     }
 
     var limits: AwakeLimits {
