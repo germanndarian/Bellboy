@@ -16,7 +16,7 @@ public final class BlinkModule: NSObject, BellboyModule {
 
     public init(context: ModuleContext) {
         settings = BlinkSettings(defaults: context.defaults)
-        hider = MenuBarHider(settings: settings)
+        hider = MenuBarHider(settings: settings, pretends: context.pretends)
         hider.anchor = context.anchor
         hider.iconClicked = context.clickIcon
         hider.bar.openSettings = { context.openSettings("blink") }
@@ -31,34 +31,7 @@ public final class BlinkModule: NSObject, BellboyModule {
     public func start() { hider.start() }
     public func stop() { hider.stop() }
 
-    public func menuItems() -> [NSMenuItem] {
-        var items: [NSMenuItem] = []
-        if hider.usesAppList, !hider.isShowing {
-            // The hidden apps, one click from their icon, right in Bellboy's menu.
-            let hidden = NSMenuItem("Hidden Icons", symbol: "eye", target: nil, action: nil)
-            let list = NSMenu()
-            for app in hider.hiddenBarApps {
-                let entry = NSMenuItem(app.name, target: self, action: #selector(reveal))
-                entry.representedObject = app.id
-                let small = app.icon.copy() as! NSImage
-                small.size = NSSize(width: 16, height: 16)
-                entry.image = small
-                list.addItem(entry)
-            }
-            if !list.items.isEmpty { list.addItem(.separator()) }
-            list.addItem(NSMenuItem("Show All in the Menu Bar", shortcut: settings.hiderShortcut, target: self, action: #selector(showAll)))
-            hidden.submenu = list
-            items.append(hidden)
-        } else {
-            let title = hider.isShowing ? "Hide Menu Bar Icons" : "Show Hidden Icons"
-            items.append(NSMenuItem(title, symbol: hider.isShowing ? "eye.slash" : "eye", shortcut: settings.hiderShortcut, target: self, action: #selector(toggle)))
-        }
-        return items
-    }
-
-    @objc private func toggle() { hider.toggle() }
-    @objc private func showAll() { hider.show(all: true) }
-    @objc private func reveal(_ sender: NSMenuItem) { if let id = sender.representedObject as? String { hider.reveal(id) } }
+    public func panelCard() -> AnyView? { AnyView(BlinkCard(hider: hider, settings: settings)) }
 
     public func settingsPage() -> AnyView { AnyView(BlinkPage(settings: settings, hider: hider)) }
 

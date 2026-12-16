@@ -6,7 +6,6 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 NAME="Bellboy Local Signing"
-KEYCHAIN="$HOME/Library/Keychains/bellboy-signing.keychain-db"
 APP=/Applications/Bellboy.app
 
 xcodegen generate >/dev/null
@@ -26,14 +25,15 @@ sleep 2
 rm -rf "$APP"
 ditto "$BUILT" "$APP"
 
-if [ -f "$KEYCHAIN" ] && security find-identity -p codesigning "$KEYCHAIN" | grep -q "$NAME"; then
-    security unlock-keychain -p "" "$KEYCHAIN"
-    codesign --force --sign "$NAME" --keychain "$KEYCHAIN" "$APP" 2>/dev/null
+if Tools/sign.sh "$APP"; then
     echo "Signed with \"$NAME\"."
-else
+elif [ $? -eq 2 ]; then
     echo "Signed for this build only. Run Tools/signing-identity.sh once to keep permissions across builds."
+    codesign --verify --strict "$APP"
+else
+    echo "Signing failed."
+    exit 1
 fi
-codesign --verify --strict "$APP"
 
 open -g "$APP"
 echo "Bellboy is installed and running."

@@ -8,6 +8,8 @@ struct Bellhop: View {
     var gaze: CGSize = .zero
     /// Eyes closed in a smile.
     var happy = false
+    /// Eyes shut and breathing slowly, until someone needs him.
+    var asleep = false
     /// Change it and he tips his cap.
     var tip = 0
     /// Change it and he hops.
@@ -22,8 +24,8 @@ struct Bellhop: View {
         let unit = unit
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: still)) { context in
             let time = still ? 0 : context.date.timeIntervalSinceReferenceDate
-            figure(blinking: !still && (time + 1.3).truncatingRemainder(dividingBy: 4.3) < 0.13,
-                   breath: still ? 0 : sin(time * 1.6))
+            figure(blinking: asleep || !still && (time + 1.3).truncatingRemainder(dividingBy: 4.3) < 0.13,
+                   breath: still ? 0 : sin(time * (asleep ? 1 : 1.6)))
         }
         .frame(width: size, height: size)
         .keyframeAnimator(initialValue: Jump(), trigger: still ? 0 : hop) { view, jump in
@@ -62,7 +64,7 @@ struct Bellhop: View {
             .foregroundStyle(SetupPalette.uniform)
             // His eyes read as cut out of the red: they take the colour of the ground.
             ForEach([47.0, 73.0], id: \.self) { x in
-                Eye(happy: happy, closed: blinking, unit: unit)
+                Eye(happy: happy, closed: blinking, asleep: asleep, unit: unit)
                     .foregroundStyle(SetupPalette.eye)
                     .offset(look)
                     .position(at(x, 64))
@@ -130,13 +132,14 @@ private struct CapTip {
 private struct Eye: View {
     let happy: Bool
     let closed: Bool
+    let asleep: Bool
     let unit: CGFloat
 
     var body: some View {
         ZStack {
             Capsule()
                 .frame(width: 9.5 * unit, height: 18 * unit)
-                .scaleEffect(y: closed ? 0.12 : 1)
+                .scaleEffect(y: asleep ? 0.2 : closed ? 0.12 : 1)
                 .opacity(happy ? 0 : 1)
             Circle()
                 .trim(from: 0.5, to: 1)

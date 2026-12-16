@@ -15,6 +15,7 @@ public final class VanityModule: NSObject, BellboyModule {
     let cameras = CameraList()
     let mirror: MirrorController
     private let anchor: () -> NSRect
+    private let pretends: Bool
     private let returnFocus: () -> Void
     /// The setup's live look at the camera. Made when first needed, because it holds a camera session.
     private lazy var preview = CameraPreviewModel(settings: settings, cameras: cameras)
@@ -22,6 +23,7 @@ public final class VanityModule: NSObject, BellboyModule {
     public init(context: ModuleContext) {
         settings = VanitySettings(defaults: context.defaults)
         anchor = context.anchor
+        pretends = context.pretends
         returnFocus = context.returnFocus
         mirror = MirrorController(preferences: settings, cameras: cameras) { context.openSettings("vanity") }
     }
@@ -29,7 +31,11 @@ public final class VanityModule: NSObject, BellboyModule {
     public var isOpen: Bool { mirror.isOpen }
     /// True right after a click outside closed the mirror, so the icon's own click doesn't open it again.
     public var justClosedByClick: Bool { mirror.justClosedByClick }
-    public func toggle() { mirror.toggle(under: anchor()) }
+    public func toggle() {
+        // A test run opens the window but leaves the camera off.
+        if pretends, !mirror.isOpen { return mirror.open(under: anchor(), camera: false) }
+        mirror.toggle(under: anchor())
+    }
     public func close() { mirror.close() }
 
     #if DEBUG
@@ -47,11 +53,9 @@ public final class VanityModule: NSObject, BellboyModule {
         preview.stop()
     }
 
-    public func menuItems() -> [NSMenuItem] {
-        [NSMenuItem("Mirror", symbol: "person.crop.square", shortcut: settings.mirrorShortcut, target: self, action: #selector(openFromMenu))]
+    public func panelTiles() -> [PanelTile] {
+        [PanelTile(id: "mirror", title: "Mirror", symbol: "person.crop.square", shortcut: settings.mirrorShortcut) { [weak self] in self?.toggle() }]
     }
-
-    @objc private func openFromMenu() { toggle() }
 
     public func settingsPage() -> AnyView {
         cameras.refresh()

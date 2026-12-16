@@ -107,10 +107,60 @@ struct SleeplessRulesTests {
         #expect(!Downloads.isUnfinished("report.pdf"))
     }
 
+    @Test func timeLeftReadsLikeASentence() {
+        let now = date(14, 9)
+        #expect(AwakeRules.timeLeft(to: now.addingTimeInterval(72 * 60), now: now) == "1 h 12 min left")
+        #expect(AwakeRules.timeLeft(to: now.addingTimeInterval(2 * 3600), now: now) == "2 h left")
+        // Rounded up, like the countdown next to the icon: the last minute is still a minute.
+        #expect(AwakeRules.timeLeft(to: now.addingTimeInterval(20), now: now) == "1 min left")
+        #expect(AwakeRules.timeLeft(to: now.addingTimeInterval(-5), now: now) == "0 min left")
+    }
+
+    @Test func sessionsCarryOnAfterAnUpdate() {
+        let now = date(14, 9), end = now.addingTimeInterval(3600)
+        for kind: SessionKind in [.length(.hour), .length(.whileClaudeWorks), .until(end), .app(id: "x", name: "Zoom")] {
+            #expect(AwakeResume(kind, end: nil, saved: now).kind(now: now.addingTimeInterval(5)) == kind)
+        }
+        let saved = AwakeResume(.length(.hour), end: end, saved: now)
+        // Too late, already over, or a clock that went back: start fresh.
+        #expect(saved.kind(now: now.addingTimeInterval(600)) == nil)
+        #expect(AwakeResume(.length(.hour), end: now.addingTimeInterval(2), saved: now).kind(now: now.addingTimeInterval(5)) == nil)
+        #expect(saved.kind(now: now.addingTimeInterval(-5)) == nil)
+    }
+
+    @Test func aRestartKeepsTheEndWhereItWas() throws {
+        let defaults = UserDefaults(suiteName: FileManager.default.temporaryDirectory.appending(path: "bellboy-test-\(UUID().uuidString)").path)!
+        let before = AwakeController(preferences: SleeplessSettings(defaults: defaults), pretends: true)
+        before.setLength(.twoHours)
+        before.addTime(900)
+        before.rememberForRestart()
+        let after = AwakeController(preferences: SleeplessSettings(defaults: defaults), pretends: true)
+        #expect(after.carryOn())
+        #expect(after.sessionKind == .length(.twoHours))
+        #expect(abs(try #require(after.end).timeIntervalSince(try #require(before.end))) < 1)
+        // Only once.
+        #expect(!AwakeController(preferences: SleeplessSettings(defaults: defaults), pretends: true).carryOn())
+    }
+
+    @Test func everyLengthIsInTheRowOrInTheMenu() {
+        // The panel's row shows every length but one, and the menu at its end has that one.
+        #expect(AwakeLength.allCases.filter { $0.short == nil } == [.whileClaudeWorks])
+    }
+
+    @Test func aTestRunKeepsTimeWithoutAskingMacOS() {
+        let defaults = UserDefaults(suiteName: FileManager.default.temporaryDirectory.appending(path: "bellboy-test-\(UUID().uuidString)").path)!
+        let awake = AwakeController(preferences: SleeplessSettings(defaults: defaults), pretends: true)
+        awake.setLength(.twoHours)
+        #expect(awake.isOn && awake.countdown == "2:00")
+        #expect(!awake.holdsLid)
+        awake.setOn(false)
+        #expect(!awake.isOn && awake.countdown == nil)
+    }
+
     @Test func untilATimeMeansTheNextOne() {
         #expect(AwakeRules.next(hour: 18, minute: 0, after: date(14, 9), calendar: calendar) == date(14, 18))
         #expect(AwakeRules.next(hour: 8, minute: 0, after: date(14, 9), calendar: calendar) == date(15, 8))
-        #expect(SleeplessModule.roundedUp(date(14, 9, 1)) == date(14, 9, 15))
+        #expect(AwakeRules.roundedUp(date(14, 9, 1)) == date(14, 9, 15))
     }
 
     @Test func statusNamesTheSession() {

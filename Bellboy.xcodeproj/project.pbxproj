@@ -9,23 +9,32 @@
 /* Begin PBXBuildFile section */
 		046C28A821FFE79A4F110A27 /* SetupModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 870040201BFF745F8E093AA4 /* SetupModel.swift */; };
 		0648C55E613B33209DB59C72 /* InstallLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0DA8B3C267EFACBEE70426A /* InstallLocation.swift */; };
-		1A019621ECBCC3A5F4D6F175 /* BellboyMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = C92CA76E24B6EA7D0CCDC272 /* BellboyMenu.swift */; };
+		1231F47EAD3599C20C47EA18 /* BellboyPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFD8957D5037D6B9E3157448 /* BellboyPanel.swift */; };
+		204AE9EDF3FDE468C3EA782F /* BellboyFans in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = C55A7459CA0573C1BC0F7A0F /* BellboyFans */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		2458B4CA9C42ED6F20CCEEF6 /* Breeze in Frameworks */ = {isa = PBXBuildFile; productRef = 3B36715623548704B06431C7 /* Breeze */; };
 		3ECEDD72E2B34F0594441F69 /* Main.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4DC2E06E192BE208E6058FE /* Main.swift */; };
 		46D84EE472A37BD6CD91B80B /* Migration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FED0C131E7104E2F227CAEE /* Migration.swift */; };
 		4C97D559E619553D49ACF6EC /* Sleepless in Frameworks */ = {isa = PBXBuildFile; productRef = EB7FAC63EEAFA6B835B13F27 /* Sleepless */; };
 		5728C2DB37AF3BE406D519D2 /* Blink in Frameworks */ = {isa = PBXBuildFile; productRef = 37E7F056E0864662139BD528 /* Blink */; };
 		5BBF38499CEDDDD00BEDEE53 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01297ADBDBE66669D663A0FB /* SettingsView.swift */; };
 		62C89731EE25EA74550838E8 /* StatusController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2637CC6CF81E1A31B18FD0D9 /* StatusController.swift */; };
+		814597341008F2D9B8FB02C5 /* Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF5E892AE996F72D6742EE1B /* Updates.swift */; };
 		89BF155F217E1D3AE646E253 /* BellboyCore in Frameworks */ = {isa = PBXBuildFile; productRef = E5948EA2FE7F1B54870A1FD9 /* BellboyCore */; };
+		8A460A53943CC077C81EB0DC /* Helper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55E4303DC8046C5C7538BCC2 /* Helper.swift */; };
 		8F8EC4A86E42179549834533 /* LoginItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8B6596C4C3659592F7CC3E5 /* LoginItem.swift */; };
 		9B4F53D7C6B1462CACC0A5CA /* SetupComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 591B1F5DC1FC147FB1A79899 /* SetupComponents.swift */; };
 		9B69FB6D61AF48679353F124 /* Bellhop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17963EB22B1004D2A2645BA9 /* Bellhop.swift */; };
+		A63D47928FBC575925009237 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = B2B07BAEA98B0D20DFDF851C /* Sparkle */; };
 		AE6D48DF8FEAC4E65E5B9630 /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23D85EF6BBD496A4373EC0A1 /* SetupView.swift */; };
 		B41CE7ADB3F8D3EDF195520D /* StatusIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77BA8D5A7ED73F2139BA19BF /* StatusIcon.swift */; };
 		B4E42E4333EB47D94969BD29 /* HotKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FC64B7B74C3967779C7EE8D /* HotKeys.swift */; };
 		B957610D163227E075CDB308 /* GeneralSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EE4D0ECD6A3347CAEC00101 /* GeneralSettings.swift */; };
+		BAFF7AC560BEBA315C9C3C96 /* UpdateCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8731F8A853BF41CA307255A9 /* UpdateCard.swift */; };
 		C79EEDD7C326BC43E714749A /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E60833D14793D8BF35779F7 /* AppDelegate.swift */; };
 		C981D72DE83EBD111F631A0C /* Snapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8015E55F4DE1E83B778F76BD /* Snapshots.swift */; };
+		CBF4EEE429A8ED4A1EDF4A5D /* WindowPictures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 053770B152834D3CD86E4216 /* WindowPictures.swift */; };
+		D1EBEFE1F060847F2500138F /* ACKNOWLEDGEMENTS.md in Resources */ = {isa = PBXBuildFile; fileRef = E33C5A731291AE2C87066155 /* ACKNOWLEDGEMENTS.md */; };
+		D72F84FFE6821E6BE3985023 /* FanControl in Frameworks */ = {isa = PBXBuildFile; productRef = 371C67D7F0C6FF5079FC0CF7 /* FanControl */; };
 		D9C640C007A0A389F14629AA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E8E9D6A977EB45825C420498 /* Assets.xcassets */; };
 		DCB4F1CB03A6BC031652ABA8 /* CleaningCoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FFDEFB929A4FB97B4629A5E /* CleaningCoverView.swift */; };
 		F11443EC4DE5D48544325D22 /* Afterglow in Frameworks */ = {isa = PBXBuildFile; productRef = 1640F161684F46D48A4306B5 /* Afterglow */; };
@@ -34,8 +43,33 @@
 		FCE26744CE68BE4E13F87FAE /* SetupController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 103B7AA667FB61D5CE68F04B /* SetupController.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		AA1BFA99662187AE26DD29EC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 217C7B1B141FD140B9FB9822 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0A417E975953B0B68EFC08CE;
+			remoteInfo = BellboyFans;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		CDEA91EAF5D5534A326A57B1 /* Embed Dependencies */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 6;
+			files = (
+				204AE9EDF3FDE468C3EA782F /* BellboyFans in Embed Dependencies */,
+			);
+			name = "Embed Dependencies";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		01297ADBDBE66669D663A0FB /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		053770B152834D3CD86E4216 /* WindowPictures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowPictures.swift; sourceTree = "<group>"; };
 		103B7AA667FB61D5CE68F04B /* SetupController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupController.swift; sourceTree = "<group>"; };
 		17963EB22B1004D2A2645BA9 /* Bellhop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bellhop.swift; sourceTree = "<group>"; };
 		1E60833D14793D8BF35779F7 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -43,19 +77,24 @@
 		23D85EF6BBD496A4373EC0A1 /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
 		2637CC6CF81E1A31B18FD0D9 /* StatusController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusController.swift; sourceTree = "<group>"; };
 		2FC64B7B74C3967779C7EE8D /* HotKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotKeys.swift; sourceTree = "<group>"; };
+		55E4303DC8046C5C7538BCC2 /* Helper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Helper.swift; sourceTree = "<group>"; };
 		591B1F5DC1FC147FB1A79899 /* SetupComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupComponents.swift; sourceTree = "<group>"; };
 		6FED0C131E7104E2F227CAEE /* Migration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Migration.swift; sourceTree = "<group>"; };
 		77BA8D5A7ED73F2139BA19BF /* StatusIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusIcon.swift; sourceTree = "<group>"; };
 		7974BA429FD8A0648D27CF68 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		8015E55F4DE1E83B778F76BD /* Snapshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshots.swift; sourceTree = "<group>"; };
 		870040201BFF745F8E093AA4 /* SetupModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupModel.swift; sourceTree = "<group>"; };
+		8731F8A853BF41CA307255A9 /* UpdateCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateCard.swift; sourceTree = "<group>"; };
 		8EE4D0ECD6A3347CAEC00101 /* GeneralSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralSettings.swift; sourceTree = "<group>"; };
 		A0DA8B3C267EFACBEE70426A /* InstallLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstallLocation.swift; sourceTree = "<group>"; };
 		B25B25F6C175710131C0AF72 /* Bellboy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Bellboy.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BFD8957D5037D6B9E3157448 /* BellboyPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BellboyPanel.swift; sourceTree = "<group>"; };
+		C55A7459CA0573C1BC0F7A0F /* BellboyFans */ = {isa = PBXFileReference; includeInIndex = 0; path = BellboyFans; sourceTree = BUILT_PRODUCTS_DIR; };
 		C767A3C3E17341AD74754ED4 /* BellboyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = BellboyKit; path = Packages/BellboyKit; sourceTree = SOURCE_ROOT; };
-		C92CA76E24B6EA7D0CCDC272 /* BellboyMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BellboyMenu.swift; sourceTree = "<group>"; };
 		D4DC2E06E192BE208E6058FE /* Main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Main.swift; sourceTree = "<group>"; };
 		D8B6596C4C3659592F7CC3E5 /* LoginItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItem.swift; sourceTree = "<group>"; };
+		DF5E892AE996F72D6742EE1B /* Updates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updates.swift; sourceTree = "<group>"; };
+		E33C5A731291AE2C87066155 /* ACKNOWLEDGEMENTS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = ACKNOWLEDGEMENTS.md; sourceTree = "<group>"; };
 		E8E9D6A977EB45825C420498 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		FA753A4D84BE101E7099F7D1 /* Diagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Diagnostics.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -70,6 +109,16 @@
 				F1F339E11048F7ABC8C2137F /* Vanity in Frameworks */,
 				F11443EC4DE5D48544325D22 /* Afterglow in Frameworks */,
 				5728C2DB37AF3BE406D519D2 /* Blink in Frameworks */,
+				2458B4CA9C42ED6F20CCEEF6 /* Breeze in Frameworks */,
+				A63D47928FBC575925009237 /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		754621F99EF8901A01417A0B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D72F84FFE6821E6BE3985023 /* FanControl in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -81,7 +130,7 @@
 			children = (
 				1E60833D14793D8BF35779F7 /* AppDelegate.swift */,
 				E8E9D6A977EB45825C420498 /* Assets.xcassets */,
-				C92CA76E24B6EA7D0CCDC272 /* BellboyMenu.swift */,
+				BFD8957D5037D6B9E3157448 /* BellboyPanel.swift */,
 				17963EB22B1004D2A2645BA9 /* Bellhop.swift */,
 				1FFDEFB929A4FB97B4629A5E /* CleaningCoverView.swift */,
 				FA753A4D84BE101E7099F7D1 /* Diagnostics.swift */,
@@ -100,14 +149,27 @@
 				8015E55F4DE1E83B778F76BD /* Snapshots.swift */,
 				2637CC6CF81E1A31B18FD0D9 /* StatusController.swift */,
 				77BA8D5A7ED73F2139BA19BF /* StatusIcon.swift */,
+				8731F8A853BF41CA307255A9 /* UpdateCard.swift */,
+				DF5E892AE996F72D6742EE1B /* Updates.swift */,
+				053770B152834D3CD86E4216 /* WindowPictures.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		7525A8CD1CCC907232AD7C38 /* Helper */ = {
+			isa = PBXGroup;
+			children = (
+				55E4303DC8046C5C7538BCC2 /* Helper.swift */,
+			);
+			path = Helper;
 			sourceTree = "<group>";
 		};
 		7CA42024878DCB169DC2F378 = {
 			isa = PBXGroup;
 			children = (
+				E33C5A731291AE2C87066155 /* ACKNOWLEDGEMENTS.md */,
 				372C4DED6C3BA06E64E120FB /* App */,
+				7525A8CD1CCC907232AD7C38 /* Helper */,
 				C150FBBA3D4086288134A1A0 /* Packages */,
 				B7D48215CFFCC75A02F25131 /* Products */,
 			);
@@ -117,6 +179,7 @@
 			isa = PBXGroup;
 			children = (
 				B25B25F6C175710131C0AF72 /* Bellboy.app */,
+				C55A7459CA0573C1BC0F7A0F /* BellboyFans */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -132,6 +195,25 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		0A417E975953B0B68EFC08CE /* BellboyFans */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 570781909C7579EC39A5934F /* Build configuration list for PBXNativeTarget "BellboyFans" */;
+			buildPhases = (
+				B1E22C29343651403571EF3D /* Sources */,
+				754621F99EF8901A01417A0B /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BellboyFans;
+			packageProductDependencies = (
+				371C67D7F0C6FF5079FC0CF7 /* FanControl */,
+			);
+			productName = BellboyFans;
+			productReference = C55A7459CA0573C1BC0F7A0F /* BellboyFans */;
+			productType = "com.apple.product-type.tool";
+		};
 		2C991DEB0A9C414425959672 /* Bellboy */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 165902C8D27B93F7628175E7 /* Build configuration list for PBXNativeTarget "Bellboy" */;
@@ -139,10 +221,12 @@
 				865E83496646F200F199B3D7 /* Sources */,
 				1EC303742C10C0C5D0D9AF74 /* Resources */,
 				2FA63EA05C55C4FB35B96CC3 /* Frameworks */,
+				CDEA91EAF5D5534A326A57B1 /* Embed Dependencies */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				699AC8B0C3914F22609FE582 /* PBXTargetDependency */,
 			);
 			name = Bellboy;
 			packageProductDependencies = (
@@ -151,6 +235,8 @@
 				39A2C2F841F102F0D9817113 /* Vanity */,
 				1640F161684F46D48A4306B5 /* Afterglow */,
 				37E7F056E0864662139BD528 /* Blink */,
+				3B36715623548704B06431C7 /* Breeze */,
+				B2B07BAEA98B0D20DFDF851C /* Sparkle */,
 			);
 			productName = Bellboy;
 			productReference = B25B25F6C175710131C0AF72 /* Bellboy.app */;
@@ -165,6 +251,9 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					0A417E975953B0B68EFC08CE = {
+						ProvisioningStyle = Manual;
+					};
 					2C991DEB0A9C414425959672 = {
 						ProvisioningStyle = Manual;
 					};
@@ -180,6 +269,7 @@
 			mainGroup = 7CA42024878DCB169DC2F378;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				25083FA7CCBA55A837584D86 /* XCRemoteSwiftPackageReference "Sparkle" */,
 				F0D966D9CF03EC85D4242F0F /* XCLocalSwiftPackageReference "Packages/BellboyKit" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -188,6 +278,7 @@
 			projectRoot = "";
 			targets = (
 				2C991DEB0A9C414425959672 /* Bellboy */,
+				0A417E975953B0B68EFC08CE /* BellboyFans */,
 			);
 		};
 /* End PBXProject section */
@@ -197,6 +288,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D1EBEFE1F060847F2500138F /* ACKNOWLEDGEMENTS.md in Resources */,
 				D9C640C007A0A389F14629AA /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -209,7 +301,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C79EEDD7C326BC43E714749A /* AppDelegate.swift in Sources */,
-				1A019621ECBCC3A5F4D6F175 /* BellboyMenu.swift in Sources */,
+				1231F47EAD3599C20C47EA18 /* BellboyPanel.swift in Sources */,
 				9B69FB6D61AF48679353F124 /* Bellhop.swift in Sources */,
 				DCB4F1CB03A6BC031652ABA8 /* CleaningCoverView.swift in Sources */,
 				F5319DB03224825EE87A8439 /* Diagnostics.swift in Sources */,
@@ -227,10 +319,29 @@
 				C981D72DE83EBD111F631A0C /* Snapshots.swift in Sources */,
 				62C89731EE25EA74550838E8 /* StatusController.swift in Sources */,
 				B41CE7ADB3F8D3EDF195520D /* StatusIcon.swift in Sources */,
+				BAFF7AC560BEBA315C9C3C96 /* UpdateCard.swift in Sources */,
+				814597341008F2D9B8FB02C5 /* Updates.swift in Sources */,
+				CBF4EEE429A8ED4A1EDF4A5D /* WindowPictures.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1E22C29343651403571EF3D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8A460A53943CC077C81EB0DC /* Helper.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		699AC8B0C3914F22609FE582 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0A417E975953B0B68EFC08CE /* BellboyFans */;
+			targetProxy = AA1BFA99662187AE26DD29EC /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		10E37D67FAC2D84117A5917E /* Release */ = {
@@ -269,7 +380,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
@@ -283,7 +394,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.6;
+				MARKETING_VERSION = 2.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -330,6 +441,38 @@
 			};
 			name = Release;
 		};
+		681F28FA294F9D7101D5A880 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.germanndarian.bellboy.fans;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+			};
+			name = Release;
+		};
+		6B99AE5AB64244CCCECCF938 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.germanndarian.bellboy.fans;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+			};
+			name = Debug;
+		};
 		DDAC20353C1397E450ACE12A /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -366,7 +509,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -386,7 +529,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.6;
+				MARKETING_VERSION = 2.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -412,6 +555,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		570781909C7579EC39A5934F /* Build configuration list for PBXNativeTarget "BellboyFans" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6B99AE5AB64244CCCECCF938 /* Debug */,
+				681F28FA294F9D7101D5A880 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		6EBA54EFC9F25DFE7558D8BA /* Build configuration list for PBXProject "Bellboy" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -430,10 +582,25 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		25083FA7CCBA55A837584D86 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.11.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		1640F161684F46D48A4306B5 /* Afterglow */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = Afterglow;
+		};
+		371C67D7F0C6FF5079FC0CF7 /* FanControl */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = FanControl;
 		};
 		37E7F056E0864662139BD528 /* Blink */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -442,6 +609,15 @@
 		39A2C2F841F102F0D9817113 /* Vanity */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = Vanity;
+		};
+		3B36715623548704B06431C7 /* Breeze */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Breeze;
+		};
+		B2B07BAEA98B0D20DFDF851C /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 25083FA7CCBA55A837584D86 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
 		};
 		E5948EA2FE7F1B54870A1FD9 /* BellboyCore */ = {
 			isa = XCSwiftPackageProductDependency;

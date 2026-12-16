@@ -17,9 +17,15 @@ struct ReadmeArt {
         let snapshots = URL(fileURLWithPath: arguments[1]), out = URL(fileURLWithPath: arguments[2])
         for dark in [false, true] {
             let mode = dark ? "dark" : "light"
-            save(Banner(), dark: dark, to: out.appending(path: "banner-\(mode).jpg"))
+            if let panel = NSImage(contentsOf: snapshots.appending(path: "panel-\(mode).png")) {
+                save(Banner(panel: panel), dark: dark, to: out.appending(path: "banner-\(mode).jpg"))
+            }
+            if let card = NSImage(contentsOf: snapshots.appending(path: "update-\(mode).png")) {
+                save(UpdatePicture(card: card), dark: dark, to: out.appending(path: "update-\(mode).jpg"))
+            }
             save(PartsGrid(), dark: dark, to: out.appending(path: "parts-\(mode).jpg"))
             save(BlinkSteps(), dark: dark, to: out.appending(path: "blink-\(mode).jpg"))
+            save(BreezeCurve(), dark: dark, to: out.appending(path: "breeze-\(mode).jpg"))
         }
         // Two setup screens side by side, in each look.
         for mode in ["light", "dark"] {
@@ -27,7 +33,7 @@ struct ReadmeArt {
             guard shots.count == 2 else { continue }
             save(Pair(shots: shots, dark: mode == "dark"), dark: mode == "dark", to: out.appending(path: "setup-\(mode).png"))
         }
-        for page in ["general", "sleepless", "afterglow", "vanity"] {
+        for page in ["general", "sleepless", "afterglow", "vanity", "breeze"] {
             guard let shot = NSImage(contentsOf: snapshots.appending(path: "settings-\(page)-light.png")) else { continue }
             save(Framed(shot: shot), dark: false, to: out.appending(path: "settings-\(page).png"))
         }
@@ -40,7 +46,7 @@ struct ReadmeArt {
         for mode in ["light", "dark"] {
             let shot = { (name: String) in NSImage(contentsOf: snapshots.appending(path: "\(name)-\(mode).png")) }
             // Settings' General page, from its list of parts down to the login switch: big enough to read.
-            guard let settings = shot("settings-general").flatMap({ crop($0, to: CGRect(x: 146, y: 0, width: 674, height: 420), pointsWide: 820) }) else { continue }
+            guard let settings = shot("settings-general").flatMap({ crop($0, to: CGRect(x: 146, y: 0, width: 674, height: 395), pointsWide: 820) }) else { continue }
             save(Gallery(settings: settings, dark: mode == "dark"), dark: mode == "dark", to: out.appending(path: "gallery-\(mode).jpg"))
         }
     }
@@ -83,11 +89,13 @@ struct Part {
         Part(name: "Sleepless", role: "Keep Awake", symbol: "moon.stars.fill", color: .indigo,
              line: "Keeps your Mac awake as long as you like, also with the lid closed, and even unlocked.", instead: "Amphetamine"),
         Part(name: "Afterglow", role: "Displays", symbol: "sun.horizon.fill", color: .orange,
-             line: "Brightness for every screen, monitors included, with Day, Evening and Night scenes.", instead: "BetterDisplay, MonitorControl"),
+             line: "Brightness for every screen, monitors included, with Day, Evening and Night scenes.", instead: "BetterDisplay"),
         Part(name: "Vanity", role: "Mirror", symbol: "person.crop.square.fill", color: .blue,
              line: "A quick camera mirror under the menu bar. Resize it, flip it, light your face, take a photo.", instead: "Hand Mirror"),
         Part(name: "Blink", role: "Menu Bar", symbol: "eye.slash.fill", color: .teal,
              line: "Drag the icons you rarely need left of the arrow and they disappear until you want them.", instead: "Hidden Bar, Bartender"),
+        Part(name: "Breeze", role: "Fans", symbol: "fan.fill", color: .mint,
+             line: "See your fans and temperatures, pick Quiet or Cool, or draw a fan curve of your own.", instead: "Macs Fan Control, TG Pro"),
     ]
 }
 
@@ -151,20 +159,22 @@ struct MenuBarStrip<Leading: View>: View {
 
 // MARK: Banner
 
-/// The bellboy introduces himself; his menu stands open beside him.
+/// The bellboy introduces himself; his panel stands open beside him.
 struct Banner: View {
-    static let size = CGSize(width: 900, height: 420)
-    private let bellhop = CGPoint(x: 130, y: 196)
+    /// A picture of the app's own panel, from the snapshots.
+    let panel: NSImage
+    static let size = CGSize(width: 900, height: 660)
+    private let bellhop = CGPoint(x: 122, y: 270)
     private let side: CGFloat = 156
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             Ground(light: bellhop, radius: side * 1.6, floor: CGPoint(x: bellhop.x, y: bellhop.y + side * 0.465), floorWidth: side * 0.6)
             StandingBellhop(center: bellhop, size: side, gaze: CGSize(width: 0.7, height: -0.2))
-            SpeechBubble(line: BubbleLine(title: "Hi, I'm Bellboy.", text: "I look after four small jobs on your Mac, all from one menu bar icon."),
+            SpeechBubble(line: BubbleLine(title: "Hi, I'm Bellboy.", text: "I look after five small jobs on your Mac, all from one menu bar icon."),
                          tail: .leading, tailOffset: 88, titleSize: 32)
-                .frame(width: 292, alignment: .topLeading)
-                .offset(x: 232, y: 112)
+                .frame(width: 286, alignment: .topLeading)
+                .offset(x: 218, y: 186)
             HStack(spacing: 8) {
                 ForEach(Part.all, id: \.name) { part in
                     HStack(spacing: 6) {
@@ -179,118 +189,71 @@ struct Banner: View {
                     .overlay { Capsule().strokeBorder(SetupPalette.sheetStroke, lineWidth: 1) }
                 }
             }
-            .offset(x: 50, y: 316)
-            MenuMock()
-                .offset(x: Self.size.width - 48 - 300, y: 40)
+            .offset(x: 44, y: 404)
+            OpenPanel(picture: panel)
+                .offset(x: Self.size.width - 40 - OpenPanel.width, y: 26)
         }
         .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
         .clipped()
     }
 }
 
-/// A drawing of Bellboy's menu, the way it opens from the icon.
-struct MenuMock: View {
+/// Bellboy's panel hanging from his icon. The panel is a real picture of the app's, on a calm sheet instead of glass.
+struct OpenPanel: View {
+    static let width: CGFloat = 284
+    let picture: NSImage
+
     var body: some View {
+        let scale = Self.width / picture.size.width
         VStack(alignment: .trailing, spacing: 10) {
             MenuBarStrip(highlight: true) { EmptyView() }
-            VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Keep Awake").font(.system(size: 13, weight: .bold))
-                        Text("Until 11:30").font(.system(size: 11)).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Switch(on: true)
+            Image(nsImage: picture).resizable().interpolation(.high)
+                .frame(width: Self.width, height: picture.size.height * scale)
+                .background {
+                    RoundedRectangle(cornerRadius: 28 * scale, style: .continuous).fill(SetupPalette.canvas)
+                        .shadow(color: SetupPalette.shadow, radius: 22, x: 0, y: 10)
                 }
-                .padding(.vertical, 6)
-                row("timer", "Keep Awake For", trailing: "chevron.right")
-                HStack { Text("Also with the Lid Closed").font(.system(size: 13)); Spacer(); Switch(on: true, small: true) }.padding(.vertical, 5)
-                Hairline()
-                Text("Display").font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary).padding(.bottom, 2)
-                HStack(spacing: 10) {
-                    Text("MacBook").font(.system(size: 13)).frame(width: 66, alignment: .leading)
-                    Slider(value: 0.62)
-                }
-                .padding(.vertical, 5)
-                HStack(spacing: 0) {
-                    ForEach([("sun.max", "Day"), ("sunset", "Evening"), ("moon", "Night")], id: \.1) { symbol, title in
-                        Label(title, systemImage: symbol).font(.system(size: 13)).frame(maxWidth: .infinity, minHeight: 24)
-                            .background(title == "Evening" ? Color.primary.opacity(0.11) : .clear, in: .rect(cornerRadius: 6, style: .continuous))
-                    }
-                }
-                .background(Color.primary.opacity(0.07), in: .rect(cornerRadius: 6, style: .continuous))
-                .padding(.vertical, 4)
-                Hairline()
-                row("person.crop.square", "Mirror", keys: "⌃⌥M")
-                row("eye", "Hidden Icons", trailing: "chevron.right")
-                Hairline()
-                row("gearshape", "Bellboy Settings…", keys: "⌘,")
-            }
-            .padding(.horizontal, 14).padding(.vertical, 10)
-            .frame(width: 300)
-            .setupSheet(radius: 16)
+                .overlay { RoundedRectangle(cornerRadius: 28 * scale, style: .continuous).strokeBorder(SetupPalette.sheetStroke, lineWidth: 1) }
         }
-        .frame(width: 300, alignment: .trailing)
-    }
-
-    private func row(_ symbol: String, _ title: String, keys: String? = nil, trailing: String? = nil) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: symbol).frame(width: 18).foregroundStyle(.secondary)
-            Text(title)
-            Spacer()
-            if let keys { Text(keys).foregroundStyle(.secondary) }
-            if let trailing { Image(systemName: trailing).font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary) }
-        }
-        .font(.system(size: 13))
-        .padding(.vertical, 5)
+        .frame(width: Self.width, alignment: .trailing)
     }
 }
 
-struct Hairline: View {
-    var body: some View {
-        Rectangle().fill(SetupPalette.sheetStroke).frame(height: 1).padding(.vertical, 5)
-    }
-}
+/// The card for a new version, a real picture of the app's, with the bellboy looking at it.
+struct UpdatePicture: View {
+    let card: NSImage
+    private let bellhop = CGPoint(x: 200, y: 108)
+    private let side: CGFloat = 138
 
-/// The menu's own switches, in the Mac's accent colour as they really are.
-struct Switch: View {
-    let on: Bool
-    var small = false
     var body: some View {
-        let width: CGFloat = small ? 28 : 36, height: CGFloat = small ? 17 : 22
-        Capsule().fill(on ? Color.accentColor : Color.primary.opacity(0.2))
-            .frame(width: width, height: height)
-            .overlay(alignment: on ? .trailing : .leading) {
-                Circle().fill(.white).padding(2).shadow(color: .black.opacity(0.2), radius: 1, y: 0.5)
-            }
-    }
-}
-
-struct Slider: View {
-    let value: CGFloat
-    var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .leading) {
-                Capsule().fill(.primary.opacity(0.12)).frame(height: 4)
-                Capsule().fill(Color.accentColor).frame(width: geometry.size.width * value, height: 4)
-                Circle().fill(.white).frame(width: 14, height: 14).shadow(color: .black.opacity(0.25), radius: 1.5)
-                    .offset(x: geometry.size.width * value - 7)
-            }
-            .frame(maxHeight: .infinity)
+        let scale: CGFloat = 1.22, size = CGSize(width: card.size.width * scale, height: card.size.height * scale)
+        ZStack(alignment: .topLeading) {
+            Ground(light: bellhop, radius: side * 1.6, floor: CGPoint(x: bellhop.x, y: bellhop.y + side * 0.465), floorWidth: side * 0.6)
+            StandingBellhop(center: bellhop, size: side, gaze: CGSize(width: 0.9, height: 0))
+            Image(nsImage: card).resizable().interpolation(.high)
+                .frame(width: size.width, height: size.height)
+                .background {
+                    RoundedRectangle(cornerRadius: 18 * scale, style: .continuous).fill(SetupPalette.sheet)
+                        .shadow(color: SetupPalette.shadow, radius: 18, x: 0, y: 8)
+                }
+                .position(x: 560, y: 110)
         }
-        .frame(height: 16)
+        .frame(width: 900, height: 220, alignment: .topLeading)
+        .clipped()
     }
 }
 
 // MARK: Parts
 
-/// The four parts as the setup's tiles: a white sheet each, its own colour only on its icon.
+/// The five parts as the setup's tiles: a white sheet each, its own colour only on its icon.
+/// Three above and two below, so none is left alone in a row.
 struct PartsGrid: View {
     var body: some View {
-        let columns = [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)]
-        LazyVGrid(columns: columns, spacing: 16) {
-            ForEach(Part.all, id: \.name) { part in card(part) }
+        VStack(spacing: 16) {
+            HStack(spacing: 16) { ForEach(Part.all.prefix(3), id: \.name) { part in card(part) } }
+            HStack(spacing: 16) { ForEach(Part.all.dropFirst(3), id: \.name) { part in card(part) } }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .padding(28)
         .frame(width: 900)
         .background(Ground(light: .zero))
@@ -425,6 +388,92 @@ struct WebsiteButton: View {
                 .fill(SetupPalette.sheet)
                 .overlay { Capsule(style: .continuous).strokeBorder(Color.primary.opacity(0.12), lineWidth: 1) }
                 .shadow(color: SetupPalette.shadow, radius: 9, x: 0, y: 4)
+        }
+    }
+}
+
+// MARK: Breeze
+
+/// A fan curve on a sheet, the presets above it, and the bellboy enjoying the breeze.
+struct BreezeCurve: View {
+    private let bellhop = CGPoint(x: 770, y: 112)
+    private let side: CGFloat = 124
+    private let plot = CGRect(x: 78, y: 96, width: 500, height: 168)
+    private let dots: [(heat: CGFloat, speed: CGFloat)] = [(60, 0.25), (72, 0.4), (82, 0.6), (92, 1)]
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Ground(light: bellhop, radius: side * 1.7, floor: CGPoint(x: bellhop.x, y: bellhop.y + side * 0.465), floorWidth: side * 0.6)
+            StandingBellhop(center: bellhop, size: side, gaze: CGSize(width: -0.9, height: -0.2))
+            SpeechBubble(line: BubbleLine(title: nil, text: "Pull a dot and the fans follow. If I ever leave, macOS takes them back."), tail: .top, tailOffset: 104, titleSize: 18)
+                .frame(width: 212, alignment: .topLeading)
+                .offset(x: 666, y: 192)
+            sheet.offset(x: 28, y: 28)
+        }
+        .frame(width: 900, height: 340, alignment: .topLeading)
+        .clipped()
+    }
+
+    private var sheet: some View {
+        ZStack(alignment: .topLeading) {
+            HStack(spacing: 8) {
+                ForEach([("a.circle", "Auto"), ("leaf", "Quiet"), ("circle.lefthalf.filled", "Balanced"), ("snowflake", "Cool"), ("wind", "Full Speed")], id: \.1) { symbol, name in
+                    HStack(spacing: 5) {
+                        Image(systemName: symbol).font(.system(size: 12, weight: .medium))
+                        Text(name).font(.system(size: 12.5, weight: .semibold))
+                    }
+                    .foregroundStyle(name == "Balanced" ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                    .padding(.horizontal, 11).padding(.vertical, 6)
+                    .background(Color.primary.opacity(name == "Balanced" ? 0.1 : 0.04), in: Capsule())
+                }
+            }
+            .offset(x: 24, y: 20)
+            chart
+        }
+        .frame(width: 612, height: 284, alignment: .topLeading)
+        .setupSheet()
+    }
+
+    private func spot(_ heat: CGFloat, _ speed: CGFloat) -> CGPoint {
+        CGPoint(x: plot.minX - 28 + (heat - 40) / 60 * plot.width, y: plot.maxY - 28 - speed * plot.height)
+    }
+
+    private var chart: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach([0, 0.5, 1], id: \.self) { (speed: CGFloat) in
+                Path { $0.move(to: spot(40, speed)); $0.addLine(to: spot(100, speed)) }.stroke(Color.primary.opacity(0.1), lineWidth: 1)
+                Text("\(Int(speed * 100))%").frame(width: 40, alignment: .trailing).position(x: 22, y: spot(40, speed).y)
+            }
+            ForEach([40, 60, 80, 100], id: \.self) { (heat: CGFloat) in
+                Text("\(Int(heat))°").position(x: spot(heat, 0).x, y: plot.maxY - 14)
+            }
+            Text("macOS decides").position(x: (spot(40, 0).x + spot(60, 0).x) / 2, y: spot(40, 0.25).y)
+            line(closed: true).fill(LinearGradient(colors: [.mint.opacity(0.34), .mint.opacity(0.04)], startPoint: .top, endPoint: .bottom))
+            line(closed: false).stroke(Color.mint, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+            ForEach(dots, id: \.heat) { dot in
+                Circle().fill(.white).overlay(Circle().strokeBorder(Color.mint, lineWidth: 3.5))
+                    .frame(width: 16, height: 16)
+                    .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
+                    .position(spot(dot.heat, dot.speed))
+            }
+            Text("82° · 60%").font(.system(size: 12, weight: .semibold)).foregroundStyle(.primary)
+                .padding(.horizontal, 9).padding(.vertical, 4)
+                .background(SetupPalette.sheet, in: Capsule())
+                .overlay(Capsule().strokeBorder(SetupPalette.sheetStroke, lineWidth: 1))
+                .position(x: spot(82, 0.6).x - 52, y: spot(82, 0.6).y - 16)
+        }
+        .font(.system(size: 11, weight: .medium))
+        .foregroundStyle(.secondary)
+    }
+
+    private func line(closed: Bool) -> Path {
+        Path { path in
+            if closed { path.move(to: spot(dots[0].heat, 0)) }
+            for (index, dot) in dots.enumerated() {
+                if index == 0, !closed { path.move(to: spot(dot.heat, dot.speed)) } else { path.addLine(to: spot(dot.heat, dot.speed)) }
+            }
+            path.addLine(to: spot(100, 1))
+            if closed { path.addLine(to: spot(100, 0)); path.closeSubpath() }
         }
     }
 }

@@ -105,5 +105,11 @@ extension BrightnessMethod {
 /// For pictures of Settings, like the README's: made-up sunrise and sunset times instead of today's where
 /// this Mac is, so a picture never shows roughly where the person who made it lives.
 public nonisolated enum AfterglowPictures {
+    /// Two made-up displays, with ids no real one has.
+    static let displays = [
+        DisplayItem(id: 0xB0001, key: "sample-1", name: "MacBook", level: 0.62, method: .apple),
+        DisplayItem(id: 0xB0002, key: "sample-2", name: "Studio Display", level: 0.45, method: .apple),
+    ]
+
     nonisolated(unsafe) public static var sunTimes: (sunrise: String, sunset: String)?
 }

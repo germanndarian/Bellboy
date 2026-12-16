@@ -1,5 +1,6 @@
 import AppKit
 import Blink
+import Breeze
 import Vanity
 import Afterglow
 import Observation
@@ -16,7 +17,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         openSetup: { [weak self] id in self?.showSetup(part: id) },
         clickIcon: { [weak self] in self?.status?.clickedWhileHidden() },
         returnFocus: { [weak self] in self?.returnFocus() },
-        defaults: defaults
+        defaults: defaults,
+        pretends: isSandbox
     )
     /// True in test runs that must not touch your real settings or system.
     var isSandbox = false
@@ -24,6 +26,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var launched = false
     /// True for `--preview`: only the setup, with buttons that pretend, and Bellboy ends when it closes.
     var isPreview = false
+    #if DEBUG
+    /// True for `--panel`: only the panel, with made-up displays and apps. Esc ends it.
+    var isPanelPreview = false
+    private(set) var panelPreview: BellboyPanel?
+    #endif
 
     /// Normally your settings. Snapshots pass a throwaway file.
     init(defaults: UserDefaults = .standard) {
@@ -35,11 +42,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     lazy var afterglow = AfterglowModule(context: context)
     lazy var vanity = VanityModule(context: context)
     lazy var blink = BlinkModule(context: context)
-    /// Every part, in the order they appear in the menu and in Settings.
-    lazy var modules: [any BellboyModule] = [sleepless, afterglow, vanity, blink]
+    lazy var breeze = BreezeModule(context: context)
+    /// Every part, in the order they appear in the panel and in Settings. A Mac without fans has no Breeze.
+    lazy var modules: [any BellboyModule] = [sleepless, afterglow, vanity, blink] + (BreezeModule.isAvailable ? [breeze] : [])
 
     private let login = LoginItem()
     private let hotKeys = HotKeys()
+    let updates = Updates()
     private(set) var status: StatusController?
     private var settings: NSWindow?
     let navigation = SettingsNavigation()
@@ -57,19 +66,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !isSandbox {
             activeModules.forEach { $0.start() }
             watchShortcuts()
+            startUpdates()
         }
-        if !isPreview { status = StatusController(app: self) }
+        #if DEBUG
+        let showsIcon = !isPreview && !isPanelPreview
+        #else
+        let showsIcon = true
+        #endif
+        if showsIcon { status = StatusController(app: self) }
         // The very first time, walk through what Bellboy needs. A moment later, so the icon is in the menu bar first.
         if !general.setupDone, !isSandbox {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in self?.showSetup() }
         }
         #if DEBUG
         if isPreview { showPreview() }
+        if isPanelPreview { showPanelPreview() }
         Tour.startIfAsked(self)
         #endif
     }
 
     #if DEBUG
+    /// `--panel`: the panel, to click through. Nothing reaches the real Mac.
+    func showPanelPreview() {
+        let panel = panelPreview ?? BellboyPanel(modules: { [unowned self] in activeModules }, updates: updates, openSettings: { [unowned self] in showSettings(nil) })
+        panelPreview = panel
+        panel.onClose = {}
+        panel.close()
+        panel.pin()
+        let area = NSScreen.screens[0].visibleFrame
+        panel.open(under: NSRect(x: area.midX - 15, y: area.maxY - 40, width: 30, height: 24))
+        panel.onClose = { [unowned self] in
+            // Esc ends the preview. Buttons that put the panel away bring it back a moment later, to go on trying.
+            if NSApp.currentEvent?.type == .keyDown { return NSApp.terminate(nil) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.showPanelPreview() }
+        }
+    }
+
     /// `--preview`: the setup as a new user gets it, to click through. Nothing is asked of macOS.
     private func showPreview() {
         setup.model.pretends = true
@@ -77,6 +109,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         showSetup(again: true)
     }
     #endif
+
+    /// Development builds have no business replacing themselves with a release.
+    private func startUpdates() {
+        updates.willRestart = { [unowned self] in if general.isOn(sleepless.info) { sleepless.rememberForRestart() } }
+        // While the lid is closed, Bellboy may be all that keeps the Mac running.
+        updates.mayRestart = { !Mac.lidClosed }
+        updates.isQuiet = { [unowned self] in
+            let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
+            let hasWindow = status?.isPanelOpen == true || vanity.isOpen || setup.isVisible || settings?.isVisible == true
+            return idle > 120 && !hasWindow
+        }
+        #if DEBUG
+        // Only to try an update on purpose, against a server of your own (see CLAUDE.md).
+        guard ProcessInfo.processInfo.environment["BELLBOY_UPDATES"] != nil else { return }
+        #endif
+        updates.start()
+    }
 
     /// Switches a part on or off for good, starting or stopping it now.
     func set(_ module: any BellboyModule, on: Bool) {
@@ -124,6 +173,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .awake(let on): if general.isOn(sleepless.info) { sleepless.setOn(on) }
             case .awakeFor(let minutes): if general.isOn(sleepless.info) { sleepless.keepAwake(minutes: minutes) }
             case .awakeUntil(let hour, let minute): if general.isOn(sleepless.info) { sleepless.keepAwake(hour: hour, minute: minute) }
+            case .fans(let choice): if BreezeModule.isAvailable, general.isOn(breeze.info) { breeze.set(choice) }
             case .mirror: if general.isOn(vanity.info) { vanity.toggle() }
             case .cleanScreen: if general.isOn(sleepless.info) { sleepless.cleanScreen() }
             case .settings: showSettings(nil)

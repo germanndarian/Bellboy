@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// One part of Bellboy: Sleepless, Vanity, Afterglow or Blink. Each brings its own menu section, Settings page,
+/// One part of Bellboy: Sleepless, Afterglow, Vanity, Blink or Breeze. Each brings its own card in the panel, Settings page,
 /// actions and shortcuts, and the Bellboy app bundles whichever ones are switched on.
 public protocol BellboyModule: AnyObject {
     var info: ModuleInfo { get }
@@ -13,10 +13,12 @@ public protocol BellboyModule: AnyObject {
     /// Called when the part is switched off or Bellboy quits. Must put the Mac back as it was.
     func stop()
 
-    /// This part's items for Bellboy's menu, built fresh each time the menu opens.
-    func menuItems() -> [NSMenuItem]
-    /// Called about once a second while the menu is open, to keep switches and sliders true.
-    func refreshMenu()
+    /// Called right before the panel opens, to look at whatever may have changed meanwhile.
+    func panelWillOpen()
+    /// This part's card in Bellboy's panel, or nil when it has nothing to show there.
+    func panelCard() -> AnyView?
+    /// This part's one-press jobs, shown as tiles under the cards.
+    func panelTiles() -> [PanelTile]
     /// This part's page in Settings.
     func settingsPage() -> AnyView
     /// Lines for `Bellboy --check`. Must not change anything.
@@ -26,7 +28,9 @@ public protocol BellboyModule: AnyObject {
 }
 
 public extension BellboyModule {
-    func refreshMenu() {}
+    func panelWillOpen() {}
+    func panelCard() -> AnyView? { nil }
+    func panelTiles() -> [PanelTile] { [] }
     func diagnostics() -> [String] { [] }
     func setupSteps() -> [SetupStep] { [] }
 }
@@ -61,7 +65,7 @@ public struct ModuleInfo: Identifiable, Sendable {
 
 /// Something a part can do on request: from a shortcut or a link.
 public struct ModuleAction: Identifiable {
-    /// Stable, so tours and older settings can name it. "awake", "mirror", "screensOff", "hiddenIcons".
+    /// Stable, so tours and older settings can name it. "awake", "mirror", "screensOff", "hiddenIcons", "fansFull".
     public let id: String
     public let title: String
     /// Read inside an observation, so a changed shortcut is picked up at once. Nil for no shortcut.
@@ -91,15 +95,22 @@ public struct ModuleContext {
     public var returnFocus: () -> Void
     /// Where settings are kept. Tests pass a throwaway one.
     public var defaults: UserDefaults
+    /// What the parts let each other know.
+    public var surroundings: Surroundings
+    /// True in test runs: parts show made-up data and ask nothing of macOS.
+    public var pretends: Bool
 
     public init(anchor: @escaping () -> NSRect = { .zero }, openSettings: @escaping (String?) -> Void = { _ in },
                 openSetup: @escaping (String) -> Void = { _ in }, clickIcon: @escaping () -> Void = {},
-                returnFocus: @escaping () -> Void = {}, defaults: UserDefaults = .standard) {
+                returnFocus: @escaping () -> Void = {}, defaults: UserDefaults = .standard,
+                surroundings: Surroundings = Surroundings(), pretends: Bool = false) {
         self.anchor = anchor
         self.openSettings = openSettings
         self.openSetup = openSetup
         self.clickIcon = clickIcon
         self.returnFocus = returnFocus
         self.defaults = defaults
+        self.surroundings = surroundings
+        self.pretends = pretends
     }
 }

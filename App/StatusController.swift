@@ -1,20 +1,20 @@
 import AppKit
+import Breeze
 import Observation
 import BellboyCore
 
-/// The menu bar icon and the menu that opens from it. Every click on the icon opens the menu.
+/// The menu bar icon and the panel that opens from it. Every click on the icon opens the panel, or puts it away.
 final class StatusController: NSObject {
     private unowned let app: AppDelegate
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    private var menu: BellboyMenu!
-    /// Counts how often the menu really opened, to notice when macOS didn't show it.
-    private var menuOpenings = 0
+    private let panel: BellboyPanel
     private var lastClick: NSPoint?
     /// When Blink passed on a click macOS held back, so the same click arriving here late doesn't count twice.
     private var clickPassedOnAt: Date?
 
     init(app: AppDelegate) {
         self.app = app
+        panel = BellboyPanel(modules: { [unowned app] in app.activeModules }, updates: app.updates, openSettings: { [unowned app] in app.showSettings(nil) })
         super.init()
         item.autosaveName = "Bellboy"
         item.button?.target = self
@@ -22,18 +22,17 @@ final class StatusController: NSObject {
         item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         item.button?.imagePosition = .imageLeading
 
-        menu = BellboyMenu(modules: { [unowned app] in app.activeModules }, openSettings: { [unowned app] in app.showSettings(nil) })
-        menu.onOpen = { [weak self] in self?.menuOpenings += 1 }
-        // The menu is only lent to the icon while it is open, so a click can put an open mirror away instead.
-        menu.onClose = { [weak self] in self?.item.menu = nil }
+        panel.onClose = { [weak self] in self?.item.button?.highlight(false) }
 
         Task { [weak self, app] in
             let changes = Observations { () -> Look in
                 let sleepless = app.sleepless, awake = app.general.isOn(sleepless.info)
+                let breeze = BreezeModule.isAvailable && app.general.isOn(app.breeze.info) ? app.breeze : nil
                 return Look(
                     isOn: awake && sleepless.isOn, holdsLid: awake && sleepless.holdsLid,
                     countdown: awake && app.general.showTimeLeft ? sleepless.countdown : nil,
-                    status: awake ? sleepless.status : "Bellboy"
+                    status: awake ? sleepless.status : "Bellboy",
+                    fans: breeze?.menuBarText, fan: breeze?.menuBarFan
                 )
             }
             for await look in changes { self?.show(look) }
@@ -42,20 +41,51 @@ final class StatusController: NSObject {
 
     private struct Look: Equatable, Sendable {
         var isOn: Bool, holdsLid: Bool, countdown: String?, status: String
+        /// Breeze's fan speed or temperature, and how fast its small fan spins.
+        var fans: String?, fan: Double?
+
+        var icon: StatusIcon.State { !isOn ? .off : holdsLid ? .lidClosed : .awake }
     }
+    private var look: Look?
+    private var spinner: Timer?
+    private var angle = 0.0
 
     private func show(_ look: Look) {
         guard let button = item.button else { return }
-        button.image = StatusIcon.image(!look.isOn ? .off : look.holdsLid ? .lidClosed : .awake)
+        self.look = look
+        button.image = StatusIcon.image(look.icon, fan: look.fan == nil ? nil : angle)
+        spin(look.fan ?? 0)
         button.attributedTitle = NSAttributedString(
-            string: look.countdown.map { " " + $0 } ?? "",
+            string: [look.countdown, look.fans].compactMap { $0.map { " " + $0 } }.joined(separator: " "),
             attributes: [.font: NSFont.monospacedDigitSystemFont(ofSize: NSFont.menuBarFont(ofSize: 0).pointSize, weight: .regular)]
         )
         button.setAccessibilityLabel(look.status == "Bellboy" ? "Bellboy" : "Bellboy, keep awake: \(look.status)")
         button.toolTip = look.status
     }
 
-    /// Where the menu and the mirror hang from.
+    /// Turns the small fan, faster the faster the real ones spin. Only while they do, at eight pictures a second,
+    /// and never with Reduce Motion on.
+    private func spin(_ speed: Double) {
+        guard speed > 0, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
+            spinner?.invalidate()
+            spinner = nil
+            return
+        }
+        guard spinner == nil else { return }
+        let timer = Timer(timeInterval: 1 / 8, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, let look = self.look, let speed = look.fan else { return }
+                // Up to 50 degrees a picture: more, and three blades seem to turn backwards.
+                self.angle = (self.angle + 8 + 42 * speed).truncatingRemainder(dividingBy: 360)
+                self.item.button?.image = StatusIcon.image(look.icon, fan: self.angle)
+            }
+        }
+        timer.tolerance = 0.03
+        RunLoop.main.add(timer, forMode: .common)
+        spinner = timer
+    }
+
+    /// Where the panel and the mirror hang from.
     var anchor: NSRect {
         let button = item.button
         if let button, let window = button.window {
@@ -77,7 +107,7 @@ final class StatusController: NSObject {
         return frame.width > 0 && frame.minX > screen.frame.minX + 1 && bar.contains(NSPoint(x: frame.midX, y: frame.midY))
     }
 
-    /// Any click, left or right, with or without a key held, does the same: it opens the menu.
+    /// Any click, left or right, with or without a key held, does the same: it opens the panel.
     @objc private func clicked() {
         if let at = clickPassedOnAt, Date.now.timeIntervalSince(at) < 1 {
             clickPassedOnAt = nil
@@ -88,17 +118,19 @@ final class StatusController: NSObject {
     }
 
     /// A click on the icon that macOS held back while Blink hides icons. Blink saw it instead and passes it on,
-    /// so it opens the menu like any other click, and the hidden icons stay hidden.
+    /// so it opens the panel like any other click, and the hidden icons stay hidden.
     func clickedWhileHidden() {
         clickPassedOnAt = .now
         lastClick = NSEvent.mouseLocation
         open()
     }
 
+    var isPanelOpen: Bool { panel.isOpen }
+
     private func open() {
         let vanity = app.vanity
         if app.general.isOn(vanity.info) {
-            // This click already closed the mirror. Don't open the menu on top of that.
+            // This click already closed the mirror. Don't open the panel on top of that.
             if vanity.justClosedByClick { return }
             // Clicking the icon puts an open mirror away, like the real Hand Mirror.
             if vanity.isOpen {
@@ -106,31 +138,25 @@ final class StatusController: NSObject {
                 return
             }
         }
-        showMenu()
+        if panel.isOpen { return panel.close() }
+        // This click already closed the panel, so it must not open it again.
+        if panel.justClosedByClick { return }
+        showPanel()
     }
 
-    private func showMenu() {
-        guard !menu.isOpen, let button = item.button else { return }
-        let before = menuOpenings
-        item.menu = menu.menu
-        button.performClick(nil)
-        // If macOS didn't open it from the icon, open it by hand right under the icon.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
-            guard let self, menuOpenings == before, !menu.isOpen else { return }
-            item.menu = nil
-            let anchor = anchor
-            button.highlight(true)
-            menu.menu.popUp(positioning: nil, at: NSPoint(x: anchor.minX, y: anchor.minY - 4), in: nil)
-            button.highlight(false)
+    private func showPanel() {
+        panel.open(under: anchor)
+        // The icon stays lit while its panel is open. The button clears that itself when the click ends, so wait for that.
+        DispatchQueue.main.async { [weak self] in
+            guard let self, panel.isOpen else { return }
+            item.button?.highlight(true)
         }
     }
 
     #if DEBUG
-    /// For tours: "panel" opens the menu, any other id runs that part's action.
+    /// For tours: "panel" opens the panel, any other id runs that part's action.
     func perform(_ id: String) {
-        if id == "panel" { showMenu() } else { app.actions.first { $0.id == id }?.perform() }
+        if id == "panel" { showPanel() } else { app.actions.first { $0.id == id }?.perform() }
     }
-    func closeMenu() { menu.menu.cancelTracking() }
-    var menuReport: String { "open \(menu.isOpen), openings \(menuOpenings), items \(menu.menu.items.map(\.title))" }
     #endif
 }

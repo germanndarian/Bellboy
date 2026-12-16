@@ -55,7 +55,13 @@ final class AwakeController {
     /// How long "While Claude works" waits for Claude to begin.
     private static let startGrace: TimeInterval = 10 * 60
 
-    init(preferences: SleeplessSettings) { self.preferences = preferences }
+    /// True in test runs: sessions start and end as usual, but macOS is never asked for anything.
+    @ObservationIgnored private let pretends: Bool
+
+    init(preferences: SleeplessSettings, pretends: Bool = false) {
+        self.preferences = preferences
+        self.pretends = pretends
+    }
 
     private var activeReasons: Set<AwakeReason> { reasons.subtracting(ignored) }
     var isOn: Bool { session != nil || !activeReasons.isEmpty }
@@ -149,8 +155,22 @@ final class AwakeController {
         timer.tolerance = 1
         RunLoop.main.add(timer, forMode: .common)
         ticker = timer
-        if preferences.startOnLaunch { begin(.length(preferences.length)) }
+        if !carryOn(), preferences.startOnLaunch { begin(.length(preferences.length)) }
         update()
+    }
+
+    /// Remembers the running session, because Bellboy is about to restart for an update.
+    func rememberForRestart() { preferences.resume = session.map { AwakeResume($0.kind, end: $0.end, saved: .now) } }
+
+    /// Carries on with the session from before the restart. False when there is none.
+    func carryOn() -> Bool {
+        guard let saved = preferences.resume else { return false }
+        preferences.resume = nil
+        guard let kind = saved.kind(now: .now) else { return false }
+        begin(kind)
+        // The end stays where it was: time added by hand counts, and the restart doesn't.
+        session?.end = saved.end
+        return true
     }
 
     /// Put everything back before Bellboy quits.
@@ -233,6 +253,11 @@ final class AwakeController {
 
     /// Looks at everything once and makes macOS match. Safe to call at any time.
     func update() {
+        if pretends {
+            finishSessionIfDue()
+            countdown = session?.end.map { AwakeRules.countdown(to: $0, now: .now) }
+            return
+        }
         let power = SystemPower.current()
         let limits = preferences.limits
 

@@ -32,9 +32,13 @@ final class DisplayController {
 
     init(preferences: AfterglowSettings) { self.preferences = preferences }
 
+    /// True when the displays are made up, so nothing may reach the real ones.
+    @ObservationIgnored private(set) var pretends = false
+
     /// For previews and screenshots, with no real displays behind it.
     init(preferences: AfterglowSettings, sample: [DisplayItem]) {
         self.preferences = preferences
+        pretends = true
         items = sample
     }
 
@@ -179,6 +183,7 @@ final class DisplayController {
 
     /// Picks up changes made with the keyboard or the monitor's own buttons.
     func refreshLevels() {
+        guard !pretends else { return }
         for item in items {
             switch item.method {
             case .apple:
@@ -193,12 +198,14 @@ final class DisplayController {
     func setContrast(_ value: Double, for id: CGDirectDisplayID) {
         guard let index = items.firstIndex(where: { $0.id == id }), items[index].contrast != nil else { return }
         items[index].contrast = max(0, min(1, value))
+        guard !pretends else { return }
         Task { await worker.write(value, to: id, code: DDC.contrast) }
     }
 
     func setVolume(_ value: Double, for id: CGDirectDisplayID) {
         guard let index = items.firstIndex(where: { $0.id == id }), items[index].volume != nil else { return }
         items[index].volume = max(0, min(1, value))
+        guard !pretends else { return }
         Task { await worker.write(value, to: id, code: DDC.volume) }
     }
 
@@ -222,6 +229,7 @@ final class DisplayController {
         guard let index = items.firstIndex(where: { $0.id == id }) else { return }
         let level = max(0, min(1, level)), item = items[index]
         items[index].level = level
+        guard !pretends else { return }
         switch item.method {
         case .apple: AppleBrightness.write(id, level: level)
         case .monitor: Task { await worker.write(level, to: id) }
@@ -242,6 +250,7 @@ final class DisplayController {
     }
 
     func apply(_ scene: DisplayScene) {
+        preferences.lastScene = scene.rawValue
         for item in items { set(level(of: scene, for: item), for: item.id) }
     }
 

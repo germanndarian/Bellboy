@@ -15,6 +15,8 @@ final class AfterglowSettings {
     var showVolume: Bool { didSet { store.set(showVolume, "showVolume") } }
     var eveningAtSunset: Bool { didSet { store.set(eveningAtSunset, "eveningAtSunset") } }
     var dayAtSunrise: Bool { didSet { store.set(dayAtSunrise, "dayAtSunrise") } }
+    /// The scene switched to last, by you or by the sun.
+    var lastScene: String { didSet { store.set(lastScene, "lastScene") } }
     /// Scene name → display id → level.
     var sceneLevels: [String: [String: Double]] { didSet { store.set(sceneLevels, "sceneLevels") } }
 
@@ -28,6 +30,7 @@ final class AfterglowSettings {
         showVolume = store.bool("showVolume", false)
         eveningAtSunset = store.bool("eveningAtSunset", false)
         dayAtSunrise = store.bool("dayAtSunrise", false)
+        lastScene = store.string("lastScene", "")
         sceneLevels = store.defaults.dictionary(forKey: "sceneLevels") as? [String: [String: Double]] ?? [:]
     }
 }
