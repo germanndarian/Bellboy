@@ -1,39 +1,73 @@
-// Draws the app icon: swift Tools/make-icon.swift Sources/Assets.xcassets/AppIcon.appiconset
+// Draws the app icon: the bellboy from the setup on a dark tile, in every size the asset catalog needs, plus the
+// README's copy. He comes from the app's own drawing, so it is built together with it:
+//
+//   swiftc -parse-as-library -default-isolation MainActor Tools/make-icon.swift App/Bellhop.swift \
+//     App/SetupComponents.swift App/StatusIcon.swift -o /tmp/make-icon \
+//     && /tmp/make-icon App/Assets.xcassets/AppIcon.appiconset .github/readme/icon.png
 import AppKit
+import SwiftUI
 
-let folder = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
-try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+@main
+struct MakeIcon {
+    static func main() throws {
+        let arguments = CommandLine.arguments
+        guard arguments.count >= 2 else { print("usage: make-icon <AppIcon.appiconset> [readme-icon.png]"); return }
+        let folder = URL(fileURLWithPath: arguments[1], isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        guard let master = drawMaster() else { print("could not draw the icon"); return }
 
-func draw(_ pixels: Int) -> Data {
-    let picture = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: pixels, pixelsHigh: pixels, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
-    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: picture)
-    let scale = CGFloat(pixels) / 1024
-    NSGraphicsContext.current!.cgContext.scaleBy(x: scale, y: scale)
-    let tile = NSBezierPath(roundedRect: NSRect(x: 100, y: 100, width: 824, height: 824), xRadius: 185, yRadius: 185)
-    NSGradient(starting: NSColor(srgbRed: 0.23, green: 0.25, blue: 0.29, alpha: 1), ending: NSColor(srgbRed: 0.12, green: 0.13, blue: 0.15, alpha: 1))!.draw(in: tile, angle: -90)
-    // The lid-closed mark, scaled up from the menu bar's 22 × 16 grid.
-    let unit: CGFloat = 26
-    func line(_ a: (CGFloat, CGFloat), _ b: (CGFloat, CGFloat), _ width: CGFloat) {
-        let path = NSBezierPath()
-        path.move(to: NSPoint(x: 512 + (a.0 - 11) * unit, y: 512 - (a.1 - 9.4) * unit))
-        path.line(to: NSPoint(x: 512 + (b.0 - 11) * unit, y: 512 - (b.1 - 9.4) * unit))
-        path.lineWidth = width * unit
-        path.lineCapStyle = .round
-        path.stroke()
+        var images: [[String: String]] = []
+        for size in [16, 32, 128, 256, 512] {
+            for factor in [1, 2] {
+                let name = "icon-\(size)@\(factor)x.png"
+                try scaled(master, to: size * factor).write(to: folder.appending(path: name))
+                images.append(["idiom": "mac", "size": "\(size)x\(size)", "scale": "\(factor)x", "filename": name])
+            }
+        }
+        let contents: [String: Any] = ["images": images, "info": ["author": "xcode", "version": 1]]
+        try JSONSerialization.data(withJSONObject: contents, options: [.prettyPrinted, .sortedKeys]).write(to: folder.appending(path: "Contents.json"))
+        if arguments.count > 2 { try scaled(master, to: 256).write(to: URL(fileURLWithPath: arguments[2])) }
+        print("drew the icon")
     }
-    NSColor.white.set()
-    line((3, 10.2), (18.2, 4.8), 2.5)
-    line((1.5, 13.5), (20.5, 13.5), 1.7)
-    return picture.representation(using: .png, properties: [:])!
-}
 
-var images: [[String: String]] = []
-for size in [16, 32, 128, 256, 512] {
-    for factor in [1, 2] {
-        let name = "icon-\(size)@\(factor)x.png"
-        try draw(size * factor).write(to: folder.appending(path: name))
-        images.append(["idiom": "mac", "size": "\(size)x\(size)", "scale": "\(factor)x", "filename": name])
+    /// The icon at 1024 pixels, on the macOS icon grid: an 824-pixel tile with rounded corners, the rest clear.
+    static func drawMaster() -> CGImage? {
+        let side: CGFloat = 1024, tile: CGFloat = 824
+        let shape = RoundedRectangle(cornerRadius: tile * 0.225, style: .continuous)
+        let view = ZStack {
+            ZStack {
+                LinearGradient(colors: [Color(red: 0.24, green: 0.25, blue: 0.28), Color(red: 0.13, green: 0.14, blue: 0.16)],
+                               startPoint: .top, endPoint: .bottom)
+                // A soft red glow behind him, as in the setup.
+                RadialGradient(colors: [SetupPalette.uniformDeep.opacity(0.3), .clear], center: UnitPoint(x: 0.5, y: 0.52),
+                               startRadius: 0, endRadius: tile * 0.5)
+                Bellhop(size: tile * 0.84, still: true).offset(y: tile * 0.012)
+            }
+            .frame(width: tile, height: tile)
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(Color.white.opacity(0.08), lineWidth: 3) }
+        }
+        .frame(width: side, height: side)
+        // His eyes take the light ground's colour.
+        .environment(\.colorScheme, .light)
+        let appearance = NSAppearance(named: .aqua)!
+        NSApplication.shared.appearance = appearance
+        var image: CGImage?
+        appearance.performAsCurrentDrawingAppearance {
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 1
+            image = renderer.cgImage
+        }
+        return image
+    }
+
+    /// The master, scaled down smoothly to `pixels` square, as a PNG.
+    static func scaled(_ master: CGImage, to pixels: Int) -> Data {
+        let picture = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: pixels, pixelsHigh: pixels, bitsPerSample: 8, samplesPerPixel: 4,
+                                       hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+        let context = NSGraphicsContext(bitmapImageRep: picture)!
+        context.cgContext.interpolationQuality = .high
+        context.cgContext.draw(master, in: CGRect(x: 0, y: 0, width: pixels, height: pixels))
+        return picture.representation(using: .png, properties: [:])!
     }
 }
-let contents: [String: Any] = ["images": images, "info": ["author": "xcode", "version": 1]]
-try JSONSerialization.data(withJSONObject: contents, options: [.prettyPrinted, .sortedKeys]).write(to: folder.appending(path: "Contents.json"))
