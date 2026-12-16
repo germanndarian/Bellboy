@@ -9,6 +9,6 @@ Quiet, Balanced, Cool or Full, set a speed, or draw your own curve. macOS takes 
 crashes. Only on Macs with fans. Setting them asks for your password once.
 
 **Bellboy updates itself.** One click at the top of the panel, or by itself while you're away. Keep Awake carries on
-afterwards. He looks once a day and sends nothing about you; Settings › General has the switches.
+afterwards. He asks GitHub once a day, which shows it your IP address and Bellboy's version, nothing else; Settings › General has the switches.
 
 **Clean Screen's new look** from 1.6 is in here too: dark glass, with the bellboy keeping watch.
