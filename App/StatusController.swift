@@ -2,7 +2,7 @@ import AppKit
 import Observation
 import BellboyCore
 
-/// The menu bar icon, what its clicks do, and the menu that opens from it.
+/// The menu bar icon and the menu that opens from it. Every click on the icon opens the menu.
 final class StatusController: NSObject {
     private unowned let app: AppDelegate
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -10,6 +10,8 @@ final class StatusController: NSObject {
     /// Counts how often the menu really opened, to notice when macOS didn't show it.
     private var menuOpenings = 0
     private var lastClick: NSPoint?
+    /// When Blink passed on a click macOS held back, so the same click arriving here late doesn't count twice.
+    private var clickPassedOnAt: Date?
 
     init(app: AppDelegate) {
         self.app = app
@@ -22,7 +24,7 @@ final class StatusController: NSObject {
 
         menu = BellboyMenu(modules: { [unowned app] in app.activeModules }, openSettings: { [unowned app] in app.showSettings(nil) })
         menu.onOpen = { [weak self] in self?.menuOpenings += 1 }
-        // The menu is only lent to the icon while it is open, so right-click and Option-click can do other things.
+        // The menu is only lent to the icon while it is open, so a click can put an open mirror away instead.
         menu.onClose = { [weak self] in self?.item.menu = nil }
 
         Task { [weak self, app] in
@@ -75,37 +77,35 @@ final class StatusController: NSObject {
         return frame.width > 0 && frame.minX > screen.frame.minX + 1 && bar.contains(NSPoint(x: frame.midX, y: frame.midY))
     }
 
+    /// Any click, left or right, with or without a key held, does the same: it opens the menu.
     @objc private func clicked() {
-        let event = NSApp.currentEvent
-        lastClick = NSEvent.mouseLocation
-        let flags = event?.modifierFlags ?? []
-        let general = app.general
-        let id = if event?.type == .rightMouseUp || flags.contains(.control) {
-            general.rightClick
-        } else if flags.contains(.option) {
-            general.optionClick
-        } else {
-            general.click
-        }
-        let vanity = app.vanity, vanityOn = general.isOn(vanity.info)
-        // This click already closed the mirror. Don't open it again.
-        if vanityOn, vanity.justClosedByClick, id == "mirror" || id == openMenuAction { return }
-        // Clicking the icon puts an open mirror away, like the real Hand Mirror.
-        if vanityOn, id == openMenuAction, vanity.isOpen {
-            vanity.close()
+        if let at = clickPassedOnAt, Date.now.timeIntervalSince(at) < 1 {
+            clickPassedOnAt = nil
             return
         }
-        perform(id)
+        lastClick = NSEvent.mouseLocation
+        open()
     }
 
-    /// Runs a click choice. Anything that isn't available opens the menu instead.
-    func perform(_ id: String) {
-        if id != openMenuAction, let action = app.actions.first(where: { $0.id == id }) {
-            if id != "mirror", app.general.isOn(app.vanity.info) { app.vanity.close() }
-            action.perform()
-            return
+    /// A click on the icon that macOS held back while Blink hides icons. Blink saw it instead and passes it on,
+    /// so it opens the menu like any other click, and the hidden icons stay hidden.
+    func clickedWhileHidden() {
+        clickPassedOnAt = .now
+        lastClick = NSEvent.mouseLocation
+        open()
+    }
+
+    private func open() {
+        let vanity = app.vanity
+        if app.general.isOn(vanity.info) {
+            // This click already closed the mirror. Don't open the menu on top of that.
+            if vanity.justClosedByClick { return }
+            // Clicking the icon puts an open mirror away, like the real Hand Mirror.
+            if vanity.isOpen {
+                vanity.close()
+                return
+            }
         }
-        if app.general.isOn(app.vanity.info) { app.vanity.close() }
         showMenu()
     }
 
@@ -126,6 +126,10 @@ final class StatusController: NSObject {
     }
 
     #if DEBUG
+    /// For tours: "panel" opens the menu, any other id runs that part's action.
+    func perform(_ id: String) {
+        if id == "panel" { showMenu() } else { app.actions.first { $0.id == id }?.perform() }
+    }
     func closeMenu() { menu.menu.cancelTracking() }
     var menuReport: String { "open \(menu.isOpen), openings \(menuOpenings), items \(menu.menu.items.map(\.title))" }
     #endif

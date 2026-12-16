@@ -23,6 +23,8 @@ final class MenuBarHider {
     @ObservationIgnored private var hoverStart: Date?
     /// Where ‹ sits, in screen coordinates with the origin top left, as Accessibility last reported it.
     @ObservationIgnored private var arrowFrame: CGRect?
+    /// Where Bellboy's own icon sits, the same way. Clicking it or resting on it leaves the hidden icons alone.
+    @ObservationIgnored private var iconFrame: CGRect?
     /// When a click in the menu bar (› included), or resting the pointer there, last brought the icons back.
     @ObservationIgnored private var revealedAt: Date?
     @ObservationIgnored private var observers: [Any] = []
@@ -31,6 +33,8 @@ final class MenuBarHider {
     @ObservationIgnored let bar = BlinkBar()
     /// Where Bellboy's own icon is, for when the bar opens from the shortcut.
     @ObservationIgnored var anchor: () -> NSRect = { .zero }
+    /// What a click on Bellboy's own icon does (it opens the menu), for clicks macOS holds back while icons are hidden.
+    @ObservationIgnored var iconClicked: () -> Void = {}
 
     init(settings: BlinkSettings) {
         self.settings = settings
@@ -179,6 +183,7 @@ final class MenuBarHider {
         }
         readsLayout = true
         arrowFrame = arrow
+        iconFrame = reading.icon
         let left = MenuBarLayout.appsLeft(of: arrow, among: reading.icons, own: Bundle.main.bundleIdentifier)
         let sorted = left.sorted()
         status = left.isEmpty ? "Blink can see \(reading.icons.count) icons. None of them is left of ‹ yet."
@@ -284,8 +289,9 @@ final class MenuBarHider {
             return
         }
         log.notice("arrow click: \(self.isShowing ? "hiding" : "showing", privacy: .public)")
+        // Older macOS: Option-click or right-click also shows the always hidden section. On macOS 27 every click is the same.
         let event = NSApp.currentEvent
-        if event?.modifierFlags.contains(.option) == true || event?.type == .rightMouseUp { return toggle(all: true) }
+        if !usesAppList, event?.modifierFlags.contains(.option) == true || event?.type == .rightMouseUp { return toggle(all: true) }
         // ‹ hides and › brings back, unless you chose the Blink bar for ›.
         guard usesAppList, settings.clickOpens == .bar, !isShowing else { return toggle() }
         // Hang the bar from where you clicked, because macOS 27 doesn't say where the › is.
@@ -304,24 +310,41 @@ final class MenuBarHider {
         if hover, let moves = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved, handler: { [weak self] _ in
             MainActor.assumeIsolated { self?.pointerMoved() }
         }) { monitors.append(moves) }
-        if usesAppList, let clicks = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { [weak self] event in
-            let all = event.type == .rightMouseDown || event.modifierFlags.contains(.option)
-            MainActor.assumeIsolated { self?.menuBarClicked(all: all) }
+        if usesAppList, let clicks = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { [weak self] _ in
+            MainActor.assumeIsolated { self?.menuBarClicked() }
         }) { monitors.append(clicks) }
     }
 
-    /// A click anywhere in the menu bar while icons are hidden. macOS ignores clicks on menu bar icons then, Blink's
-    /// arrow included, so this is where a click on › lands: it brings the icons back, or opens the Blink bar if you chose that.
-    private func menuBarClicked(all: Bool) {
+    /// A click anywhere in the menu bar while icons are hidden. macOS ignores clicks on menu bar icons then, Bellboy's
+    /// own included, so this is where they land. A click on Bellboy's icon opens its menu and the icons stay hidden.
+    /// A click on › brings the icons back, or opens the Blink bar if you chose that. Any other click brings them back.
+    private func menuBarClicked() {
         guard !isShowing, Self.pointerInMenuBar else { return }
-        let onArrow = pointerOnArrow
-        revealedAt = .now
-        log.notice("menu bar click while hidden\(onArrow ? " on ›" : "", privacy: .public)")
-        if onArrow, !all, settings.clickOpens == .bar {
-            primary(under: arrowAnchor)
-        } else {
-            show(all: all)
+        let point = NSEvent.mouseLocation
+        Task {
+            // Bellboy's icon grows and shrinks with the time left, so look where it is right now.
+            await refreshOwnIcons()
+            guard !isShowing else { return }
+            if isOver(iconFrame, point) {
+                log.notice("menu bar click while hidden on Bellboy's icon")
+                return iconClicked()
+            }
+            let onArrow = isOver(arrowFrame, point)
+            revealedAt = .now
+            log.notice("menu bar click while hidden\(onArrow ? " on ›" : "", privacy: .public)")
+            if onArrow, settings.clickOpens == .bar {
+                primary(under: arrowAnchor)
+            } else {
+                show()
+            }
         }
+    }
+
+    /// Looks again where Bellboy's own icons are. Keeps the last answer when it can't look.
+    private func refreshOwnIcons() async {
+        let own = await MenuBarLayout.readOwn()
+        if let arrow = own.arrow { arrowFrame = arrow }
+        if let icon = own.icon { iconFrame = icon }
     }
 
     /// Where to hang the Blink bar from, under ›.
@@ -338,11 +361,21 @@ final class MenuBarHider {
 
     private func pointerMoved() {
         // Not while resting on › itself: it would turn into ‹ under the pointer, and the click would hide again.
-        guard !isShowing, Self.pointerInMenuBar, Self.pointerRightOfMiddle, !pointerOnArrow else { hoverStart = nil; return }
+        // Not on Bellboy's own icon either: you're about to open its menu, not to look for hidden icons.
+        let point = NSEvent.mouseLocation
+        guard !isShowing, Self.pointerInMenuBar, Self.pointerRightOfMiddle, !isOver(arrowFrame, point), !isOver(iconFrame, point) else {
+            hoverStart = nil
+            return
+        }
         let start = hoverStart ?? .now
         hoverStart = start
-        if Date.now.timeIntervalSince(start) > 0.35 {
-            hoverStart = nil
+        guard Date.now.timeIntervalSince(start) > 0.35 else { return }
+        hoverStart = nil
+        Task {
+            // Bellboy's icon may have grown since Blink last looked, so check once more before showing anything.
+            await refreshOwnIcons()
+            let point = NSEvent.mouseLocation
+            guard !isShowing, Self.pointerInMenuBar, !isOver(arrowFrame, point), !isOver(iconFrame, point) else { return }
             revealedAt = .now
             show()
         }
@@ -351,15 +384,16 @@ final class MenuBarHider {
     /// How long after the menu bar brought the icons back the arrow's own click still counts as the same click.
     nonisolated static let sameClick: TimeInterval = 1
 
-    private var pointerOnArrow: Bool {
-        guard let arrowFrame, let primary = NSScreen.screens.first else { return false }
-        return Self.isOnArrow(NSEvent.mouseLocation, arrow: arrowFrame, primaryHeight: primary.frame.height)
+    /// Whether `point` is on one of Bellboy's icons, as Accessibility last reported it.
+    private func isOver(_ frame: CGRect?, _ point: NSPoint) -> Bool {
+        guard let frame, let primary = NSScreen.screens.first else { return false }
+        return Self.isOver(frame, point, primaryHeight: primary.frame.height)
     }
 
-    /// `point` comes from AppKit (origin bottom left), `arrow` from Accessibility (origin top left of the main screen).
-    nonisolated static func isOnArrow(_ point: NSPoint, arrow: CGRect, primaryHeight: CGFloat) -> Bool {
+    /// `point` comes from AppKit (origin bottom left), `frame` from Accessibility (origin top left of the main screen).
+    nonisolated static func isOver(_ frame: CGRect, _ point: NSPoint, primaryHeight: CGFloat) -> Bool {
         let flipped = CGPoint(x: point.x, y: primaryHeight - point.y)
-        return arrow.insetBy(dx: -4, dy: -4).contains(flipped)
+        return frame.insetBy(dx: -4, dy: -4).contains(flipped)
     }
 
     private static var pointerScreen: NSScreen? {

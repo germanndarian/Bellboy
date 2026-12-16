@@ -120,7 +120,7 @@ through all of it again.
 
 ### 🪞 Vanity · Mirror
 
-Right-click the icon or press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>M</kbd> and a small camera
+Press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>M</kbd> or choose Mirror in the menu, and a small camera
 picture drops down under the menu bar, like Hand Mirror. No buttons on it, nothing
 recorded.
 

@@ -41,9 +41,18 @@ nonisolated enum MenuBarLayout {
         return icons.count == 2 && others.count == 1 ? others[0].frame : nil
     }
 
+    /// Finds Bellboy's main icon among its own: by its label, or as the one icon that isn't the arrow.
+    static func findIcon(among icons: [OwnIcon], arrow: CGRect?) -> CGRect? {
+        let others = icons.filter { $0.frame != arrow && !($0.label?.hasPrefix(arrowLabel) ?? false) && $0.identifier != arrowID }
+        if let byLabel = others.first(where: { $0.label?.hasPrefix("Bellboy") == true }) { return byLabel.frame }
+        return others.count == 1 ? others[0].frame : nil
+    }
+
     struct Reading: Sendable {
         var arrow: CGRect?
         var icons: [Icon]
+        /// Bellboy's main icon. A click on it belongs to Bellboy, not to the hidden icons.
+        var icon: CGRect? = nil
     }
 
     /// Reads the menu bar, and waits for it to settle when Blink's arrow is missing from it.
@@ -77,19 +86,33 @@ nonisolated enum MenuBarLayout {
             app.bundleIdentifier.map { (app.processIdentifier, $0) }
         }
         for (pid, id) in apps {
-            let elements = extras(of: pid)
             if pid == own {
-                reading.arrow = findArrow(among: elements.compactMap { element in
-                    frame(of: element).map { OwnIcon(frame: $0, identifier: identifier(of: element), label: text(element, kAXDescriptionAttribute) ?? text(element, kAXTitleAttribute)) }
-                })
+                let icons = ownIcons()
+                reading.arrow = findArrow(among: icons)
+                reading.icon = findIcon(among: icons, arrow: reading.arrow)
                 continue
             }
-            for element in elements {
+            for element in extras(of: pid) {
                 guard let frame = frame(of: element) else { continue }
                 reading.icons.append(Icon(bundleID: id, frame: frame))
             }
         }
         return reading
+    }
+
+    /// Where Bellboy's own icons are now: the arrow and the main icon. Their places stay true while icons are hidden,
+    /// because Bellboy's own are never hidden. Runs off the main thread, like `read()`.
+    @concurrent static func readOwn() async -> (arrow: CGRect?, icon: CGRect?) {
+        guard AXIsProcessTrusted() else { return (nil, nil) }
+        let icons = ownIcons()
+        let arrow = findArrow(among: icons)
+        return (arrow, findIcon(among: icons, arrow: arrow))
+    }
+
+    private static func ownIcons() -> [OwnIcon] {
+        extras(of: getpid()).compactMap { element in
+            frame(of: element).map { OwnIcon(frame: $0, identifier: identifier(of: element), label: text(element, kAXDescriptionAttribute) ?? text(element, kAXTitleAttribute)) }
+        }
     }
 
     /// For `Bellboy --check`: what Accessibility reports about the menu bar icons. Changes nothing.
