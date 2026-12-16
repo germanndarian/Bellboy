@@ -163,7 +163,7 @@ struct MenuBarStrip<Leading: View>: View {
 struct Banner: View {
     /// A picture of the app's own panel, from the snapshots.
     let panel: NSImage
-    static let size = CGSize(width: 900, height: 660)
+    static let size = CGSize(width: 900, height: 624)
     private let bellhop = CGPoint(x: 122, y: 270)
     private let side: CGFloat = 156
 
@@ -200,7 +200,7 @@ struct Banner: View {
 
 /// Bellboy's panel hanging from his icon. The panel is a real picture of the app's, on a calm sheet instead of glass.
 struct OpenPanel: View {
-    static let width: CGFloat = 284
+    static let width: CGFloat = 306
     let picture: NSImage
 
     var body: some View {
@@ -210,10 +210,10 @@ struct OpenPanel: View {
             Image(nsImage: picture).resizable().interpolation(.high)
                 .frame(width: Self.width, height: picture.size.height * scale)
                 .background {
-                    RoundedRectangle(cornerRadius: 28 * scale, style: .continuous).fill(SetupPalette.canvas)
+                    RoundedRectangle(cornerRadius: 21 * scale, style: .continuous).fill(SetupPalette.canvas)
                         .shadow(color: SetupPalette.shadow, radius: 22, x: 0, y: 10)
                 }
-                .overlay { RoundedRectangle(cornerRadius: 28 * scale, style: .continuous).strokeBorder(SetupPalette.sheetStroke, lineWidth: 1) }
+                .overlay { RoundedRectangle(cornerRadius: 21 * scale, style: .continuous).strokeBorder(SetupPalette.sheetStroke, lineWidth: 1) }
         }
         .frame(width: Self.width, alignment: .trailing)
     }
@@ -226,14 +226,14 @@ struct UpdatePicture: View {
     private let side: CGFloat = 138
 
     var body: some View {
-        let scale: CGFloat = 1.22, size = CGSize(width: card.size.width * scale, height: card.size.height * scale)
+        let scale: CGFloat = 1.4, size = CGSize(width: card.size.width * scale, height: card.size.height * scale)
         ZStack(alignment: .topLeading) {
             Ground(light: bellhop, radius: side * 1.6, floor: CGPoint(x: bellhop.x, y: bellhop.y + side * 0.465), floorWidth: side * 0.6)
             StandingBellhop(center: bellhop, size: side, gaze: CGSize(width: 0.9, height: 0))
             Image(nsImage: card).resizable().interpolation(.high)
                 .frame(width: size.width, height: size.height)
                 .background {
-                    RoundedRectangle(cornerRadius: 18 * scale, style: .continuous).fill(SetupPalette.sheet)
+                    RoundedRectangle(cornerRadius: 14 * scale, style: .continuous).fill(SetupPalette.sheet)
                         .shadow(color: SetupPalette.shadow, radius: 18, x: 0, y: 8)
                 }
                 .position(x: 560, y: 110)

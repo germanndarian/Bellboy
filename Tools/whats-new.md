@@ -1,3 +1,8 @@
+## New in 2.0.1
+
+**A smaller panel.** About 40% less of your screen, with everything still in it. Your hidden icons now stand in one
+row, and the words stay readable over a bright or busy window.
+
 ## New in 2.0
 
 **A panel instead of a menu.** Laid out like Control Center, to be read at a glance. The bellboy sleeps while your Mac
