@@ -110,7 +110,7 @@ struct CleaningCoverView: View {
     }
 }
 
-/// The setup's red capsule, made bigger: across a whole screen it is the one thing to aim for.
+/// The setup's red capsule, a size up: across a whole screen it is the one thing to aim for.
 private struct CoverButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View { Pill(configuration: configuration) }
 
@@ -122,28 +122,21 @@ private struct CoverButtonStyle: ButtonStyle {
         var body: some View {
             let pressed = configuration.isPressed
             let lit = hovering && !pressed
+            // Flat and crisp, the setup's own red capsule a size up: no glow, no sheen.
             configuration.label
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: 210, height: 50)
-                .background {
-                    SwiftUI.Capsule(style: .continuous)
-                        .fill(SetupPalette.uniformDeep)
-                        .overlay {
-                            SwiftUI.Capsule(style: .continuous)
-                                .fill(pressed ? Color.black.opacity(0.16) : Color.white.opacity(lit ? 0.13 : 0))
-                        }
-                        // A soft light along the top edge, like the setup's sheets.
-                        .overlay {
-                            SwiftUI.Capsule(style: .continuous)
-                                .fill(LinearGradient(colors: [Color.white.opacity(0.16), .clear], startPoint: .top, endPoint: .center))
-                        }
-                        .shadow(color: SetupPalette.uniform.opacity(lit ? 0.55 : 0.32), radius: lit ? 22 : 14, y: lit ? 6 : 4)
+                .padding(.horizontal, 26)
+                .frame(height: 42)
+                .background(RoundedRectangle(cornerRadius: 21, style: .circular).fill(SetupPalette.uniformDeep))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 21, style: .circular)
+                        .fill(pressed ? Color.black.opacity(0.18) : Color.white.opacity(lit ? 0.1 : 0))
                 }
-                .scaleEffect(pressed ? 0.96 : (lit && !reduceMotion ? 1.04 : 1))
+                .scaleEffect(pressed ? 0.97 : (lit && !reduceMotion ? 1.02 : 1))
                 .animation(.spring(response: 0.2, dampingFraction: 0.7), value: pressed)
                 .animation(reduceMotion ? nil : SetupMotion.hover, value: lit)
-                .contentShape(SwiftUI.Capsule(style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: 21))
                 .onHover { hovering = $0 }
         }
     }
