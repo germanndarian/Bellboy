@@ -134,3 +134,38 @@ public final class MenuSliderRow: NSView {
 
     @objc private func moved() { onChange(slider.doubleValue) }
 }
+
+/// Buttons side by side across the menu, each with a symbol and its name. The one that applies stays pressed,
+/// and none does when nothing applies.
+public final class MenuButtonRow: NSView {
+    public var onPick: (Int) -> Void = { _ in }
+    private let buttons = NSSegmentedControl()
+
+    public init(_ choices: [(title: String, symbol: String)], accessibilityLabel: String) {
+        super.init(frame: NSRect(x: 0, y: 0, width: 300, height: 34))
+        autoresizingMask = .width
+        buttons.segmentCount = choices.count
+        buttons.trackingMode = .selectOne
+        buttons.segmentDistribution = .fillEqually
+        for (index, choice) in choices.enumerated() {
+            buttons.setLabel(choice.title, forSegment: index)
+            buttons.setImage(NSImage(systemSymbolName: choice.symbol, accessibilityDescription: nil), forSegment: index)
+        }
+        buttons.target = self
+        buttons.action = #selector(picked)
+        buttons.setAccessibilityLabel(accessibilityLabel)
+        buttons.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(buttons)
+        NSLayoutConstraint.activate([
+            buttons.leadingAnchor.constraint(equalTo: leadingAnchor, constant: MenuMetrics.inset),
+            buttons.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -MenuMetrics.inset),
+            buttons.centerYAnchor.constraint(equalTo: centerYAnchor),
+        ])
+    }
+
+    @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
+
+    public func select(_ index: Int?) { buttons.selectedSegment = index ?? -1 }
+
+    @objc private func picked() { onPick(buttons.selectedSegment) }
+}
