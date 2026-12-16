@@ -3,6 +3,7 @@ import AppKit
 import SwiftUI
 import BellboyCore
 import Afterglow
+import Sleepless
 
 /// `Bellboy --snapshots <folder>` draws every Settings page to a PNG, with a throwaway settings file.
 enum Snapshots {
@@ -24,9 +25,30 @@ enum Snapshots {
             }
         }
         setupPictures(delegate, to: folder)
+        save(cleaningPicture(), to: folder.appending(path: "clean-screen.png"), settle: 0.6)
         for (name, state) in [("off", StatusIcon.State.off), ("awake", .awake), ("lid", .lidClosed)] {
             save(Image(nsImage: StatusIcon.image(state)).interpolation(.high).resizable().frame(width: 176, height: 128).padding(20).background(.white), to: folder.appending(path: "icon-\(name).png"))
         }
+    }
+
+    /// Clean Screen over a made-up desktop. The live glass blurs what is behind it, so the picture blurs its own.
+    private static func cleaningPicture() -> some View {
+        let desktop = ZStack(alignment: .topLeading) {
+            LinearGradient(colors: [Color(red: 0.24, green: 0.36, blue: 0.62), Color(red: 0.62, green: 0.38, blue: 0.52), Color(red: 0.93, green: 0.62, blue: 0.42)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            RoundedRectangle(cornerRadius: 14).fill(.white).frame(width: 560, height: 420).offset(x: 110, y: 150)
+            RoundedRectangle(cornerRadius: 14).fill(Color(white: 0.13)).frame(width: 480, height: 380).offset(x: 690, y: 230)
+            Rectangle().fill(Color.white.opacity(0.85)).frame(height: 30)
+        }
+        .frame(width: 1440, height: 900)
+        return ZStack {
+            desktop.blur(radius: 28).drawingGroup()
+            Color(white: 0.06).opacity(0.66)
+            CleaningCoverView(state: CleaningState(ends: .now.addingTimeInterval(4 * 60 + 32)), glass: false)
+        }
+        .frame(width: 1440, height: 900)
+        .clipped()
+        .environment(\.setupStill, true)
     }
 
     /// Every screen of the setup, plus the tiles while one waits and once all are on, and the floating card.
