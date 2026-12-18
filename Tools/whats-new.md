@@ -1,3 +1,9 @@
+## New in 2.0.2
+
+**No more second screen.** With "Stay unlocked with the lid closed" switched on, Keep Awake added an extra display to
+your Mac while the lid was open. The invisible screen now only appears once the lid is closed, and your Mac still
+stays unlocked.
+
 ## New in 2.0.1
 
 **A smaller panel.** About 40% less of your screen, with everything still in it. Your hidden icons now stand in one
