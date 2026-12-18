@@ -185,6 +185,16 @@ nonisolated enum AwakeRules {
         manual && wanted && (!power.lidClosed || hasExternalDisplay)
     }
 
+    /// Where the invisible screen belongs. Attached only while the lid is closed, so an open Mac never shows a second
+    /// screen. After opening it stays until the MacBook's own screen is on: a moment with no screen at all locks the Mac.
+    static func invisibleScreen(
+        wanted: Bool, lidClosed: Bool, hasExternalDisplay: Bool, isAttached: Bool, ownScreenIsOn: Bool
+    ) -> VirtualScreen.Stage {
+        guard wanted else { return .away }
+        if hasExternalDisplay { return .ready }
+        return lidClosed || (isAttached && !ownScreenIsOn) ? .attached : .ready
+    }
+
     /// "1:05" for the menu bar. Rounds up, so a fresh hour reads 1:00 and the last minute reads 0:01.
     static func countdown(to end: Date, now: Date) -> String {
         let minutes = max(0, Int(((end.timeIntervalSince(now) - 0.5) / 60).rounded(.up)))

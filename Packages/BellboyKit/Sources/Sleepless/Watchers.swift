@@ -1,5 +1,6 @@
 import CoreServices
 import Foundation
+import IOKit
 import IOKit.pwr_mgt
 import BellboyCore
 
@@ -70,6 +71,39 @@ final class ClaudeWatcher {
             if name.contains("claude") { return true }
             return name == "caffeinate" && Processes.name(of: Processes.parent(of: pid)).lowercased().contains("claude")
         }
+    }
+}
+
+/// Says the moment the lid opens or closes. macOS can lock so soon after a close that looking every few seconds is too late.
+final class LidWatcher {
+    private let changed: () -> Void
+    private var port: IONotificationPortRef?
+    private var notifier: io_object_t = 0
+
+    /// kIOPMMessageClamshellStateChange, a macro Swift can't read.
+    nonisolated private static let lidMessage: UInt32 = 0xE003_4100
+
+    init(changed: @escaping () -> Void) { self.changed = changed }
+
+    func start() {
+        guard port == nil, let new = IONotificationPortCreate(kIOMainPortDefault) else { return }
+        port = new
+        IONotificationPortSetDispatchQueue(new, .main)
+        let root = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))
+        defer { IOObjectRelease(root) }
+        IOServiceAddInterestNotification(new, root, kIOGeneralInterest, { info, _, message, _ in
+            guard let info, message == LidWatcher.lidMessage else { return }
+            let watcher = Unmanaged<LidWatcher>.fromOpaque(info).takeUnretainedValue()
+            MainActor.assumeIsolated { watcher.changed() }
+        }, Unmanaged.passUnretained(self).toOpaque(), &notifier)
+    }
+
+    func stop() {
+        guard let port else { return }
+        IOObjectRelease(notifier)
+        IONotificationPortDestroy(port)
+        self.port = nil
+        notifier = 0
     }
 }
 

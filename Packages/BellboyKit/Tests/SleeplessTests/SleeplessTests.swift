@@ -186,6 +186,28 @@ struct SleeplessRulesTests {
 }
 
 struct VirtualScreenTests {
+    private func stage(wanted: Bool = true, shut: Bool = false, external: Bool = false, attached: Bool = false, own: Bool = true) -> VirtualScreen.Stage {
+        AwakeRules.invisibleScreen(wanted: wanted, lidClosed: shut, hasExternalDisplay: external, isAttached: attached, ownScreenIsOn: own)
+    }
+
+    @Test func anOpenMacShowsNoSecondScreen() {
+        #expect(stage() == .ready)
+        // Not even while the MacBook's own screen is off: nothing is attached that wasn't before.
+        #expect(stage(own: false) == .ready)
+        #expect(stage(wanted: false) == .away)
+    }
+
+    @Test func aClosedMacGetsTheScreenUnlessAMonitorIsThere() {
+        #expect(stage(shut: true, own: false) == .attached)
+        #expect(stage(shut: true, external: true, own: false) == .ready)
+        #expect(stage(wanted: false, shut: true, attached: true, own: false) == .away)
+    }
+
+    @Test func openingKeepsTheScreenUntilTheMacBooksOwnIsOn() {
+        #expect(stage(attached: true, own: false) == .attached)
+        #expect(stage(attached: true, own: true) == .ready)
+    }
+
     @Test func copiesTheMacBookScreenSize() {
         let retina = VirtualScreen.shape(points: CGSize(width: 1512, height: 982), pixels: CGSize(width: 3024, height: 1964))
         #expect(retina.points == CGSize(width: 1512, height: 982) && retina.hiDPI)

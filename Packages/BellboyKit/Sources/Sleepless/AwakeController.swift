@@ -39,6 +39,7 @@ final class AwakeController {
     @ObservationIgnored private let claude = ClaudeWatcher()
     @ObservationIgnored private let xcode = XcodeWatcher()
     @ObservationIgnored private let downloads = DownloadWatcher()
+    @ObservationIgnored private lazy var lidWatcher = LidWatcher { [weak self] in self?.lidMoved() }
     /// True while the screen is locked, for "Let the Mac sleep when I lock the screen".
     private var screenLocked = false
     @ObservationIgnored private var lidWasClosed = false
@@ -142,12 +143,10 @@ final class AwakeController {
                 }
             }
         }
-        // When the lid opens, the MacBook's screen comes back and the invisible one has to mirror it again.
+        lidWatcher.start()
+        // When the lid opens, the MacBook's screen comes back and the invisible one can go.
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.screen.keepMirrored()
-                self?.update()
-            }
+            MainActor.assumeIsolated { self?.update() }
         }
         let timer = Timer(timeInterval: 5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.update() }
@@ -178,11 +177,12 @@ final class AwakeController {
         ticker?.invalidate()
         endTimer?.invalidate()
         claude.stop()
+        lidWatcher.stop()
         session = nil
         reasons = []
         system.set(false)
         screens.set(false)
-        screen.set(false)
+        screen.set(.away)
         lid.set(false, pluggedIn: true)
         holdsLid = false
     }
@@ -249,6 +249,22 @@ final class AwakeController {
         lidWasClosed = true
     }
 
+    /// Puts the invisible screen where it belongs.
+    private func placeScreen(lidClosed: Bool) {
+        screen.set(AwakeRules.invisibleScreen(
+            wanted: lid.isHolding && preferences.stayUnlocked, lidClosed: lidClosed, hasExternalDisplay: Mac.hasExternalDisplay,
+            isAttached: screen.stage == .attached, ownScreenIsOn: VirtualScreen.ownScreenIsOn
+        ))
+    }
+
+    /// The lid just opened or closed. The invisible screen goes first: macOS can lock a fraction of a second
+    /// after a close, and looking at everything else takes time.
+    private func lidMoved() {
+        guard !pretends else { return }
+        placeScreen(lidClosed: Mac.lidClosed)
+        update()
+    }
+
     // MARK: Keeping macOS in step
 
     /// Looks at everything once and makes macOS match. Safe to call at any time.
@@ -285,13 +301,13 @@ final class AwakeController {
         system.set(hold)
         lid.set(hold && AwakeRules.mayHoldLid(power: power, limits: limits), pluggedIn: power.pluggedIn)
         if holdsLid != lid.isHolding { holdsLid = lid.isHolding }
-        // Staying unlocked: the invisible screen goes up while the lid is covered, before it closes.
-        screen.set(lid.isHolding && preferences.stayUnlocked && !Mac.hasExternalDisplay)
-        if unlockedLid != screen.isOn { unlockedLid = screen.isOn }
+        placeScreen(lidClosed: power.lidClosed)
+        let staysUnlocked = screen.stage != .away && !Mac.hasExternalDisplay
+        if unlockedLid != staysUnlocked { unlockedLid = staysUnlocked }
         screens.set(hold && (AwakeRules.holdsScreens(
             manual: isManual, wanted: preferences.screensToo,
             power: power, hasExternalDisplay: Mac.hasExternalDisplay
-        ) || (screen.isOn && power.lidClosed)))
+        ) || (screen.stage == .attached && power.lidClosed)))
         if onBattery == power.pluggedIn { onBattery = !power.pluggedIn }
         if sleepWhenReleased, !lid.isHolding {
             sleepWhenReleased = false
@@ -299,7 +315,7 @@ final class AwakeController {
         }
         // A screen that stays lit under a closed lid only wastes power and can mark the panel.
         // Not when staying unlocked: a screen turning off is exactly what locks the Mac.
-        if power.lidClosed, !lidWasClosed, lid.isHolding, !screen.isOn, !Mac.hasExternalDisplay { SystemPower.sleepDisplays() }
+        if power.lidClosed, !lidWasClosed, lid.isHolding, screen.stage != .attached, !Mac.hasExternalDisplay { SystemPower.sleepDisplays() }
         if power.lidClosed, !lidWasClosed { lidReport = LidReport(closed: .now, covered: lid.isHolding, slept: false) }
         if !power.lidClosed, lidWasClosed, lidReport?.opened == nil { lidReport?.opened = .now }
         lidWasClosed = power.lidClosed
