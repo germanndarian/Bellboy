@@ -138,8 +138,10 @@ swift test --package-path Packages/BellboyKit
   event tap macOS drops when the process dies, and it ends by itself after five
   minutes and when the screen locks, sleeps or changes. Keep all of that.
 - "Stay unlocked with the lid closed" only switches on after Touch ID (or the
-  Mac's password where Touch ID isn't set up). Its invisible screen exists
-  only while Sleepless covers the lid, and goes away when Bellboy ends.
+  Mac's password where Touch ID isn't set up). Its invisible screen is
+  attached only while the lid is closed, so an open Mac never shows a second screen. While
+  Sleepless covers an open lid it is made ready but not attached, because macOS can lock a
+  fraction of a second after the lid closes. It goes away when Bellboy ends.
 - The mirror shows the picture only: no buttons on it. Its options live in its
   right-click menu and in Settings.
 - Prefer system controls (NSMenu, Form, NSSwitch) over custom-drawn ones. The

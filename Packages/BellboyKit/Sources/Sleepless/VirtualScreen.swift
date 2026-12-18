@@ -3,17 +3,27 @@ import CoreGraphics
 import ObjectiveC
 import BellboyCore
 
-/// An invisible extra screen that mirrors the MacBook's own at the same size.
+/// An invisible extra screen that stands in for the MacBook's own while the lid is closed.
 ///
-/// macOS locks a Mac whose only screen goes dark when the lid closes. With this screen attached, closing the lid
-/// works like closing a MacBook that is connected to a monitor: macOS keeps running and nothing locks.
+/// macOS locks a Mac whose only screen goes dark when the lid closes. With this screen attached in time, closing the
+/// lid works like closing a MacBook that is connected to a monitor: macOS keeps running and nothing locks.
 /// It uses the same private Core Graphics classes as BetterDisplay's dummy screens, looked up by name.
+///
+/// While the lid is open it is only made ready: macOS doesn't list it anywhere, so there is no second screen to see.
+/// The slow part is done by then, because macOS can lock a fraction of a second after the lid closes.
 /// The screen disappears as soon as Bellboy lets go of it, or quits.
 final class VirtualScreen {
-    private var display: AnyObject?
-    private(set) var id: CGDirectDisplayID?
+    nonisolated enum Stage: Equatable {
+        case away
+        /// Made, but not attached: macOS shows no extra screen.
+        case ready
+        case attached
+    }
 
-    var isOn: Bool { display != nil }
+    private(set) var stage = Stage.away
+    private var display: AnyObject?
+    private var settings: AnyObject?
+    private var shape: Shape?
 
     /// Every private class and method the screen is made with. A macOS that renamed or dropped one of them
     /// makes the feature unavailable instead of crashing Bellboy: the calls below are not checked again.
@@ -32,28 +42,38 @@ final class VirtualScreen {
         }
     }
 
-    func set(_ on: Bool) {
-        if on, display == nil { create() } else if !on, display != nil { remove() }
+    /// Safe to call at any time: it only does what is missing.
+    func set(_ wanted: Stage) {
+        switch wanted {
+        case .away:
+            letGo()
+        case .ready:
+            // An attached screen can't go back to ready, and a made one can't change its size. Let go of it here;
+            // the next check, a few seconds later at most, makes a new one.
+            if stage == .attached || (stage == .ready && sizeChanged) { return letGo() }
+            if stage == .away { prepare() }
+        case .attached:
+            if stage == .away { prepare() }
+            if stage == .ready { attach() }
+        }
     }
 
-    /// The mirror can come apart when the lid opens and the MacBook's screen comes back, so put it together again.
-    func keepMirrored() {
-        guard let id, let builtIn = Self.builtIn, CGDisplayIsInMirrorSet(id) == 0 else { return }
-        var config: CGDisplayConfigRef?
-        guard CGBeginDisplayConfiguration(&config) == .success else { return }
-        CGConfigureDisplayMirrorOfDisplay(config, id, builtIn)
-        CGCompleteDisplayConfiguration(config, .forSession)
-    }
+    /// Whether the MacBook's own screen is back on, so the invisible one is no longer needed.
+    static var ownScreenIsOn: Bool { builtIn.map { CGDisplayIsAsleep($0) == 0 } ?? false }
 
-    private func remove() {
+    private var sizeChanged: Bool { Self.currentShape.map { $0 != shape } ?? false }
+
+    private func letGo() {
         // Releasing the object takes the screen away.
         display = nil
-        id = nil
+        settings = nil
+        shape = nil
+        stage = .away
     }
 
     // MARK: Making it
 
-    /// The size to give the screen: the MacBook screen's current size, so mirroring changes nothing you can see.
+    /// The size to give the screen: the MacBook screen's current size, so nothing on it moves when the lid closes.
     nonisolated struct Shape: Equatable {
         var points: CGSize
         var pixels: CGSize
@@ -63,6 +83,11 @@ final class VirtualScreen {
     nonisolated static func shape(points: CGSize, pixels: CGSize) -> Shape {
         Shape(points: CGSize(width: max(points.width, 640), height: max(points.height, 400)),
               pixels: CGSize(width: max(pixels.width, points.width), height: max(pixels.height, points.height)))
+    }
+
+    private static var currentShape: Shape? {
+        guard let builtIn, let mode = CGDisplayCopyDisplayMode(builtIn) else { return nil }
+        return shape(points: CGSize(width: mode.width, height: mode.height), pixels: CGSize(width: mode.pixelWidth, height: mode.pixelHeight))
     }
 
     private static var builtIn: CGDirectDisplayID? {
@@ -77,13 +102,13 @@ final class VirtualScreen {
     private typealias InitMode = @convention(c) (Unmanaged<AnyObject>, Selector, UInt32, UInt32, Double) -> Unmanaged<AnyObject>?
     private typealias Apply = @convention(c) (AnyObject, Selector, AnyObject) -> Bool
 
-    private func create() {
-        guard Self.isAvailable, let builtIn = Self.builtIn, let mode = CGDisplayCopyDisplayMode(builtIn),
+    /// Makes the screen without attaching it. Needs the MacBook's own screen, for its size.
+    private func prepare() {
+        guard Self.isAvailable, let builtIn = Self.builtIn, let shape = Self.currentShape,
               let descriptorClass = NSClassFromString("CGVirtualDisplayDescriptor") as? NSObject.Type,
               let settingsClass = NSClassFromString("CGVirtualDisplaySettings") as? NSObject.Type,
               let displayClass = NSClassFromString("CGVirtualDisplay"),
               let modeClass = NSClassFromString("CGVirtualDisplayMode") else { return }
-        let shape = Self.shape(points: CGSize(width: mode.width, height: mode.height), pixels: CGSize(width: mode.pixelWidth, height: mode.pixelHeight))
 
         let descriptor = descriptorClass.init()
         descriptor.setValue("Bellboy", forKey: "name")
@@ -104,13 +129,19 @@ final class VirtualScreen {
         let settings = settingsClass.init()
         settings.setValue(NSNumber(value: shape.hiDPI ? 1 : 0), forKey: "hiDPI")
         settings.setValue([screenMode], forKey: "modes")
-        let applySelector = NSSelectorFromString("applySettings:")
-        let apply = unsafeBitCast(class_getMethodImplementation(displayClass, applySelector), to: Apply.self)
-        guard apply(screen, applySelector, settings) else { return }
 
         display = screen
-        id = (screen.value(forKey: "displayID") as? NSNumber)?.uint32Value
-        keepMirrored()
+        self.settings = settings
+        self.shape = shape
+        stage = .ready
+    }
+
+    /// Giving the screen its size is what makes macOS attach it.
+    private func attach() {
+        guard let display, let settings else { return }
+        let selector = NSSelectorFromString("applySettings:")
+        let apply = unsafeBitCast(class_getMethodImplementation(type(of: display), selector), to: Apply.self)
+        if apply(display, selector, settings) { stage = .attached } else { letGo() }
     }
 
     private static func alloc(_ cls: AnyClass) -> Unmanaged<AnyObject>? {
