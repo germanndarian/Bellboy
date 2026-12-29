@@ -28,6 +28,7 @@ struct AwakeCard: View {
             if hasLid {
                 Rectangle().fill(.primary.opacity(0.08)).frame(height: 1)
                 lid
+                if settings.showBattery { BatteryRow(pretends: awake.pretends) }
             }
         }
         .panelCard()
@@ -181,6 +182,11 @@ struct AwakeCard: View {
 /// For pictures of Bellboy, like the README's: the time to show instead of the real one.
 public nonisolated enum SleeplessPictures {
     nonisolated(unsafe) public static var until: String?
+    /// The battery to show instead of the real one.
+    nonisolated(unsafe) static var battery: BatteryReading?
+
+    /// "resting", "full", "charging", "helping" or "battery". Anything else goes back to the usual one.
+    public static func showBattery(_ name: String) { battery = BatteryReading.sample(name) }
 }
 
 extension AwakeLength {

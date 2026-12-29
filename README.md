@@ -27,7 +27,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.jpg">
-    <img src=".github/readme/banner-light.jpg" alt="Bellboy, a small red bellboy, says hi and that he looks after five small jobs from one menu bar icon, next to his open panel: awake until 10:41 with every length one click away, a brightness bar for each display, Day, Evening and Night, the hidden icons, the fans, Clean Screen and Mirror" width="900">
+    <img src=".github/readme/banner-light.jpg" alt="Bellboy, a small red bellboy, says hi and that he looks after five small jobs from one menu bar icon, next to his open panel: awake until 10:41 with every length one click away, a brightness bar for each display, Day, Evening and Night, the hidden icons, the fans, Clean Screen and Mirror, and a line that says the Mac runs on the adapter and the battery is left alone" width="900">
   </picture>
 </p>
 
@@ -96,6 +96,9 @@ through all of it again.
 - **And unlocked, if you want:** switch it on with Touch ID and closing the lid
   works like closing a MacBook that's plugged into a monitor. Settings shows what
   happened the last time you closed it.
+- **What the battery is doing:** one line in the panel says whether your Mac runs on
+  the adapter and leaves the battery alone, charges it, or has to draw from it because
+  the adapter is too small.
 - **On by itself:** while Xcode builds, a browser downloads, chosen apps are open, a
   display is connected, you're plugged in, or on a schedule.
 - **Off by itself:** at a battery level you pick, in Low Power Mode, when a closed
@@ -252,7 +255,7 @@ keeps Bellboy's permissions when you update.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/update-dark.jpg">
-    <img src=".github/readme/update-light.jpg" alt="The card at the top of the panel when there is a new version: Bellboy 2.1 is here, a link to what's new, one Update button, and a switch to update by itself from now on" width="900">
+    <img src=".github/readme/update-light.jpg" alt="The card at the top of the panel when there is a new version: Bellboy 2.2 is here, a link to what's new, one Update button, and a switch to update by itself from now on" width="900">
   </picture>
 </p>
 

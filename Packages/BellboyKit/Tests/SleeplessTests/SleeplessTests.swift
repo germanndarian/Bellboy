@@ -247,3 +247,94 @@ struct LidReportTests {
         #expect(second.schedule.days == [1] && second.schedule.end == 120)
     }
 }
+
+struct BatteryTests {
+    /// What a MacBook's battery says about itself, as the registry hands it over.
+    private func registry(_ changes: [String: Any] = [:]) -> [String: Any] {
+        let usual: [String: Any] = [
+            "CurrentCapacity": 89, "MaxCapacity": 100, "ExternalConnected": true, "IsCharging": true, "FullyCharged": false,
+            "Amperage": 211, "Voltage": 12_893, "TimeRemaining": 160, "AdapterDetails": ["Watts": 18],
+        ]
+        return usual.merging(changes) { $1 }
+    }
+
+    @Test func readsTheRegistry() throws {
+        let battery = try #require(BatteryReading(registry: registry()))
+        #expect(battery.percent == 89)
+        #expect(battery.pluggedIn)
+        #expect(battery.adapterWatts == 18)
+        #expect(battery.minutesLeft == 160)
+        #expect(abs(battery.watts - 2.72) < 0.01)
+        #expect(BatteryRules.flow(battery) == .charging)
+        #expect(BatteryRules.detail(battery) == "2.7 W going in · full in 2 h 40 min")
+    }
+
+    @Test func aBatteryThatSaysTooLittleIsNoBattery() {
+        #expect(BatteryReading(registry: [:]) == nil)
+        #expect(BatteryReading(registry: registry(["MaxCapacity": 0])) == nil)
+        #expect(BatteryReading(registry: ["CurrentCapacity": 50, "MaxCapacity": 100]) == nil)
+    }
+
+    @Test func nonsenseIsLeftOut() throws {
+        // 65535 minutes means macOS doesn't know yet, and a current off the scale is a reading gone wrong.
+        let battery = try #require(BatteryReading(registry: registry(["TimeRemaining": 65_535, "Amperage": 9_000_000, "AdapterDetails": ["Watts": 0]])))
+        #expect(battery.minutesLeft == nil)
+        #expect(battery.milliamps == 0)
+        #expect(battery.adapterWatts == nil)
+    }
+
+    @Test func pluggedInAndLeftAloneIsResting() {
+        var battery = BatteryReading(percent: 80, pluggedIn: true, millivolts: 12_500, adapterWatts: 96)
+        #expect(BatteryRules.flow(battery) == .resting)
+        #expect(BatteryRules.title(battery) == "Running on the adapter")
+        #expect(BatteryRules.detail(battery) == "The battery is left alone")
+        // A wobble of a few milliamps either way is still resting.
+        battery.milliamps = -15
+        #expect(BatteryRules.flow(battery) == .resting)
+        battery.milliamps = 15
+        #expect(BatteryRules.flow(battery) == .resting)
+        battery = BatteryReading(percent: 100, pluggedIn: true, isFull: true, millivolts: 13_000)
+        #expect(BatteryRules.detail(battery) == "The battery is full and left alone")
+    }
+
+    @Test func aWeakAdapterLetsTheBatteryHelp() {
+        let battery = BatteryReading(percent: 71, pluggedIn: true, milliamps: -700, millivolts: 12_200, adapterWatts: 18)
+        #expect(BatteryRules.flow(battery) == .helping)
+        #expect(BatteryRules.detail(battery) == "18 W adapter · the battery adds 8.5 W")
+        #expect(BatteryRules.hint(battery) == "Plugged into a 18 W adapter")
+        // A small adapter under a busy Mac: just short, and the battery makes up the little that is missing.
+        let barely = BatteryReading(percent: 89, pluggedIn: true, milliamps: -66, millivolts: 12_886, adapterWatts: 18)
+        #expect(BatteryRules.flow(barely) == .helping)
+        #expect(BatteryRules.detail(barely) == "18 W adapter · the battery adds 0.9 W")
+        #expect(BatteryRules.detail(BatteryReading(percent: 50, pluggedIn: true, milliamps: -700, millivolts: 12_200)) == "The battery adds 8.5 W")
+    }
+
+    @Test func unpluggedRunsOnTheBattery() {
+        var battery = BatteryReading(percent: 64, pluggedIn: false, milliamps: -1_150, millivolts: 12_000, minutesLeft: 312)
+        #expect(BatteryRules.flow(battery) == .onBattery)
+        #expect(BatteryRules.detail(battery) == "Using 14 W · about 5 h 12 min left")
+        #expect(BatteryRules.symbol(battery) == "battery.75percent")
+        battery.minutesLeft = nil
+        #expect(BatteryRules.detail(battery) == "Using 14 W")
+        // Right after unplugging nothing is known yet.
+        battery.milliamps = 0
+        #expect(BatteryRules.detail(battery) == "Nothing is plugged in")
+        battery.minutesLeft = 45
+        #expect(BatteryRules.detail(battery) == "About 45 min left")
+    }
+
+    @Test func everySampleHasItsOwnFlow() {
+        let flows = ["resting", "full", "charging", "helping", "battery"].compactMap { BatteryReading.sample($0).map(BatteryRules.flow) }
+        #expect(flows == [.resting, .resting, .charging, .helping, .onBattery])
+        #expect(BatteryReading.sample("nothing") == nil)
+    }
+
+    @Test func wattsAndTimesReadShort() {
+        #expect(BatteryRules.watts(0.4) == "0.4 W")
+        #expect(BatteryRules.watts(9.96) == "10 W")
+        #expect(BatteryRules.watts(35.96) == "36 W")
+        #expect(BatteryRules.time(45) == "45 min")
+        #expect(BatteryRules.time(120) == "2 h")
+        #expect(BatteryRules.time(160) == "2 h 40 min")
+    }
+}

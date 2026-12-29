@@ -108,10 +108,11 @@ struct SleeplessPage: View {
                 Text("Never").tag(0)
             }
             Toggle("Stop when Low Power Mode is on", isOn: live(\.stopInLowPower))
+            Toggle("Show the battery in the panel", isOn: $settings.showBattery)
         } header: {
             Text("Battery")
         } footer: {
-            Text("Applies to everything above, so the Mac never runs flat. When you close the lid with nothing else connected, the MacBook's screen goes dark at once.").foregroundStyle(.secondary)
+            Text("The two limits apply to everything above, so the Mac never runs flat. When you close the lid with nothing else connected, the MacBook's screen goes dark at once. The line in the panel says where the power comes from: plugged in with the battery left alone, charging it, or using it.").foregroundStyle(.secondary)
         }
             shortcuts
         }

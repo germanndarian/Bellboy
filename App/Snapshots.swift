@@ -81,7 +81,7 @@ enum Snapshots {
     /// The panel's card for a new version, for the README.
     private static func updatePictures(to folder: URL) {
         let updates = Updates()
-        updates.show(.available("2.1"))
+        updates.show(.available("2.2"))
         for look in [NSAppearance.Name.aqua, .darkAqua] {
             NSApp.appearance = NSAppearance(named: look)
             save(UpdateCard(updates: updates).frame(width: PanelLook.width - PanelLook.margin * 2), to: folder.appending(path: "update-\(look == .aqua ? "light" : "dark").png"))
@@ -267,13 +267,18 @@ enum Tour {
         case "awake":
             // "awake off", "awake 72" for minutes.
             if let minutes = Int(words[1]) { app.sleepless.keepAwake(minutes: minutes) } else { app.sleepless.setOn(words[1] == "on") }
+        case "battery":
+            // "battery charging", "battery helping", "battery battery", "battery full", "battery resting".
+            SleeplessPictures.showBattery(words[1])
+            app.showPanelPreview()
+            if let panel = app.panelPreview { WindowPictures.showBackdrop(behind: panel.frame) }
         case "update":
             // "update available", "update downloading 40", "update ready", "update failed", "update idle".
             let share = words.count > 2 ? Double(words[2]).map { $0 / 100 } : nil
             switch words[1] {
-            case "available": app.updates.show(.available("2.1"))
+            case "available": app.updates.show(.available("2.2"))
             case "downloading": app.updates.show(.downloading(share))
-            case "ready": app.updates.show(.ready("2.1"))
+            case "ready": app.updates.show(.ready("2.2"))
             case "failed": app.updates.show(.failed("I can't reach GitHub right now."))
             // These two are real, for trying an update.
             case "check": app.updates.check()

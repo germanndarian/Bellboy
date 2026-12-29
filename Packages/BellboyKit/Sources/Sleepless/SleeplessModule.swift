@@ -96,6 +96,7 @@ public final class SleeplessModule: NSObject, BellboyModule {
         let power = SystemPower.current()
         return [
             "Power:    \(power.pluggedIn ? "plugged in" : "on battery"), \(power.battery.map { "\($0)%" } ?? "no battery"), lid \(power.lidClosed ? "closed" : "open")\(power.tooHot ? ", too hot" : "")\(power.lowPower ? ", Low Power Mode" : "")",
+            "Battery:  \(SystemBattery.read().map { "\(BatteryRules.title($0)). \(BatteryRules.detail($0)). \(BatteryRules.hint($0))" } ?? "this Mac has none, or it doesn't say")",
             "Lid:      \(SleepSwitch.isAllowed ? "set up for battery" : "plugged in only, battery setup not done")",
             "Claude:   \(ClaudeWatcher.claudeHoldsAwake() ? "asking macOS to stay awake" : "not asking macOS to stay awake")",
             "Unlocked: \(settings.stayUnlocked ? "stays unlocked with the lid closed" : "locks as usual with the lid closed")\(VirtualScreen.isAvailable ? "" : " (invisible screen not available)")",

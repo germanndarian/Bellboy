@@ -96,7 +96,8 @@ swift test --package-path Packages/BellboyKit
   succeed, and Bellboy ends when the window closes. `--panel` is the panel alone,
   the same way: every part on, made-up displays and apps, nothing reaches the Mac
   (`ModuleContext.pretends`), Esc ends it. With `--tour` it takes real pictures,
-  glass included (`look dark`, `awake 72`, `click 196 123`, `real <name>`).
+  glass included (`look dark`, `awake 72`, `click 196 123`, `real <name>`, and
+  `battery charging` for the battery line: `resting`, `full`, `charging`, `helping` or `battery`).
 - The tests never touch real settings: they use throwaway settings files.
 - README artwork comes from `Tools/ReadmeArt.swift` (see its header). It draws
   in the setup's look with the app's own bellboy and setup controls, so it is

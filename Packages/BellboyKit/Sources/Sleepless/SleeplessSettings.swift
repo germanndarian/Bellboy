@@ -29,6 +29,8 @@ final class SleeplessSettings {
     var startOnLaunch: Bool { didSet { store.set(startOnLaunch, "startOnLaunch") } }
     var sleepWhenLocked: Bool { didSet { store.set(sleepWhenLocked, "sleepWhenLocked") } }
     var stopInLowPower: Bool { didSet { store.set(stopInLowPower, "stopInLowPower") } }
+    /// The line in the panel that says whether the battery is used, filled or left alone.
+    var showBattery: Bool { didSet { store.set(showBattery, "showBattery") } }
     /// Keeps a closed Mac running and unlocked. Only ever switched on after Touch ID.
     var stayUnlocked: Bool { didSet { store.set(stayUnlocked, "stayUnlocked") } }
     /// The session to carry on with after a restart for an update.
@@ -57,6 +59,7 @@ final class SleeplessSettings {
         startOnLaunch = store.bool("startOnLaunch", false)
         sleepWhenLocked = store.bool("sleepWhenLocked", false)
         stopInLowPower = store.bool("stopInLowPower", true)
+        showBattery = store.bool("showBattery", true)
         stayUnlocked = store.bool("stayUnlocked", false)
         resume = store.decoded("resume", AwakeResume?.none)
         awakeShortcut = store.decoded("awakeShortcut", Shortcut.controlOption(0, "A"))
