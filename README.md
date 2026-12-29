@@ -97,8 +97,8 @@ through all of it again.
   works like closing a MacBook that's plugged into a monitor. Settings shows what
   happened the last time you closed it.
 - **What the battery is doing:** one line in the panel says whether your Mac runs on
-  the adapter and leaves the battery alone, charges it, or has to draw from it because
-  the adapter is too small.
+  the adapter and leaves the battery alone, charges it, or still draws from it while
+  plugged in, as a small adapter can make it.
 - **On by itself:** while Xcode builds, a browser downloads, chosen apps are open, a
   display is connected, you're plugged in, or on a schedule.
 - **Off by itself:** at a battery level you pick, in Low Power Mode, when a closed

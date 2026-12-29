@@ -79,7 +79,7 @@ nonisolated enum BatteryRules {
         case .onBattery: "Running on the battery"
         case .charging: "Charging the battery"
         case .resting: "Running on the adapter"
-        case .helping: "The adapter isn't enough"
+        case .helping: "The battery is helping"
         }
     }
 
@@ -105,7 +105,7 @@ nonisolated enum BatteryRules {
     /// More for the tooltip: what is plugged in.
     static func hint(_ battery: BatteryReading) -> String {
         guard battery.pluggedIn else { return "Nothing is plugged in" }
-        return battery.adapterWatts.map { "Plugged into a \($0) W adapter" } ?? "Plugged into an adapter"
+        return battery.adapterWatts.map { "Plugged in, \($0) W adapter" } ?? "Plugged in"
     }
 
     static func symbol(_ battery: BatteryReading) -> String {

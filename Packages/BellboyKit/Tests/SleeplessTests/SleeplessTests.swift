@@ -301,7 +301,7 @@ struct BatteryTests {
         let battery = BatteryReading(percent: 71, pluggedIn: true, milliamps: -700, millivolts: 12_200, adapterWatts: 18)
         #expect(BatteryRules.flow(battery) == .helping)
         #expect(BatteryRules.detail(battery) == "18 W adapter · the battery adds 8.5 W")
-        #expect(BatteryRules.hint(battery) == "Plugged into a 18 W adapter")
+        #expect(BatteryRules.hint(battery) == "Plugged in, 18 W adapter")
         // A small adapter under a busy Mac: just short, and the battery makes up the little that is missing.
         let barely = BatteryReading(percent: 89, pluggedIn: true, milliamps: -66, millivolts: 12_886, adapterWatts: 18)
         #expect(BatteryRules.flow(barely) == .helping)
