@@ -1,3 +1,10 @@
+## New in 2.1
+
+**What your battery is doing.** A new line in the Keep Awake card says whether your Mac runs on the adapter and
+leaves the battery alone, charges it (how fast, and how long until it's full), or still draws from it while plugged
+in, as a small adapter can make it. On battery it shows what your Mac uses and the time that's left. Only on Macs
+with a battery; Settings › Sleepless › Battery has the switch.
+
 ## New in 2.0.2
 
 **No more second screen.** With "Stay unlocked with the lid closed" switched on, Keep Awake added an extra display to

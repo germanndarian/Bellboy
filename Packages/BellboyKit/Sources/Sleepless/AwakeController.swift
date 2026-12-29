@@ -57,7 +57,7 @@ final class AwakeController {
     private static let startGrace: TimeInterval = 10 * 60
 
     /// True in test runs: sessions start and end as usual, but macOS is never asked for anything.
-    @ObservationIgnored private let pretends: Bool
+    @ObservationIgnored let pretends: Bool
 
     init(preferences: SleeplessSettings, pretends: Bool = false) {
         self.preferences = preferences

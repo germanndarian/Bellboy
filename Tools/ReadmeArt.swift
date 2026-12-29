@@ -163,8 +163,8 @@ struct MenuBarStrip<Leading: View>: View {
 struct Banner: View {
     /// A picture of the app's own panel, from the snapshots.
     let panel: NSImage
-    static let size = CGSize(width: 900, height: 624)
-    private let bellhop = CGPoint(x: 122, y: 270)
+    static let size = CGSize(width: 900, height: 662)
+    private let bellhop = CGPoint(x: 122, y: 289)
     private let side: CGFloat = 156
 
     var body: some View {
@@ -174,7 +174,7 @@ struct Banner: View {
             SpeechBubble(line: BubbleLine(title: "Hi, I'm Bellboy.", text: "I look after five small jobs on your Mac, all from one menu bar icon."),
                          tail: .leading, tailOffset: 88, titleSize: 32)
                 .frame(width: 286, alignment: .topLeading)
-                .offset(x: 218, y: 186)
+                .offset(x: 218, y: 205)
             HStack(spacing: 8) {
                 ForEach(Part.all, id: \.name) { part in
                     HStack(spacing: 6) {
@@ -189,7 +189,7 @@ struct Banner: View {
                     .overlay { Capsule().strokeBorder(SetupPalette.sheetStroke, lineWidth: 1) }
                 }
             }
-            .offset(x: 44, y: 404)
+            .offset(x: 44, y: 423)
             OpenPanel(picture: panel)
                 .offset(x: Self.size.width - 40 - OpenPanel.width, y: 26)
         }
